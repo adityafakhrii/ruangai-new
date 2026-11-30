@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,10 +8,10 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { GoogleGIcon, LoginModal } from "@/components/auth/LoginModal";
 
 const NAV_ITEMS = [
-  { href: "/#journey", label: "Jalur Belajar" },
-  { href: "/#webinar", label: "Event Online" },
-  { href: "/#offline", label: "Workshop Offline" },
-  { href: "/#ai-update", label: "AI Update" },
+  { href: "/#journey", label: "Jalur Belajar", sectionId: "journey" },
+  { href: "/#webinar", label: "Event Online", sectionId: "webinar" },
+  { href: "/#offline", label: "Workshop Offline", sectionId: "offline" },
+  { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
   { href: "/events", label: "Katalog" },
   { href: "/tentang-kami", label: "Tentang Kami" },
 ];
@@ -28,6 +28,61 @@ export function SiteHeader({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveSection(null);
+      return;
+    }
+
+    const sectionIds = NAV_ITEMS.map((item) => item.sectionId).filter(
+      (id): id is string => Boolean(id),
+    );
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.1, 0.35, 0.6],
+      },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    function handleTopReset() {
+      if (window.scrollY < 260) {
+        setActiveSection(null);
+      }
+    }
+    window.addEventListener("scroll", handleTopReset, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleTopReset);
+    };
+  }, [pathname]);
+
+  function isItemActive(item: (typeof NAV_ITEMS)[number]) {
+    if (item.sectionId) {
+      return pathname === "/" && activeSection === item.sectionId;
+    }
+    return (
+      pathname === item.href || pathname.startsWith(`${item.href}/`)
+    );
+  }
 
   return (
     <>
@@ -48,26 +103,36 @@ export function SiteHeader({
             />
           </Link>
 
-          <nav aria-label="Utama" className="hidden items-center gap-6 lg:flex">
-            <ul className="flex items-center gap-6">
+          <nav
+            aria-label="Utama"
+            className="hidden items-center rounded-full border border-[#e5e2da] bg-pure-white/85 p-1.5 shadow-[0_2px_12px_rgba(45,110,142,0.05)] lg:flex"
+          >
+            <ul className="flex items-center gap-1">
               {NAV_ITEMS.map((item) => {
-                const isCurrent =
-                  item.href !== "/" &&
-                  !item.href.startsWith("/#") &&
-                  (pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`));
+                const isCurrent = isItemActive(item);
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      onClick={() => {
+                        if (item.sectionId) {
+                          setActiveSection(item.sectionId);
+                        }
+                      }}
                       aria-current={isCurrent ? "page" : undefined}
-                      className={`text-[13.5px] font-semibold transition-colors duration-150 ${
+                      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-150 ${
                         isCurrent
-                          ? "text-cerulean-deep underline decoration-2 underline-offset-8"
-                          : "text-slate-body hover:text-cerulean-deep"
+                          ? "bg-[#e2f1f8] text-cerulean-deep shadow-[inset_0_0_0_1px_rgba(45,110,142,0.16)]"
+                          : "text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
                       }`}
                     >
-                      {item.label}
+                      {isCurrent ? (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-vibrant-tangerine"
+                        />
+                      ) : null}
+                      <span>{item.label}</span>
                     </Link>
                   </li>
                 );
@@ -120,18 +185,37 @@ export function SiteHeader({
             aria-label="Menu seluler"
             className="border-t border-[#e8e5dd] bg-pure-white px-6 py-5 lg:hidden"
           >
-            <ul className="space-y-1">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-sm px-3 py-2.5 text-sm font-semibold text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+            <ul className="space-y-1.5">
+              {NAV_ITEMS.map((item) => {
+                const isCurrent = isItemActive(item);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => {
+                        if (item.sectionId) {
+                          setActiveSection(item.sectionId);
+                        }
+                        setMobileOpen(false);
+                      }}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                        isCurrent
+                          ? "bg-[#e2f1f8] text-cerulean-deep"
+                          : "text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
+                      }`}
+                    >
+                      {isCurrent ? (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-vibrant-tangerine"
+                        />
+                      ) : null}
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
             <div className="mt-4 border-t border-whisper-border pt-4">
               {isSignedIn ? (
