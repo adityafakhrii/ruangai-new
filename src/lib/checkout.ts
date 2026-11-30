@@ -1,0 +1,505 @@
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getEventBySlug } from "@/lib/events";
+import { SAMPLE_EVENTS } from "@/lib/sample-events";
+import {
+  DEMO_USER_ID,
+  evaluateDemoVoucher,
+  generateDemoId,
+  generateInvoiceNumber,
+  generateTicketCode,
+  readDemoOrders,
+  readDemoRegistrations,
+  writeDemoOrders,
+  writeDemoRegistrations,
+} from "@/lib/demo-store";
+import {
+  getPaymentProvider,
+  type SimulatedPaymentMethod,
+} from "@/lib/payments/provider";
+import type {
+  CheckoutOrderView,
+  EventRecord,
+  EventTier,
+  OrderRecord,
+  OrderStatus,
+  RegistrationRecord,
+} from "@/types/database";
+
+export async function getCheckoutOrder(
+  orderId: string,
+): Promise<CheckoutOrderView | null> {
+  if (!isSupabaseConfigured()) {
+    const orders = await readDemoOrders();
+    const order = orders.find((o) => o.id === orderId);
+    if (!order) return null;
+
+    // Sync expiry in demo mode if deadline passed
+    if (order.status === "pending" && new Date(order.expires_at).getTime() <= Date.now()) {
+      order.status = "expired";
+    }
+
+    const event = SAMPLE_EVENTS.find((e) => e.id === order.event_id);
+    const tier = event?.tiers?.find((t) => t.id === order.tier_id);
+    if (!event || !tier) return null;
+
+    const regs = await readDemoRegistrations();
+    const reg = regs.find((r) => r.order_id === order.id);
+
+    return {
+      order,
+      event,
+      tier,
+      registrationId: reg?.id ?? null,
+      isDemoMode: true,
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: orderData, error: orderError } = await supabase
+    .from("orders")
+    .select("*")
+    .eq("id", orderId)
+    .eq("user_id", user.id)
+    .single();
+
+  if (orderError || !orderData) return null;
+
+  const { data: eventData } = await supabase
+    .from("events")
+    .select(
+      `
+      id, slug, title, subtitle, description, category, format, status,
+      banner_url, start_at, end_at, registration_closes_at, learning_points,
+      speaker_name, speaker_role, speaker_avatar_url, meeting_platform,
+      venue_name, venue_city, venue_address, maps_url, completed_at,
+      tiers:event_tiers (*)
+    `,
+    )
+    .eq("id", orderData.event_id)
+    .single();
+
+  if (!eventData) return null;
+
+  const event = eventData as unknown as EventRecord;
+  const tier = (event.tiers ?? []).find(
+    (t: EventTier) => t.id === orderData.tier_id,
+  );
+  if (!tier) return null;
+
+  const { data: regData } = await supabase
+    .from("registrations")
+    .select("id")
+    .eq("order_id", orderData.id)
+    .maybeSingle();
+
+  return {
+    order: orderData as OrderRecord,
+    event,
+    tier,
+    registrationId: regData?.id ?? null,
+    isDemoMode: false,
+  };
+}
+
+export async function getParticipantRegistrations(): Promise<{
+  registrations: Array<{
+    registration: RegistrationRecord;
+    event: EventRecord;
+    tier: EventTier;
+    order: OrderRecord | null;
+  }>;
+  pendingOrders: Array<{
+    order: OrderRecord;
+    event: EventRecord;
+    tier: EventTier;
+  }>;
+  isDemoMode: boolean;
+}> {
+  if (!isSupabaseConfigured()) {
+    const orders = await readDemoOrders();
+    const regs = await readDemoRegistrations();
+
+    const registrations = regs
+      .map((registration) => {
+        const event = SAMPLE_EVENTS.find((e) => e.id === registration.event_id);
+        const tier = event?.tiers?.find((t) => t.id === registration.tier_id);
+        const order = orders.find((o) => o.id === registration.order_id) ?? null;
+        if (!event || !tier) return null;
+        return { registration, event, tier, order };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    const pendingOrders = orders
+      .filter(
+        (o) =>
+          o.status === "pending" &&
+          new Date(o.expires_at).getTime() > Date.now(),
+      )
+      .map((order) => {
+        const event = SAMPLE_EVENTS.find((e) => e.id === order.event_id);
+        const tier = event?.tiers?.find((t) => t.id === order.tier_id);
+        if (!event || !tier) return null;
+        return { order, event, tier };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    return { registrations, pendingOrders, isDemoMode: true };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { registrations: [], pendingOrders: [], isDemoMode: false };
+  }
+
+  const [{ data: regRows }, { data: pendingRows }] = await Promise.all([
+    supabase
+      .from("registrations")
+      .select("*, event:events(*), tier:event_tiers(*), order:orders(*)")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("orders")
+      .select("*, event:events(*), tier:event_tiers(*)")
+      .eq("user_id", user.id)
+      .eq("status", "pending")
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const registrations = (regRows ?? [])
+    .filter((row) => row.event && row.tier)
+    .map((row) => ({
+      registration: row as unknown as RegistrationRecord,
+      event: row.event as unknown as EventRecord,
+      tier: row.tier as unknown as EventTier,
+      order: (row.order ?? null) as unknown as OrderRecord | null,
+    }));
+
+  const pendingOrders = (pendingRows ?? [])
+    .filter((row) => row.event && row.tier)
+    .map((row) => ({
+      order: row as unknown as OrderRecord,
+      event: row.event as unknown as EventRecord,
+      tier: row.tier as unknown as EventTier,
+    }));
+
+  return { registrations, pendingOrders, isDemoMode: false };
+}
+
+export async function createOrderForEvent(
+  eventSlug: string,
+  tierId: string,
+): Promise<
+  | { redirectTo: string }
+  | { error: string }
+> {
+  const event = await getEventBySlug(eventSlug);
+  if (!event) {
+    return { error: "Event tidak ditemukan." };
+  }
+
+  const tier = (event.tiers ?? []).find((t) => t.id === tierId);
+  if (!tier) {
+    return { error: "Paket tiket tidak valid." };
+  }
+
+  if (tier.quota - tier.seats_reserved <= 0) {
+    return { error: "Kuota untuk paket tiket ini sudah penuh." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    const orders = await readDemoOrders();
+    const regs = await readDemoRegistrations();
+
+    const existingReg = regs.find(
+      (r) => r.event_id === event.id && r.status === "confirmed",
+    );
+    if (existingReg) {
+      return { redirectTo: `/dashboard/events/${existingReg.id}` };
+    }
+
+    const existingPending = orders.find(
+      (o) =>
+        o.event_id === event.id &&
+        o.tier_id === tier.id &&
+        o.status === "pending" &&
+        new Date(o.expires_at).getTime() > Date.now(),
+    );
+    if (existingPending) {
+      return { redirectTo: `/checkout/${existingPending.id}` };
+    }
+
+    const orderId = generateDemoId();
+    const invoiceNumber = generateInvoiceNumber();
+    const nowIso = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+    const isFree = tier.price === 0;
+
+    const provider = getPaymentProvider();
+    const session = isFree
+      ? null
+      : await provider.createCheckoutSession({
+          orderId,
+          invoiceNumber,
+          amount: tier.price,
+          method: "qris",
+        });
+
+    const newOrder: OrderRecord = {
+      id: orderId,
+      invoice_number: invoiceNumber,
+      user_id: DEMO_USER_ID,
+      event_id: event.id,
+      tier_id: tier.id,
+      unit_price: tier.price,
+      discount_amount: 0,
+      total_amount: tier.price,
+      voucher_code: null,
+      payment_provider: isFree ? "free" : provider.name,
+      payment_method: isFree ? "free" : "qris",
+      provider_reference: session?.providerReference ?? null,
+      status: isFree ? "paid" : "pending",
+      expires_at: expiresAt,
+      paid_at: isFree ? nowIso : null,
+      created_at: nowIso,
+    };
+
+    await writeDemoOrders([newOrder, ...orders]);
+
+    if (isFree) {
+      const regId = generateDemoId();
+      const newReg: RegistrationRecord = {
+        id: regId,
+        ticket_code: generateTicketCode(),
+        user_id: DEMO_USER_ID,
+        event_id: event.id,
+        tier_id: tier.id,
+        order_id: orderId,
+        status: "confirmed",
+        checked_in_at: null,
+        created_at: nowIso,
+      };
+      await writeDemoRegistrations([newReg, ...regs]);
+      return { redirectTo: `/dashboard/events/${regId}?welcome=1` };
+    }
+
+    return { redirectTo: `/checkout/${orderId}` };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    const nextUrl = `/events/${eventSlug}?tier=${encodeURIComponent(tierId)}`;
+    return { redirectTo: `/login?next=${encodeURIComponent(nextUrl)}` };
+  }
+
+  const { data, error } = await supabase.rpc("reserve_event_seat", {
+    p_user_id: user.id,
+    p_event_id: event.id,
+    p_tier_id: tier.id,
+    p_payment_method: "qris",
+    p_voucher_code: null,
+  });
+
+  if (error || !data) {
+    return {
+      error: error?.message ?? "Gagal membuat pesanan. Silakan coba lagi.",
+    };
+  }
+
+  const result = data as {
+    status: string;
+    order_id?: string;
+    registration_id?: string;
+  };
+
+  if (
+    (result.status === "confirmed_free" ||
+      result.status === "already_registered") &&
+    result.registration_id
+  ) {
+    return {
+      redirectTo: `/dashboard/events/${result.registration_id}?welcome=1`,
+    };
+  }
+
+  if (result.order_id) {
+    return { redirectTo: `/checkout/${result.order_id}` };
+  }
+
+  return { error: "Status pendaftaran tidak dikenali." };
+}
+
+export async function applyVoucherToCheckout(
+  orderId: string,
+  voucherCode: string,
+): Promise<
+  | {
+      voucherCode: string;
+      discountAmount: number;
+      totalAmount: number;
+    }
+  | { error: string }
+> {
+  if (!isSupabaseConfigured()) {
+    const orders = await readDemoOrders();
+    const idx = orders.findIndex((o) => o.id === orderId);
+    if (idx === -1 || orders[idx].status !== "pending") {
+      return { error: "Pesanan tidak ditemukan atau sudah diproses." };
+    }
+    if (new Date(orders[idx].expires_at).getTime() <= Date.now()) {
+      return { error: "Batas waktu pembayaran sudah habis." };
+    }
+
+    try {
+      const evaluated = evaluateDemoVoucher(voucherCode, orders[idx].unit_price);
+      orders[idx] = {
+        ...orders[idx],
+        voucher_code: evaluated.code,
+        discount_amount: evaluated.discountAmount,
+        total_amount: evaluated.totalAmount,
+      };
+      await writeDemoOrders(orders);
+      return {
+        voucherCode: evaluated.code,
+        discountAmount: evaluated.discountAmount,
+        totalAmount: evaluated.totalAmount,
+      };
+    } catch (err) {
+      return {
+        error:
+          err instanceof Error ? err.message : "Kode voucher tidak valid.",
+      };
+    }
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Silakan masuk kembali terlebih dahulu." };
+
+  const { data, error } = await supabase.rpc("apply_voucher_to_order", {
+    p_order_id: orderId,
+    p_user_id: user.id,
+    p_voucher_code: voucherCode,
+  });
+
+  if (error || !data) {
+    return { error: error?.message ?? "Kode voucher tidak dapat digunakan." };
+  }
+
+  const res = data as {
+    voucher_code: string;
+    discount_amount: number;
+    total_amount: number;
+  };
+  return {
+    voucherCode: res.voucher_code,
+    discountAmount: res.discount_amount,
+    totalAmount: res.total_amount,
+  };
+}
+
+export async function settleCheckoutOrder(
+  orderId: string,
+  outcome: Extract<OrderStatus, "paid" | "failed" | "expired">,
+  method: SimulatedPaymentMethod,
+): Promise<
+  | { status: OrderStatus; registrationId?: string }
+  | { error: string }
+> {
+  const provider = getPaymentProvider();
+  const confirmation = await provider.confirmOutcome(orderId, outcome);
+
+  if (!isSupabaseConfigured()) {
+    const orders = await readDemoOrders();
+    const idx = orders.findIndex((o) => o.id === orderId);
+    if (idx === -1) {
+      return { error: "Pesanan tidak ditemukan." };
+    }
+
+    const order = orders[idx];
+    if (order.status === "paid") {
+      const regs = await readDemoRegistrations();
+      const existing = regs.find((r) => r.order_id === order.id);
+      return { status: "paid", registrationId: existing?.id };
+    }
+
+    if (order.status !== "pending") {
+      return { status: order.status };
+    }
+
+    let finalOutcome = confirmation.status;
+    if (
+      finalOutcome === "paid" &&
+      new Date(order.expires_at).getTime() <= Date.now()
+    ) {
+      finalOutcome = "expired";
+    }
+
+    orders[idx] = {
+      ...order,
+      status: finalOutcome,
+      payment_method: method,
+      provider_reference: confirmation.providerReference,
+      paid_at: finalOutcome === "paid" ? confirmation.processedAt : null,
+    };
+    await writeDemoOrders(orders);
+
+    if (finalOutcome === "paid") {
+      const regs = await readDemoRegistrations();
+      const regId = generateDemoId();
+      const newReg: RegistrationRecord = {
+        id: regId,
+        ticket_code: generateTicketCode(),
+        user_id: DEMO_USER_ID,
+        event_id: order.event_id,
+        tier_id: order.tier_id,
+        order_id: order.id,
+        status: "confirmed",
+        checked_in_at: null,
+        created_at: confirmation.processedAt,
+      };
+      await writeDemoRegistrations([newReg, ...regs]);
+      return { status: "paid", registrationId: regId };
+    }
+
+    return { status: finalOutcome };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sesi login telah berakhir." };
+
+  const { data, error } = await supabase.rpc("process_order_outcome", {
+    p_order_id: orderId,
+    p_user_id: user.id,
+    p_outcome: confirmation.status,
+    p_payment_method: method,
+    p_provider_reference: confirmation.providerReference,
+  });
+
+  if (error || !data) {
+    return {
+      error: error?.message ?? "Gagal memproses status pembayaran.",
+    };
+  }
+
+  const res = data as { status: OrderStatus; registration_id?: string };
+  return { status: res.status, registrationId: res.registration_id };
+}

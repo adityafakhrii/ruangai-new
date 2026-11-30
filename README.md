@@ -24,6 +24,7 @@ cp .env.example .env.local
 3. Jalankan migrasi SQL di Supabase SQL Editor secara berurutan:
    - `supabase/migrations/0001_initial_schema.sql`
    - `supabase/migrations/0002_rls_and_storage.sql`
+   - `supabase/migrations/0003_checkout_simulation_rpc.sql`
    - `supabase/seed.sql` (opsional untuk data contoh event online & offline)
 
 4. Aktifkan **Google OAuth** di Supabase Dashboard (`Authentication -> Providers -> Google`) dengan Redirect URL:
@@ -39,7 +40,7 @@ npm run dev
 
 - [x] **M1 — Foundation & Auth:** Setup Next.js + Tailwind v4 + token `DESIGN.md`, migrasi skema Supabase + RLS + Storage + RPC atomic seat reservation, single-button Google OAuth, RBAC middleware, video embed normalizer (YouTube/Bunny/Vimeo), dan `PaymentProvider` simulation adapter.
 - [x] **M2 — Public Storefront:** Landing page editorial dengan pratinjau ruang belajar, katalog event penuh (`/events`) dengan pencarian & filter Online/Offline, halaman detail event (`/events/[slug]`) dengan pemilih paket dan sticky CTA, serta halaman Tentang Kami (`/tentang-kami`).
-- [ ] **M3 — Checkout & Simulation:** Halaman checkout simulasi pembayaran & pendaftaran instan event gratis.
+- [x] **M3 — Checkout & Simulation:** RPC reservasi kursi & voucher atomik, halaman checkout simulasi pembayaran (`/checkout/[orderId]`) dengan QRIS/VA/E-Wallet, kode promo (`RUANGAI20`, `HEMAT25K`), trigger Lunas/Gagal/Kedaluwarsa, fast-path event gratis, dan handoff ke ruang event peserta (`/dashboard/events/[registrationId]`).
 - [ ] **M4 — Participant Dashboard:** Event Room (akses Zoom / E-Ticket QR, unduh PDF via Signed URL, embed rekaman video, sertifikat partisipasi PDF + `/verify/[code]`).
 - [ ] **M5 — Admin Panel & Reports:** CRUD event, upload materi PDF, paste link rekaman, tandai selesai + terbitkan sertifikat, daftar pendaftar, revenue, dan laporan analitik.
 - [ ] **M6 — QA, Polish & Hardening:** Audit aksesibilitas, responsivitas, dan pengujian E2E.

@@ -59,3 +59,42 @@ export interface EventRecord {
   completed_at: string | null;
   tiers?: EventTier[];
 }
+
+export interface OrderRecord {
+  id: string;
+  invoice_number: string;
+  user_id: string;
+  event_id: string;
+  tier_id: string;
+  unit_price: number;
+  discount_amount: number;
+  total_amount: number;
+  voucher_code: string | null;
+  payment_provider: string;
+  payment_method: string | null;
+  provider_reference: string | null;
+  status: OrderStatus;
+  expires_at: string;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface RegistrationRecord {
+  id: string;
+  ticket_code: string;
+  user_id: string;
+  event_id: string;
+  tier_id: string;
+  order_id: string;
+  status: RegistrationStatus;
+  checked_in_at: string | null;
+  created_at: string;
+}
+
+export interface CheckoutOrderView {
+  order: OrderRecord;
+  event: EventRecord;
+  tier: EventTier;
+  registrationId: string | null;
+  isDemoMode: boolean;
+}

@@ -23,6 +23,7 @@ import {
 
 interface EventDetailPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tier?: string }>;
 }
 
 export async function generateMetadata({
@@ -48,8 +49,9 @@ export async function generateMetadata({
 
 export default async function EventDetailPage({
   params,
+  searchParams,
 }: EventDetailPageProps) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const event = await getEventBySlug(slug);
 
   if (!event) {
@@ -205,7 +207,7 @@ export default async function EventDetailPage({
 
         {/* Main Content & Sticky Checkout */}
         <section className="mx-auto max-w-[1160px] px-6 py-12 lg:px-8 lg:py-16">
-          <EventDetailPurchase event={event} />
+          <EventDetailPurchase event={event} initialTierId={query.tier} />
         </section>
 
         {/* Related Upcoming Events */}

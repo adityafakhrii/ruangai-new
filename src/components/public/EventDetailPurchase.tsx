@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useTransition } from "react";
 import {
   ArrowRight,
   Award,
@@ -10,21 +9,34 @@ import {
   PlayCircle,
   ShieldCheck,
 } from "lucide-react";
+import { startCheckoutAction } from "@/app/actions/checkout";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import type { EventRecord, EventTier } from "@/types/database";
 
 interface EventDetailPurchaseProps {
   event: EventRecord;
+  initialTierId?: string;
 }
 
-export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
+export function EventDetailPurchase({
+  event,
+  initialTierId,
+}: EventDetailPurchaseProps) {
   const tiers = event.tiers ?? [];
+  const requestedTier = initialTierId
+    ? tiers.find((t) => t.id === initialTierId && t.quota - t.seats_reserved > 0)
+    : null;
   const defaultTier =
-    tiers.find((t) => t.quota - t.seats_reserved > 0) ?? tiers[0] ?? null;
+    requestedTier ??
+    tiers.find((t) => t.quota - t.seats_reserved > 0) ??
+    tiers[0] ??
+    null;
 
   const [selectedTierId, setSelectedTierId] = useState<string>(
     defaultTier?.id ?? "",
   );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const selectedTier: EventTier | null =
     tiers.find((t) => t.id === selectedTierId) ?? defaultTier;
@@ -37,18 +49,32 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
     event.status === "archived" ||
     selectedRemaining === 0;
 
-  const checkoutNextHref = selectedTier
-    ? `/login?next=${encodeURIComponent(
-        `/events/${event.slug}?tier=${selectedTier.id}&action=checkout`,
-      )}`
-    : `/login?next=${encodeURIComponent(`/events/${event.slug}`)}`;
+  function handleProceedToCheckout() {
+    if (!selectedTier || isEventClosed || isPending) return;
+    setErrorMessage(null);
+
+    startTransition(async () => {
+      const result = await startCheckoutAction({
+        eventSlug: event.slug,
+        tierId: selectedTier.id,
+      });
+      if (result?.error) {
+        setErrorMessage(result.error);
+      }
+    });
+  }
+
+  const ctaLabel = isPending
+    ? "Menyiapkan pesanan..."
+    : (selectedTier?.price ?? 0) === 0
+      ? "Daftar gratis sekarang"
+      : `Lanjut ke pembayaran (${formatRupiah(selectedTier?.price ?? 0)})`;
 
   return (
     <>
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Event Content + Package Selection */}
         <div className="space-y-12 lg:col-span-7">
-          {/* About event */}
           <section>
             <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
               Tentang acara ini
@@ -58,7 +84,6 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
             </p>
           </section>
 
-          {/* Learning Points */}
           {event.learning_points.length > 0 ? (
             <section className="border-t border-[#e8e5dd] pt-10">
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
@@ -82,7 +107,6 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
             </section>
           ) : null}
 
-          {/* Speaker */}
           {event.speaker_name ? (
             <section className="border-t border-[#e8e5dd] pt-10">
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
@@ -113,7 +137,6 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
             </section>
           ) : null}
 
-          {/* Ticket Tier Selector */}
           <section className="border-t border-[#e8e5dd] pt-10">
             <h2
               id="pilih-paket-heading"
@@ -142,7 +165,10 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
                     role="radio"
                     aria-checked={selected}
                     disabled={soldOut}
-                    onClick={() => setSelectedTierId(tier.id)}
+                    onClick={() => {
+                      setSelectedTierId(tier.id);
+                      setErrorMessage(null);
+                    }}
                     className={`w-full rounded-lg border p-5 text-left transition-[border-color,background-color] duration-150 ${
                       selected
                         ? "border-2 border-cerulean-deep bg-[#f4fafd]"
@@ -176,7 +202,9 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
                               : "text-charcoal-ink"
                           }`}
                         >
-                          {tier.price === 0 ? "Gratis" : formatRupiah(tier.price)}
+                          {tier.price === 0
+                            ? "Gratis"
+                            : formatRupiah(tier.price)}
                         </span>
                         <span className="block tabular-nums text-xs text-slate-body">
                           {soldOut
@@ -255,7 +283,6 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
               </div>
             </dl>
 
-            {/* Included participant assets summary */}
             <ul className="mt-5 space-y-2.5 text-sm text-slate-body">
               <li className="flex items-center gap-2.5">
                 <FileText
@@ -291,28 +318,39 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
               </li>
             </ul>
 
+            {errorMessage ? (
+              <p
+                role="alert"
+                className="mt-5 rounded-sm bg-status-danger-bg px-3.5 py-2.5 text-sm text-status-danger"
+              >
+                {errorMessage}
+              </p>
+            ) : null}
+
             <div className="mt-6">
-              {isEventClosed ? (
-                <button
-                  type="button"
-                  disabled
-                  className="flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#e5e7eb] px-6 text-sm font-semibold text-slate-body"
-                >
-                  Pendaftaran ditutup atau kuota penuh
-                </button>
-              ) : (
-                <Link
-                  href={checkoutNextHref}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-vibrant-tangerine px-6 text-[15px] font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
-                >
-                  <span>
-                    {(selectedTier?.price ?? 0) === 0
-                      ? "Daftar gratis sekarang"
-                      : "Lanjut ke pembayaran"}
-                  </span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              )}
+              <button
+                type="button"
+                disabled={isEventClosed || isPending}
+                onClick={handleProceedToCheckout}
+                className={`flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors duration-150 ${
+                  isEventClosed
+                    ? "cursor-not-allowed bg-[#e5e7eb] text-slate-body"
+                    : "bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"
+                }`}
+              >
+                <span>
+                  {isEventClosed
+                    ? "Pendaftaran ditutup atau kuota penuh"
+                    : ctaLabel}
+                </span>
+                {!isEventClosed && !isPending ? (
+                  <ArrowRight
+                    className="h-4 w-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </button>
             </div>
 
             <p className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-body">
@@ -321,7 +359,11 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span>Masuk cepat satu tombol menggunakan akun Google</span>
+              <span>
+                {(selectedTier?.price ?? 0) === 0
+                  ? "Pendaftaran gratis langsung aktif tanpa langkah pembayaran"
+                  : "Kursi dikunci otomatis selama 15 menit saat checkout"}
+              </span>
             </p>
           </div>
         </aside>
@@ -341,23 +383,31 @@ export function EventDetailPurchase({ event }: EventDetailPurchaseProps) {
             </span>
           </div>
 
-          {isEventClosed ? (
-            <button
-              type="button"
-              disabled
-              className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-full bg-[#e5e7eb] px-5 text-sm font-semibold text-slate-body"
-            >
-              Kuota penuh
-            </button>
-          ) : (
-            <Link
-              href={checkoutNextHref}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
-            >
-              <span>Daftar sekarang</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          )}
+          <button
+            type="button"
+            disabled={isEventClosed || isPending}
+            onClick={handleProceedToCheckout}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors ${
+              isEventClosed
+                ? "cursor-not-allowed bg-[#e5e7eb] text-slate-body"
+                : "bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep disabled:opacity-75"
+            }`}
+          >
+            <span>
+              {isEventClosed
+                ? "Kuota penuh"
+                : isPending
+                  ? "Memproses..."
+                  : "Daftar sekarang"}
+            </span>
+            {!isEventClosed && !isPending ? (
+              <ArrowRight
+                className="h-4 w-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            ) : null}
+          </button>
         </div>
       </div>
     </>

@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, CalendarCheck, FileText, PlayCircle } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  CalendarCheck,
+  Clock,
+  FileText,
+  PlayCircle,
+} from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
+import { getParticipantRegistrations } from "@/lib/checkout";
+import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Dashboard Peserta",
@@ -9,76 +18,80 @@ export const metadata: Metadata = {
     "Kelola keikutsertaan event RuangAI, unduh materi PDF, tonton rekaman video, dan ambil sertifikat partisipasi.",
 };
 
-export default function ParticipantDashboardPage() {
+export default async function ParticipantDashboardPage() {
+  const { registrations, pendingOrders } = await getParticipantRegistrations();
+
+  const materialsCount = registrations.filter(
+    (r) => r.tier.includes_materials,
+  ).length;
+  const recordingsCount = registrations.filter(
+    (r) => r.tier.includes_recording,
+  ).length;
+  const certificatesCount = registrations.filter(
+    (r) => r.event.status === "completed",
+  ).length;
+
   return (
     <div className="min-h-screen bg-warm-alabaster">
       <SiteHeader />
 
       <main
         id="main-content"
+        tabIndex={-1}
         className="mx-auto max-w-[1160px] px-6 py-10 lg:px-8"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-charcoal-ink sm:text-3xl">
-              Dashboard Peserta
+            <h1 className="text-2xl font-bold tracking-[-0.03em] text-charcoal-ink sm:text-3xl">
+              Dashboard peserta
             </h1>
             <p className="mt-1.5 text-sm text-slate-body">
-              Kelola tiket event online dan offline, unduh materi PDF, tonton rekaman, dan akses sertifikat partisipasi.
+              Kelola tiket event online dan tatap muka, lanjutkan pembayaran tertunda, dan buka ruang belajar.
             </p>
           </div>
           <Link
-            href="/#katalog"
-            className="inline-flex min-h-10 items-center justify-center rounded-md bg-cerulean-deep px-4 py-2 text-sm font-bold text-pure-white hover:bg-charcoal-ink"
+            href="/events"
+            className="inline-flex min-h-10 shrink-0 whitespace-nowrap items-center justify-center rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
           >
-            Cari Event Lainnya
+            Cari event lainnya
           </Link>
         </div>
 
+        {/* Stat Strip (Quiet Operate Mode) */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
-              label: "Event Diikuti",
-              value: "0",
+              label: "Event terdaftar",
+              value: String(registrations.length),
               icon: CalendarCheck,
-              tint: "bg-soft-mist text-cerulean-deep",
             },
             {
-              label: "Materi PDF Siap Unduh",
-              value: "0",
+              label: "Akses materi PDF",
+              value: String(materialsCount),
               icon: FileText,
-              tint: "bg-soft-apricot text-tangerine-deep",
             },
             {
-              label: "Rekaman Tersedia",
-              value: "0",
+              label: "Akses rekaman",
+              value: String(recordingsCount),
               icon: PlayCircle,
-              tint: "bg-soft-mist text-cerulean-deep",
             },
             {
-              label: "Sertifikat Partisipasi",
-              value: "0",
+              label: "Sertifikat siap",
+              value: String(certificatesCount),
               icon: Award,
-              tint: "bg-status-success-bg text-status-success",
             },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
-                className="rounded-md border border-whisper-border bg-pure-white p-5"
+                className="rounded-md border border-[#e6e3db] bg-pure-white p-5"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-body">
-                    {item.label}
-                  </span>
-                  <span
-                    className={`grid h-8 w-8 place-items-center rounded-sm ${item.tint}`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
+                <div className="flex items-center justify-between text-slate-body">
+                  <span className="text-xs font-medium">{item.label}</span>
+                  <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </div>
-                <p className="mt-3 text-2xl font-extrabold tabular-nums text-charcoal-ink">
+                <p className="mt-2.5 text-2xl font-bold tabular-nums text-charcoal-ink">
                   {item.value}
                 </p>
               </div>
@@ -86,13 +99,131 @@ export default function ParticipantDashboardPage() {
           })}
         </div>
 
-        <section className="mt-8 rounded-md border border-whisper-border bg-pure-white p-8 text-center">
-          <h2 className="text-lg font-bold text-charcoal-ink">
-            Fondasi Milestone 1 Siap — Belum Ada Pendaftaran Aktif
+        {/* Pending Payments */}
+        {pendingOrders.length > 0 ? (
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold text-charcoal-ink">
+              Menunggu pembayaran
+            </h2>
+            <div className="mt-3 divide-y divide-whisper-border rounded-lg border border-[#e6e3db] bg-pure-white">
+              {pendingOrders.map(({ order, event, tier }) => (
+                <div
+                  key={order.id}
+                  className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-warning">
+                      <Clock
+                        className="h-3.5 w-3.5"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span>Menunggu pembayaran · {order.invoice_number}</span>
+                    </p>
+                    <h3 className="mt-1 text-base font-semibold text-charcoal-ink">
+                      {event.title}
+                    </h3>
+                    <p className="mt-0.5 tabular-nums text-sm text-slate-body">
+                      Paket {tier.name} · {formatRupiah(order.total_amount)}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={`/checkout/${order.id}`}
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                  >
+                    <span>Lanjutkan bayar</span>
+                    <ArrowRight
+                      className="h-4 w-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Confirmed Registrations */}
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold text-charcoal-ink">
+            Event saya
           </h2>
-          <p className="mx-auto mt-2 max-w-[54ch] text-sm text-slate-body">
-            Setelah kredensial Supabase dan Google OAuth diisi di .env.local serta fitur checkout Milestone 3 aktif, seluruh event terdaftar beserta materi PDF, rekaman embed, dan sertifikat otomatis akan tampil di sini.
-          </p>
+
+          {registrations.length > 0 ? (
+            <div className="mt-3 divide-y divide-whisper-border rounded-lg border border-[#e6e3db] bg-pure-white">
+              {registrations.map(({ registration, event, tier }) => {
+                const isOnline = event.format === "online";
+                return (
+                  <div
+                    key={registration.id}
+                    className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-body">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-charcoal-ink">
+                          <span
+                            aria-hidden="true"
+                            className={`h-2 w-2 rounded-full ${
+                              isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                            }`}
+                          />
+                          {isOnline ? "Online" : "Offline"}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums font-medium text-status-success">
+                          Tiket {registration.ticket_code}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Paket {tier.name}</span>
+                      </div>
+
+                      <h3 className="mt-1 text-base font-semibold text-charcoal-ink">
+                        {event.title}
+                      </h3>
+                      <p className="mt-0.5 tabular-nums text-sm text-slate-body">
+                        {formatEventDate(event.start_at)} ·{" "}
+                        {formatEventTime(event.start_at)}
+                      </p>
+                    </div>
+
+                    <Link
+                      href={`/dashboard/events/${registration.id}`}
+                      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+                    >
+                      <span>Buka ruang event</span>
+                      <ArrowRight
+                        className="h-4 w-4"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-3 rounded-lg border border-[#e6e3db] bg-pure-white p-8 text-center">
+              <h3 className="text-base font-semibold text-charcoal-ink">
+                Belum ada event yang diikuti
+              </h3>
+              <p className="mx-auto mt-1.5 max-w-[48ch] text-sm text-slate-body">
+                Pilih event online atau workshop tatap muka dari katalog untuk mulai belajar bersama RuangAI.
+              </p>
+              <Link
+                href="/events"
+                className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+              >
+                <span>Jelajahi katalog event</span>
+                <ArrowRight
+                  className="h-4 w-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          )}
         </section>
       </main>
     </div>
