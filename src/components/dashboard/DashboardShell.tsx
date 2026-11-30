@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Receipt,
+  ShieldCheck,
   UserCircle,
   X,
 } from "lucide-react";
@@ -35,12 +36,14 @@ interface DashboardShellProps {
   children: React.ReactNode;
   userName?: string;
   userEmail?: string;
+  showAdminShortcut?: boolean;
 }
 
 export function DashboardShell({
   children,
   userName = "Peserta RuangAI",
   userEmail = "Mode pratinjau lokal",
+  showAdminShortcut = false,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -107,7 +110,7 @@ export function DashboardShell({
         </nav>
       </div>
 
-      <div className="border-t border-whisper-border p-3">
+      <div className="space-y-1 border-t border-whisper-border p-3">
         <Link
           href="/events"
           className="flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium text-slate-body transition-colors hover:bg-warm-alabaster hover:text-charcoal-ink"
@@ -119,6 +122,20 @@ export function DashboardShell({
           />
           <span>Jelajahi jadwal event</span>
         </Link>
+
+        {showAdminShortcut ? (
+          <Link
+            href="/admin"
+            className="flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-[#e7f4fa]"
+          >
+            <ShieldCheck
+              className="h-[18px] w-[18px] shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span>Buka Panel Admin</span>
+          </Link>
+        ) : null}
 
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-warm-alabaster px-3 py-2.5">
           <div className="min-w-0">
