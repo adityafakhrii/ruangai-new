@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock, MapPin, Radio, Video } from "lucide-react";
+import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import {
   formatEventDate,
   formatEventTime,
@@ -27,7 +27,7 @@ export function EventCard({ event }: EventCardProps) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e9e6de] bg-pure-white shadow-[0_4px_18px_rgba(45,110,142,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#d5e5ee] hover:shadow-[var(--shadow-card-hover)]">
-      {/* Full-bleed 16:9 Event Poster */}
+      {/* Clean 16:9 Event Poster — Zero overlays */}
       <Link
         href={`/events/${event.slug}`}
         tabIndex={-1}
@@ -41,46 +41,41 @@ export function EventCard({ event }: EventCardProps) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-charcoal-ink/70 via-charcoal-ink/15 to-transparent" />
-
-        {/* Format + Category Pill */}
-        <span
-          className={`absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3 py-1 text-[11px] font-semibold shadow-sm ${
-            isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
-          }`}
-        >
-          {isOnline ? (
-            event.category === "ai_update" ? (
-              <Radio className="h-3 w-3" strokeWidth={2} />
-            ) : (
-              <Video className="h-3 w-3" strokeWidth={2} />
-            )
-          ) : (
-            <MapPin className="h-3 w-3" strokeWidth={2} />
-          )}
-          <span>
-            {isOnline ? "Online" : "Offline"} · {getCategoryLabel(event.category)}
-          </span>
-        </span>
-
-        {/* Bottom location / speaker overlay */}
-        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-xs text-pure-white">
-          <span className="truncate font-medium drop-shadow-sm">
-            {isOnline
-              ? (event.speaker_name ?? "Tim Praktisi RuangAI")
-              : `${event.venue_city ?? "Indonesia"} · ${event.speaker_name ?? "Mentor RuangAI"}`}
-          </span>
-          <span className="shrink-0 rounded-full bg-charcoal-ink/55 px-2.5 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-xs">
-            {isSoldOut ? "Penuh" : `${remainingSeats} kursi`}
-          </span>
-        </div>
       </Link>
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <h3 className="line-clamp-2 text-[18px] font-semibold leading-[1.38] tracking-[-0.01em] text-charcoal-ink">
+          {/* Format / Location & Remaining Seats below poster */}
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                }`}
+              />
+              <span
+                className={
+                  isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
+                }
+              >
+                {isOnline ? "Online" : "Tatap Muka"}
+              </span>
+              <span className="text-cool-stone" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-slate-body">
+                {getCategoryLabel(event.category)}
+              </span>
+            </span>
+
+            <span className="shrink-0 tabular-nums font-medium text-slate-body">
+              {isSoldOut ? "Kuota penuh" : `${remainingSeats} kursi tersisa`}
+            </span>
+          </div>
+
+          <h3 className="mt-2.5 line-clamp-2 text-[18px] font-semibold leading-[1.38] tracking-[-0.01em] text-charcoal-ink">
             <Link
               href={`/events/${event.slug}`}
               className="transition-colors duration-150 hover:text-cerulean-deep"
@@ -123,7 +118,8 @@ export function EventCard({ event }: EventCardProps) {
                 />
                 <dt className="sr-only">Lokasi</dt>
                 <dd className="truncate">
-                  {event.venue_name}, {event.venue_city}
+                  {event.venue_name}
+                  {event.venue_city ? `, ${event.venue_city}` : ""}
                 </dd>
               </div>
             ) : null}

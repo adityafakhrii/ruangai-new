@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, Check, Clock, Radio, Users } from "lucide-react";
+import { ArrowRight, Calendar, Check, Clock } from "lucide-react";
 import {
   formatEventDate,
   formatEventTime,
@@ -52,12 +52,12 @@ export function AiUpdateSpotlight({ event }: { event: EventRecord }) {
 
   return (
     <article className="group grid overflow-hidden rounded-[24px] border border-[#e7e5de] bg-warm-alabaster/45 shadow-[0_10px_34px_rgba(45,110,142,0.06)] lg:grid-cols-12">
-      {/* Left Poster Visual */}
+      {/* Clean Left Poster Visual — Zero overlays */}
       <Link
         href={`/events/${event.slug}`}
         tabIndex={-1}
         aria-hidden="true"
-        className="relative block min-h-[260px] overflow-hidden bg-cerulean-deep sm:min-h-[320px] lg:col-span-6 lg:min-h-[380px]"
+        className="relative block min-h-[260px] overflow-hidden bg-soft-mist/40 sm:min-h-[320px] lg:col-span-6 lg:min-h-[380px]"
       >
         <Image
           src={posterSrc}
@@ -66,49 +66,30 @@ export function AiUpdateSpotlight({ event }: { event: EventRecord }) {
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-charcoal-ink/75 via-charcoal-ink/20 to-transparent" />
-
-        <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-cerulean-deep shadow-sm">
-          <Radio className="h-3.5 w-3.5" strokeWidth={2} />
-          <span>Edisi Mingguan · Live via Zoom</span>
-        </span>
-
-        <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-xs text-pure-white">
-          <div>
-            <p className="font-semibold">
-              {event.speaker_name ?? "Tim Kurator RuangAI"}
-            </p>
-            <p className="text-pure-white/80">
-              {event.speaker_role ?? "AI Research Curator, RuangAI"}
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-charcoal-ink/55 px-3 py-1 font-medium tabular-nums backdrop-blur-xs">
-            <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>{remainingSeats} kursi tersisa</span>
-          </span>
-        </div>
       </Link>
 
       {/* Right Editorial Briefing Details */}
       <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 lg:p-10">
         <div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-slate-body">
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar
-                className="h-4 w-4 text-cerulean-deep"
-                strokeWidth={1.75}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <span
                 aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-cerulean-deep"
               />
-              <span>{formatEventDate(event.start_at)}</span>
+              <span className="text-cerulean-deep">Online</span>
+              <span className="text-cool-stone" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-slate-body">
+                {event.meeting_platform ?? "Zoom Meeting"}
+              </span>
             </span>
-            <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <Clock
-                className="h-4 w-4 text-cerulean-deep"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>{formatEventTime(event.start_at)}</span>
+
+            <span className="tabular-nums font-medium text-slate-body">
+              {remainingSeats > 0
+                ? `${remainingSeats} kursi tersisa`
+                : "Kuota penuh"}
             </span>
           </div>
 
@@ -126,6 +107,25 @@ export function AiUpdateSpotlight({ event }: { event: EventRecord }) {
               {event.subtitle}
             </p>
           ) : null}
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-slate-body">
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar
+                className="h-4 w-4 text-cerulean-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{formatEventDate(event.start_at)}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Clock
+                className="h-4 w-4 text-cerulean-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{formatEventTime(event.start_at)}</span>
+            </span>
+          </div>
 
           {highlights.length > 0 ? (
             <ul className="mt-5 space-y-2.5">

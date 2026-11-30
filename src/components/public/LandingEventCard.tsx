@@ -3,14 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Calendar,
-  Clock,
-  MapPin,
-  Radio,
-  Video,
-} from "lucide-react";
+import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import {
   formatEventDate,
   formatEventTime,
@@ -69,12 +62,12 @@ export function LandingEventCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_6px_22px_rgba(45,110,142,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#d4e3ec] hover:shadow-[0_18px_42px_rgba(45,110,142,0.11)]">
-      {/* Full-bleed Event Poster Cover */}
+      {/* Clean Poster Image — Zero overlays */}
       <Link
         href={`/events/${event.slug}`}
         tabIndex={-1}
         aria-hidden="true"
-        className={`relative block w-full overflow-hidden bg-soft-mist/50 ${
+        className={`relative block w-full overflow-hidden bg-soft-mist/40 ${
           isWide ? "aspect-[16/9] sm:aspect-[2/1]" : "aspect-[16/9]"
         }`}
       >
@@ -89,46 +82,42 @@ export function LandingEventCard({
           }
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
-
-        {/* Subtle bottom scrim for crisp visual depth */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-charcoal-ink/70 via-charcoal-ink/20 to-transparent" />
-
-        {/* Format & Category badge top-left */}
-        <span
-          className={`absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3 py-1 text-[11px] font-semibold shadow-sm ${
-            isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
-          }`}
-        >
-          {isOnline ? (
-            event.category === "ai_update" ? (
-              <Radio className="h-3 w-3" strokeWidth={2} />
-            ) : (
-              <Video className="h-3 w-3" strokeWidth={2} />
-            )
-          ) : (
-            <MapPin className="h-3 w-3" strokeWidth={2} />
-          )}
-          <span>
-            {isOnline
-              ? `${getCategoryLabel(event.category)} Online`
-              : `Tatap Muka · ${event.venue_city ?? "Offline"}`}
-          </span>
-        </span>
-
-        {/* Speaker caption bottom-left inside scrim */}
-        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-xs text-pure-white">
-          <span className="truncate font-medium drop-shadow-sm">
-            {event.speaker_name ?? "Tim Praktisi RuangAI"}
-          </span>
-          <span className="shrink-0 rounded-full bg-charcoal-ink/55 px-2.5 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-xs">
-            {remainingSeats > 0 ? `${remainingSeats} kursi` : "Penuh"}
-          </span>
-        </div>
       </Link>
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <h3 className="line-clamp-2 text-[18px] font-semibold leading-[1.38] tracking-[-0.01em] text-charcoal-ink">
+        {/* Format / Location & Remaining Seats below poster */}
+        <div className="flex items-center justify-between gap-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-charcoal-ink">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${
+                isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+              }`}
+            />
+            <span
+              className={
+                isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
+              }
+            >
+              {isOnline ? "Online" : "Tatap Muka"}
+            </span>
+            <span className="text-cool-stone" aria-hidden="true">
+              ·
+            </span>
+            <span className="text-slate-body">
+              {isOnline
+                ? getCategoryLabel(event.category)
+                : (event.venue_city ?? "Offline")}
+            </span>
+          </span>
+
+          <span className="shrink-0 tabular-nums font-medium text-slate-body">
+            {remainingSeats > 0 ? `${remainingSeats} kursi tersisa` : "Kuota penuh"}
+          </span>
+        </div>
+
+        <h3 className="mt-2.5 line-clamp-2 text-[18px] font-semibold leading-[1.38] tracking-[-0.01em] text-charcoal-ink">
           <Link
             href={`/events/${event.slug}`}
             className="transition-colors hover:text-cerulean-deep"
@@ -160,6 +149,16 @@ export function LandingEventCard({
             />
             <span>{formatEventTime(event.start_at)}</span>
           </span>
+          {!isOnline && event.venue_name ? (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin
+                className="h-3.5 w-3.5 shrink-0 text-tangerine-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span className="truncate">{event.venue_name}</span>
+            </span>
+          ) : null}
         </div>
 
         {/* Clean single-row Countdown strip */}
