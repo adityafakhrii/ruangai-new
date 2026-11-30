@@ -60,10 +60,10 @@ export function DashboardShell({
             <Image
               src="/images/logo.png"
               alt="RuangAI by CODEPOLITAN"
-              width={136}
-              height={36}
+              width={168}
+              height={44}
               priority
-              className="h-8 w-auto"
+              className="h-10 w-auto"
             />
           </Link>
           <button
@@ -186,9 +186,9 @@ export function DashboardShell({
             <Image
               src="/images/logo.png"
               alt="RuangAI by CODEPOLITAN"
-              width={126}
-              height={34}
-              className="h-7 w-auto"
+              width={148}
+              height={40}
+              className="h-9 w-auto"
             />
           </Link>
 

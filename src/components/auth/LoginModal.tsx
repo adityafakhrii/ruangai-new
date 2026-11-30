@@ -125,11 +125,11 @@ export function LoginModal({
         <div className="flex justify-center">
           <div className="grid h-16 w-16 place-items-center rounded-full border border-[#e3edf3] bg-warm-alabaster shadow-[0_6px_18px_rgba(45,110,142,0.1)]">
             <Image
-              src="/images/logo.png"
+              src="/images/ruangai-mark.png"
               alt="RuangAI by CODEPOLITAN"
-              width={44}
-              height={44}
-              className="h-8 w-auto object-contain"
+              width={40}
+              height={40}
+              className="h-10 w-10 object-contain"
             />
           </div>
         </div>

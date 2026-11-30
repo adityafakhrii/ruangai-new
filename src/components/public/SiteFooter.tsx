@@ -11,9 +11,9 @@ export function SiteFooter() {
               <Image
                 src="/images/logo.png"
                 alt="RuangAI by CODEPOLITAN"
-                width={158}
-                height={42}
-                className="h-9 w-auto"
+                width={200}
+                height={52}
+                className="h-12 w-auto"
               />
             </Link>
             <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-slate-body">

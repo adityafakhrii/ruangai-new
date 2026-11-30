@@ -40,10 +40,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Image
               src="/images/logo.png"
               alt="RuangAI by CODEPOLITAN"
-              width={126}
-              height={34}
+              width={150}
+              height={40}
               priority
-              className="h-7 w-auto"
+              className="h-9 w-auto"
             />
             <span className="border-l border-[#e3e0d8] pl-2.5 text-xs font-semibold text-cerulean-deep">
               Admin
