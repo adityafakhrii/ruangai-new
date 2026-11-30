@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -15,6 +16,7 @@ import { EventCard } from "@/components/public/EventCard";
 import { EventCountdown } from "@/components/public/EventCountdown";
 import { EventDetailPurchase } from "@/components/public/EventDetailPurchase";
 import { getEventBySlug, getPublishedEvents } from "@/lib/events";
+import { getEventBannerUrl } from "@/lib/event-utils";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
@@ -68,6 +70,7 @@ export default async function EventDetailPage({
     .filter((item) => item.slug !== event.slug)
     .slice(0, 3);
   const isOnline = event.format === "online";
+  const posterSrc = getEventBannerUrl(event);
 
   return (
     <div className="min-h-screen bg-warm-alabaster pb-24 lg:pb-0">
@@ -92,37 +95,54 @@ export default async function EventDetailPage({
               <span>Kembali ke katalog event</span>
             </Link>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <span className="inline-flex items-center gap-2 font-semibold text-charcoal-ink">
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${
-                    isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
-                  }`}
-                />
-                <span>{isOnline ? "Event online" : "Workshop tatap muka"}</span>
-              </span>
-              <span className="text-cool-stone" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-medium text-slate-body">
-                {getCategoryLabel(event.category)}
-              </span>
-              <span className="text-cool-stone" aria-hidden="true">
-                ·
-              </span>
-              <EventCountdown targetIso={event.start_at} />
+            <div className="mt-6 grid items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span className="inline-flex items-center gap-2 font-semibold text-charcoal-ink">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 rounded-full ${
+                        isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                      }`}
+                    />
+                    <span>{isOnline ? "Event online" : "Workshop tatap muka"}</span>
+                  </span>
+                  <span className="text-cool-stone" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-medium text-slate-body">
+                    {getCategoryLabel(event.category)}
+                  </span>
+                  <span className="text-cool-stone" aria-hidden="true">
+                    ·
+                  </span>
+                  <EventCountdown targetIso={event.start_at} />
+                </div>
+
+                <h1 className="mt-3 max-w-[780px] text-3xl font-bold leading-[1.18] tracking-[-0.02em] text-charcoal-ink sm:text-4xl lg:text-[42px]">
+                  {event.title}
+                </h1>
+
+                {event.subtitle ? (
+                  <p className="mt-4 max-w-[62ch] text-base leading-[1.68] text-slate-body sm:text-lg">
+                    {event.subtitle}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] border border-charcoal-ink/10 bg-pure-white shadow-[0_14px_34px_rgba(45,110,142,0.12)]">
+                  <Image
+                    src={posterSrc}
+                    alt={event.title}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
             </div>
-
-            <h1 className="mt-3 max-w-[780px] text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-charcoal-ink sm:text-4xl lg:text-[44px]">
-              {event.title}
-            </h1>
-
-            {event.subtitle ? (
-              <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-slate-body sm:text-lg">
-                {event.subtitle}
-              </p>
-            ) : null}
 
             {/* Schedule & Location strip */}
             <dl className="mt-8 grid gap-4 border-t border-charcoal-ink/10 pt-6 text-sm sm:grid-cols-3">

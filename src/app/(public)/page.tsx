@@ -14,6 +14,7 @@ import {
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { LandingEventCard } from "@/components/public/LandingEventCard";
+import { AiUpdateSpotlight } from "@/components/public/AiUpdateSpotlight";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 import { getPublishedEvents } from "@/lib/events";
 import { getAuthStatus } from "@/lib/auth-status";
@@ -93,7 +94,7 @@ export default async function HomePage() {
         >
           <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[1.03fr_0.97fr] lg:px-8">
             <div>
-              <h1 className="max-w-[620px] text-[42px] font-extrabold leading-[1.01] tracking-[-0.045em] text-charcoal-ink sm:text-[56px] lg:text-[64px]">
+              <h1 className="max-w-[620px] text-[40px] font-extrabold leading-[1.08] tracking-[-0.03em] text-charcoal-ink sm:text-[54px] lg:text-[62px]">
                 Belajar AI.
                 <br />
                 Bekerja lebih{" "}
@@ -248,10 +249,13 @@ export default async function HomePage() {
         >
           <div className="mx-auto grid max-w-[1380px] gap-10 px-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:px-8">
             <div>
-              <h2 className="text-3xl font-extrabold leading-[1.1] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
+              <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+                Jalur Belajar
+              </p>
+              <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
                 Belajar dari yang paling kamu butuhkan.
               </h2>
-              <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-slate-body">
+              <p className="mt-4 max-w-[42ch] text-[15px] leading-[1.7] text-slate-body">
                 Tidak perlu menguasai semuanya sekaligus. Pilih langkah yang sesuai dengan kemampuan dan tujuanmu hari ini.
               </p>
               <Link
@@ -290,31 +294,36 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. EVENT ONLINE (WEBINAR & BOOTCAMP) — Faithful v7 Event Grid */}
+        {/* 3. EVENT ONLINE (WEBINAR & BOOTCAMP) */}
         <section
           id="webinar"
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <h2 className="max-w-[540px] text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
-                Webinar & bootcamp online yang akan datang.
-              </h2>
-              <p className="max-w-[390px] text-[15px] text-slate-body">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+              <div className="max-w-[560px]">
+                <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+                  Event Online
+                </p>
+                <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
+                  Webinar dan bootcamp online yang akan datang.
+                </h2>
+              </div>
+              <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
                 Ikuti sesi online interaktif bersama praktisi AI. Setiap pendaftaran dilengkapi materi PDF, rekaman, dan sertifikat.
               </p>
             </div>
 
-            <div className="mt-9 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {webinarAndBootcamp.map((event) => (
                 <LandingEventCard key={event.id} event={event} />
               ))}
             </div>
 
-            <div className="mt-9 text-center">
+            <div className="mt-10 text-center">
               <Link
                 href="/events?format=online"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-mist px-6 py-2.5 text-sm font-bold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-mist px-6 py-2.5 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
               >
                 <span>Lihat semua event online</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -329,25 +338,30 @@ export default async function HomePage() {
           className="border-t border-[#ece9e1] bg-warm-alabaster py-20 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <h2 className="max-w-[560px] text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
-                Workshop tatap muka di kotamu.
-              </h2>
-              <p className="max-w-[390px] text-[15px] text-slate-body">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+              <div className="max-w-[540px]">
+                <p className="text-xs font-semibold tracking-wide text-tangerine-deep">
+                  Workshop Tatap Muka
+                </p>
+                <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
+                  Workshop tatap muka di kotamu.
+                </h2>
+              </div>
+              <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
                 Praktik langsung di lokasi dengan kuota terbatas, E-Ticket QR untuk check-in, pendampingan mentor, dan jejaring peserta.
               </p>
             </div>
 
-            <div className="mt-9 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
               {offlineWorkshops.map((event) => (
-                <LandingEventCard key={event.id} event={event} />
+                <LandingEventCard key={event.id} event={event} variant="wide" />
               ))}
             </div>
 
-            <div className="mt-9 text-center">
+            <div className="mt-10 text-center">
               <Link
                 href="/events?format=offline"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-apricot px-6 py-2.5 text-sm font-bold text-tangerine-deep transition-colors hover:bg-vibrant-tangerine hover:text-pure-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-apricot px-6 py-2.5 text-sm font-semibold text-tangerine-deep transition-colors hover:bg-vibrant-tangerine hover:text-pure-white"
               >
                 <span>Lihat semua workshop offline</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -356,47 +370,61 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 5. AI UPDATE — Faithful v7 Section */}
+        {/* 5. AI UPDATE */}
         {aiUpdates.length > 0 ? (
           <section
             id="ai-update"
             className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
           >
             <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-              <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-                <h2 className="max-w-[560px] text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
-                  AI Update: jangan sampai ketinggalan perkembangan AI.
-                </h2>
-                <p className="max-w-[390px] text-[15px] text-slate-body">
+              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+                <div className="max-w-[580px]">
+                  <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+                    AI Update Mingguan
+                  </p>
+                  <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
+                    Jangan sampai ketinggalan perkembangan AI pekan ini.
+                  </h2>
+                </div>
+                <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
                   Berita, tools, dan pembaruan AI tujuh hari terakhir yang dikurasi dan dibahas langsung bersama praktisi melalui Zoom.
                 </p>
               </div>
 
-              <div className="mt-9 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {aiUpdates.map((event) => (
-                  <LandingEventCard key={event.id} event={event} />
-                ))}
+              <div className="mt-10">
+                {aiUpdates.length === 1 ? (
+                  <AiUpdateSpotlight event={aiUpdates[0]} />
+                ) : (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {aiUpdates.map((event) => (
+                      <LandingEventCard key={event.id} event={event} />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </section>
         ) : null}
 
-        {/* 6. COMMUNITY & MENTOR SECTION — Exact v7 Layout with Real Mentor Photos */}
+        {/* 6. COMMUNITY & MENTOR SECTION */}
         <section
           id="mentor"
           className="border-t border-[#ece9e1] bg-[#FBF8F1] py-20 lg:py-24"
         >
           <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[0.82fr_1.18fr] lg:px-8">
             <div className="max-w-[480px]">
-              <h2 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] text-charcoal-ink sm:text-[46px]">
+              <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+                Mentor Praktisi
+              </p>
+              <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
                 Sudah coba AI, tapi hasilnya belum sesuai harapan?
               </h2>
-              <p className="mt-5 text-base leading-[1.75] text-slate-body">
+              <p className="mt-5 text-[15px] leading-[1.75] text-slate-body">
                 Bingung memilih tools atau menyusun prompt? Belajar langsung dari mentor praktisi yang membimbingmu mengubah rasa penasaran menjadi keterampilan siap pakai.
               </p>
               <Link
                 href="/events"
-                className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-bold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.2)] transition-colors hover:bg-tangerine-deep"
+                className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-semibold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.2)] transition-colors hover:bg-tangerine-deep"
               >
                 <span>Mulai belajar bersama</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -451,22 +479,27 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 7. KARYA NYATA & TESTIMONI — Exact v7 Layout with Real Testimonial Visual */}
+        {/* 7. KARYA NYATA */}
         <section
           id="karya"
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="grid items-end gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-              <h2 className="text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[44px]">
-                Bukan Cuma Belajar AI. Saatnya Menghasilkan Karya Nyata.
-              </h2>
-              <p className="text-[15px] leading-[1.75] text-slate-body">
-                Sudah tahu berbagai tools AI, tapi masih bingung mau mulai membuat apa? Kenali kemungkinan yang bisa kamu bangun lalu dengarkan pengalaman peserta yang sudah belajar bersama.
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+              <div className="max-w-[600px]">
+                <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+                  Hasil Belajar Praktis
+                </p>
+                <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
+                  Bukan cuma belajar AI. Saatnya menghasilkan karya nyata.
+                </h2>
+              </div>
+              <p className="max-w-[460px] text-[15px] leading-[1.7] text-slate-body">
+                Sudah tahu berbagai tools AI, tapi masih bingung mau mulai membuat apa? Pelajari cara membangun dokumen kerja, konten kreatif, hingga alur kerja otomatis yang siap dipakai.
               </p>
             </div>
 
-            <div className="mt-9 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
               {[
                 {
                   title: "Dokumen & Presentasi",
@@ -491,62 +524,41 @@ export default async function HomePage() {
                 return (
                   <article
                     key={card.title}
-                    className="rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6"
+                    className="rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 sm:p-7"
                   >
                     <span
                       className={`grid h-11 w-11 place-items-center rounded-[12px] ${card.tint}`}
                     >
                       <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                     </span>
-                    <h3 className="mt-4 text-lg font-bold text-charcoal-ink">
+                    <h3 className="mt-4 text-lg font-semibold text-charcoal-ink">
                       {card.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-body">
+                    <p className="mt-2 text-sm leading-[1.65] text-slate-body">
                       {card.desc}
                     </p>
                   </article>
                 );
               })}
             </div>
-
-            <div className="mt-14 border-t border-whisper-border pt-12">
-              <div className="mx-auto max-w-[720px] text-center">
-                <h3 className="text-2xl font-extrabold tracking-[-0.03em] text-charcoal-ink sm:text-[34px]">
-                  Dengar langsung pengalaman mereka.
-                </h3>
-                <p className="mt-2.5 text-[15px] text-slate-body">
-                  Setiap orang punya titik awal dan tujuan belajar yang berbeda. Pengalaman peserta bisa membantumu membayangkan langkah berikutnya.
-                </p>
-              </div>
-
-              <figure className="mx-auto mt-8 max-w-[1220px]">
-                <Image
-                  src="/images/landing/testimonials.jpg"
-                  alt="Pengalaman peserta yang telah belajar bersama RuangAI by CODEPOLITAN"
-                  width={1200}
-                  height={675}
-                  className="h-auto w-full rounded-[20px] border border-whisper-border shadow-[0_12px_32px_rgba(45,110,142,0.1)]"
-                />
-              </figure>
-            </div>
           </div>
         </section>
 
-        {/* 8. FOR ORGANIZATIONS — Exact v7 Box in Soft Mist */}
+        {/* 8. FOR ORGANIZATIONS */}
         <section id="organisasi" className="bg-warm-alabaster py-16 lg:py-20">
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#cbe2ee] bg-soft-mist/60 p-8 sm:p-11 lg:flex-row lg:items-center">
               <div className="max-w-[640px]">
-                <h2 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] text-charcoal-ink sm:text-[34px]">
+                <h2 className="text-2xl font-bold leading-[1.25] tracking-[-0.02em] text-charcoal-ink sm:text-[32px]">
                   Ingin tim atau komunitasmu lebih siap menggunakan AI?
                 </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-charcoal-ink/80">
+                <p className="mt-3 text-[15px] leading-[1.7] text-charcoal-ink/80">
                   RuangAI membantu kampus, sekolah, komunitas, dan perusahaan mengenal serta mempraktikkan AI melalui webinar dan workshop tatap muka yang disesuaikan dengan kebutuhan tim.
                 </p>
               </div>
               <Link
                 href="/tentang-kami#organisasi"
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-cerulean-deep px-6 py-3 text-sm font-bold text-pure-white transition-colors hover:bg-charcoal-ink"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-cerulean-deep px-6 py-3 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
               >
                 <span>Diskusikan kebutuhan</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -558,21 +570,21 @@ export default async function HomePage() {
         {/* 9. FAQ ACCORDION */}
         <FaqAccordion />
 
-        {/* 10. CLOSING CTA BANNER — Faithful v7 Closing Box in RuangAI Cerulean Deep + Tangerine */}
+        {/* 10. CLOSING CTA BANNER */}
         <section id="kontak" className="bg-pure-white pb-20 pt-4">
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 rounded-[24px] bg-cerulean-deep p-8 text-pure-white sm:p-11 lg:flex-row lg:items-center">
               <div className="max-w-[620px]">
-                <h2 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">
+                <h2 className="text-2xl font-bold leading-[1.25] tracking-[-0.02em] sm:text-[32px]">
                   Temukan webinar, bootcamp, dan workshop yang paling dekat dengan kebutuhanmu.
                 </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-soft-mist">
+                <p className="mt-3 text-[15px] leading-[1.7] text-soft-mist">
                   Lihat seluruh jadwal yang tersedia dan mulai pengalaman belajar AI praktis bersama RuangAI by CODEPOLITAN.
                 </p>
               </div>
               <Link
                 href="/events"
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-bold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.3)] transition-colors hover:bg-tangerine-deep"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-semibold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.3)] transition-colors hover:bg-tangerine-deep"
               >
                 <span>Jelajahi semua event</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />

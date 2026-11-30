@@ -54,11 +54,14 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         tabIndex={-1}
         className="mx-auto max-w-[1380px] px-6 py-12 lg:px-8 lg:py-16"
       >
-        <div className="max-w-[640px]">
-          <h1 className="text-3xl font-bold tracking-[-0.035em] text-charcoal-ink sm:text-4xl">
+        <div className="max-w-[660px]">
+          <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+            Jadwal & Pendaftaran
+          </p>
+          <h1 className="mt-2 text-3xl font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[38px]">
             Katalog event RuangAI
           </h1>
-          <p className="mt-2.5 text-base text-slate-body">
+          <p className="mt-3 text-[15px] leading-[1.7] text-slate-body">
             Saring berdasarkan format online atau tatap muka, kategori program, maupun ketersediaan kursi.
           </p>
         </div>

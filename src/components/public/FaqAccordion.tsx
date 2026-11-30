@@ -32,7 +32,7 @@ export function FaqAccordion() {
           <div className="lg:col-span-4">
             <h2
               id="faq-heading"
-              className="text-3xl font-semibold tracking-[-0.03em] text-charcoal-ink"
+              className="text-[28px] font-bold leading-[1.22] tracking-[-0.02em] text-charcoal-ink sm:text-[34px]"
             >
               Pertanyaan yang sering diajukan
             </h2>

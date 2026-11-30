@@ -16,3 +16,18 @@ export function getTotalRemainingSeats(event: EventRecord): number {
     0,
   );
 }
+
+export function getEventBannerUrl(
+  event: Pick<EventRecord, "banner_url" | "format" | "category">,
+): string {
+  if (event.banner_url && event.banner_url.trim().length > 0) {
+    return event.banner_url;
+  }
+  if (event.format === "offline") {
+    return "/images/events/poster-workshop-offline.jpg";
+  }
+  if (event.category === "ai_update" || event.category === "bootcamp") {
+    return "/images/events/poster-ai-update.jpg";
+  }
+  return "/images/events/poster-webinar-ai.jpg";
+}

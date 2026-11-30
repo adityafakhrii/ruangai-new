@@ -1,15 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Calendar, Clock, MapPin, Radio, Sparkles, Video } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Clock,
+  MapPin,
+  Radio,
+  Video,
+} from "lucide-react";
 import {
   formatEventDate,
   formatEventTime,
   formatRupiah,
   getCategoryLabel,
 } from "@/lib/format";
-import { getLowestTierPrice, getTotalRemainingSeats } from "@/lib/event-utils";
+import {
+  getEventBannerUrl,
+  getLowestTierPrice,
+  getTotalRemainingSeats,
+} from "@/lib/event-utils";
 import type { EventRecord } from "@/types/database";
 
 interface CountdownState {
@@ -30,47 +42,15 @@ function getCountdownParts(iso: string): CountdownState {
   };
 }
 
-function getPosterTheme(event: EventRecord) {
-  if (event.format === "offline") {
-    return {
-      surface: "bg-[#FFE4D7]",
-      accent: "text-[#D95314]",
-      tagBg: "bg-pure-white text-[#D95314]",
-      tagText: "TATAP MUKA",
-      shortHeadline: event.venue_city
-        ? `WORKSHOP ${event.venue_city.toUpperCase()}`
-        : "WORKSHOP OFFLINE",
-    };
-  }
-  if (event.category === "bootcamp") {
-    return {
-      surface: "bg-[#2D6E8E]",
-      accent: "text-[#C9E5F0]",
-      tagBg: "bg-pure-white/15 text-pure-white",
-      tagText: "INTENSIVE CLASS",
-      shortHeadline: "AI WORKFLOW & PRAKTIK",
-      dark: true,
-    };
-  }
-  if (event.category === "ai_update") {
-    return {
-      surface: "bg-[#E2F1F8]",
-      accent: "text-[#2D6E8E]",
-      tagBg: "bg-pure-white text-[#2D6E8E]",
-      tagText: "LIVE VIA ZOOM",
-      shortHeadline: "THE WEEK IN AI",
-    };
-  }
-  return {
-    surface: "bg-[#C9E5F0]",
-    accent: "text-[#2D6E8E]",
-    tagBg: "bg-pure-white text-[#2D6E8E]",
-    tagText: "LIVE ONLINE",
-    shortHeadline: "AI UNTUK MASA DEPAN",
-  };
+interface LandingEventCardProps {
+  event: EventRecord;
+  variant?: "default" | "wide";
 }
 
-export function LandingEventCard({ event }: { event: EventRecord }) {
+export function LandingEventCard({
+  event,
+  variant = "default",
+}: LandingEventCardProps) {
   const [countdown, setCountdown] = useState<CountdownState | null>(null);
 
   useEffect(() => {
@@ -81,93 +61,74 @@ export function LandingEventCard({ event }: { event: EventRecord }) {
     return () => window.clearInterval(timer);
   }, [event.start_at]);
 
-  const theme = getPosterTheme(event);
   const lowestPrice = getLowestTierPrice(event);
   const remainingSeats = getTotalRemainingSeats(event);
   const isOnline = event.format === "online";
+  const isWide = variant === "wide";
+  const posterSrc = getEventBannerUrl(event);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[18px] border border-[#e7e5de] bg-pure-white shadow-[0_6px_22px_rgba(45,110,142,0.06)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(45,110,142,0.12)]">
-      {/* v7-inspired Event Poster Header in Official RuangAI Palette */}
-      <div
-        className={`relative mx-3 mt-3 flex h-[156px] flex-col justify-between overflow-hidden rounded-[12px] p-3.5 ${theme.surface}`}
+    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_6px_22px_rgba(45,110,142,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#d4e3ec] hover:shadow-[0_18px_42px_rgba(45,110,142,0.11)]">
+      {/* Full-bleed Event Poster Cover */}
+      <Link
+        href={`/events/${event.slug}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        className={`relative block w-full overflow-hidden bg-soft-mist/50 ${
+          isWide ? "aspect-[16/9] sm:aspect-[2/1]" : "aspect-[16/9]"
+        }`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className={`text-[11px] font-bold tracking-wide ${
-              theme.dark ? "text-pure-white/90" : "text-charcoal-ink"
-            }`}
-          >
-            RUANGAI{" "}
-            <span className={theme.dark ? "text-[#C9E5F0]" : "text-slate-body"}>
-              {getCategoryLabel(event.category)}
-            </span>
-          </span>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${theme.tagBg}`}
-          >
-            {theme.tagText}
-          </span>
-        </div>
+        <Image
+          src={posterSrc}
+          alt={event.title}
+          fill
+          sizes={
+            isWide
+              ? "(max-width: 768px) 100vw, 50vw"
+              : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          }
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        />
 
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p
-              className={`font-display text-lg font-extrabold leading-tight tracking-tight ${
-                theme.dark ? "text-pure-white" : "text-charcoal-ink"
-              }`}
-            >
-              {theme.shortHeadline}
-            </p>
-            <p
-              className={`mt-1 line-clamp-1 text-xs ${
-                theme.dark ? "text-[#C9E5F0]" : "text-charcoal-ink/75"
-              }`}
-            >
-              {event.speaker_name ?? "Tim Praktisi RuangAI"}
-            </p>
-          </div>
-          <span
-            aria-hidden="true"
-            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-              theme.dark
-                ? "bg-pure-white/15 text-pure-white"
-                : "bg-pure-white/80 text-cerulean-deep"
-            }`}
-          >
-            {isOnline ? (
-              event.category === "ai_update" ? (
-                <Radio className="h-5 w-5" strokeWidth={1.75} />
-              ) : (
-                <Video className="h-5 w-5" strokeWidth={1.75} />
-              )
+        {/* Subtle bottom scrim for crisp visual depth */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-charcoal-ink/70 via-charcoal-ink/20 to-transparent" />
+
+        {/* Format & Category badge top-left */}
+        <span
+          className={`absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3 py-1 text-[11px] font-semibold shadow-sm ${
+            isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
+          }`}
+        >
+          {isOnline ? (
+            event.category === "ai_update" ? (
+              <Radio className="h-3 w-3" strokeWidth={2} />
             ) : (
-              <MapPin
-                className="h-5 w-5 text-tangerine-deep"
-                strokeWidth={1.75}
-              />
-            )}
+              <Video className="h-3 w-3" strokeWidth={2} />
+            )
+          ) : (
+            <MapPin className="h-3 w-3" strokeWidth={2} />
+          )}
+          <span>
+            {isOnline
+              ? `${getCategoryLabel(event.category)} Online`
+              : `Tatap Muka · ${event.venue_city ?? "Offline"}`}
+          </span>
+        </span>
+
+        {/* Speaker caption bottom-left inside scrim */}
+        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-xs text-pure-white">
+          <span className="truncate font-medium drop-shadow-sm">
+            {event.speaker_name ?? "Tim Praktisi RuangAI"}
+          </span>
+          <span className="shrink-0 rounded-full bg-charcoal-ink/55 px-2.5 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-xs">
+            {remainingSeats > 0 ? `${remainingSeats} kursi` : "Penuh"}
           </span>
         </div>
-      </div>
+      </Link>
 
       {/* Card Body */}
-      <div className="flex flex-1 flex-col p-4 pt-3.5">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span
-            className={`font-bold ${
-              isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
-            }`}
-          >
-            {getCategoryLabel(event.category)} ·{" "}
-            {isOnline ? "Online" : event.venue_city ?? "Offline"}
-          </span>
-          <span className="tabular-nums text-slate-body">
-            {remainingSeats} kursi
-          </span>
-        </div>
-
-        <h3 className="mt-2 line-clamp-2 text-[17px] font-bold leading-snug text-charcoal-ink">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <h3 className="line-clamp-2 text-[18px] font-semibold leading-[1.38] tracking-[-0.01em] text-charcoal-ink">
           <Link
             href={`/events/${event.slug}`}
             className="transition-colors hover:text-cerulean-deep"
@@ -176,66 +137,80 @@ export function LandingEventCard({ event }: { event: EventRecord }) {
           </Link>
         </h3>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-body">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5 text-cerulean-deep" aria-hidden="true" />
-            {formatEventDate(event.start_at)}
-          </span>
-          <span className="inline-flex items-center gap-1 tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-cerulean-deep" aria-hidden="true" />
-            {formatEventTime(event.start_at)}
-          </span>
-        </div>
-
-        {/* v7-inspired Countdown strip */}
-        <div className="mt-4 rounded-[10px] bg-warm-alabaster px-3 py-2.5">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold text-slate-body">
-            <Sparkles className="h-3 w-3 text-vibrant-tangerine" aria-hidden="true" />
-            <span>Acara dimulai dalam</span>
+        {event.subtitle ? (
+          <p className="mt-2 line-clamp-2 text-sm leading-[1.6] text-slate-body">
+            {event.subtitle}
           </p>
-          <div className="mt-1 flex items-baseline gap-2 tabular-nums text-charcoal-ink">
-            <span className="text-base font-extrabold">
+        ) : null}
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-medium text-slate-body">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar
+              className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span>{formatEventDate(event.start_at)}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <Clock
+              className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span>{formatEventTime(event.start_at)}</span>
+          </span>
+        </div>
+
+        {/* Clean single-row Countdown strip */}
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#ece9e1] bg-warm-alabaster/80 px-3.5 py-2.5 text-xs">
+          <span className="font-medium text-slate-body">Mulai dalam</span>
+          <div className="flex items-center gap-2 tabular-nums font-semibold text-charcoal-ink">
+            <span>
               {countdown?.days ?? "--"}
+              <span className="ml-0.5 font-normal text-slate-body">h</span>
             </span>
-            <span className="text-[10px] font-semibold text-slate-body">
-              Hari
+            <span className="text-cool-stone" aria-hidden="true">
+              ·
             </span>
-            <span className="text-base font-extrabold">
+            <span>
               {countdown?.hours ?? "--"}
+              <span className="ml-0.5 font-normal text-slate-body">j</span>
             </span>
-            <span className="text-[10px] font-semibold text-slate-body">
-              Jam
+            <span className="text-cool-stone" aria-hidden="true">
+              ·
             </span>
-            <span className="text-base font-extrabold">
+            <span>
               {countdown?.minutes ?? "--"}
-            </span>
-            <span className="text-[10px] font-semibold text-slate-body">
-              Menit
+              <span className="ml-0.5 font-normal text-slate-body">m</span>
             </span>
           </div>
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-whisper-border pt-4">
-          <div className="mt-1">
-            <span className="block text-[11px] text-slate-body">
-              {lowestPrice === 0 ? "Biaya kelas" : "Mulai dari"}
-            </span>
-            <strong
-              className={`tabular-nums text-[17px] font-extrabold ${
-                lowestPrice === 0 ? "text-status-success" : "text-charcoal-ink"
-              }`}
-            >
-              {lowestPrice === 0 ? "Gratis" : formatRupiah(lowestPrice)}
-            </strong>
-          </div>
+        <div className="mt-auto pt-5">
+          <div className="flex items-center justify-between gap-3 border-t border-whisper-border pt-4">
+            <div>
+              <span className="block text-[11px] font-medium text-slate-body">
+                {lowestPrice === 0 ? "Biaya kelas" : "Mulai dari"}
+              </span>
+              <strong
+                className={`tabular-nums text-[17px] font-bold ${
+                  lowestPrice === 0 ? "text-status-success" : "text-charcoal-ink"
+                }`}
+              >
+                {lowestPrice === 0 ? "Gratis" : formatRupiah(lowestPrice)}
+              </strong>
+            </div>
 
-          <Link
-            href={`/events/${event.slug}`}
-            aria-label={`Daftar ${event.title}`}
-            className="mt-1 inline-flex min-h-10 items-center justify-center rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-bold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
-          >
-            Daftar Sekarang
-          </Link>
+            <Link
+              href={`/events/${event.slug}`}
+              aria-label={`Daftar ${event.title}`}
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
+            >
+              <span>Daftar Sekarang</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </article>

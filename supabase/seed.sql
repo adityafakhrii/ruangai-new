@@ -2,7 +2,7 @@
 -- Safe to run after migrations for local development and MVP preview
 
 insert into public.events (
-  id, slug, title, subtitle, description, category, format, status,
+  id, slug, title, subtitle, description, category, format, status, banner_url,
   start_at, end_at, registration_closes_at,
   learning_points, speaker_name, speaker_role,
   meeting_platform, venue_name, venue_city, venue_address
@@ -17,6 +17,7 @@ values
     'webinar',
     'online',
     'published',
+    '/images/events/poster-webinar-ai.jpg',
     now() + interval '10 days',
     now() + interval '10 days' + interval '2 hours',
     now() + interval '10 days' - interval '1 hour',
@@ -35,6 +36,7 @@ values
     'bootcamp',
     'online',
     'published',
+    '/images/events/poster-ai-update.jpg',
     now() + interval '18 days',
     now() + interval '18 days' + interval '4 hours',
     now() + interval '17 days',
@@ -53,6 +55,7 @@ values
     'workshop',
     'offline',
     'published',
+    '/images/events/poster-workshop-offline.jpg',
     now() + interval '24 days',
     now() + interval '24 days' + interval '6 hours',
     now() + interval '22 days',
@@ -73,6 +76,7 @@ values
     'ai_update',
     'online',
     'published',
+    '/images/events/poster-ai-update.jpg',
     now() + interval '5 days',
     now() + interval '5 days' + interval '90 minutes',
     now() + interval '5 days' - interval '30 minutes',
