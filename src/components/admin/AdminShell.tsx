@@ -1,0 +1,162 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  CalendarRange,
+  CreditCard,
+  ExternalLink,
+  LayoutDashboard,
+  Menu,
+  Users,
+  X,
+} from "lucide-react";
+
+const ADMIN_NAV = [
+  { href: "/admin", label: "Ringkasan", icon: LayoutDashboard, exact: true },
+  { href: "/admin/events", label: "Kelola event", icon: CalendarRange, exact: false },
+  { href: "/admin/registrations", label: "Pendaftar", icon: Users, exact: false },
+  { href: "/admin/finance", label: "Keuangan & revenue", icon: CreditCard, exact: false },
+  { href: "/admin/reports", label: "Laporan", icon: BarChart3, exact: false },
+];
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  function isActive(href: string, exact: boolean) {
+    if (exact) return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col justify-between bg-pure-white">
+      <div>
+        <div className="flex h-16 items-center justify-between border-b border-whisper-border px-5">
+          <Link href="/admin" className="inline-flex items-center gap-2.5">
+            <Image
+              src="/images/logo.png"
+              alt="RuangAI by CODEPOLITAN"
+              width={126}
+              height={34}
+              priority
+              className="h-7 w-auto"
+            />
+            <span className="border-l border-[#e3e0d8] pl-2.5 text-xs font-semibold text-cerulean-deep">
+              Admin
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink lg:hidden"
+          >
+            <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">Tutup navigasi admin</span>
+          </button>
+        </div>
+
+        <nav aria-label="Menu admin" className="px-3 py-5">
+          <ul className="space-y-1">
+            {ADMIN_NAV.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href, item.exact);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setDrawerOpen(false)}
+                    className={`flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors duration-150 ${
+                      active
+                        ? "bg-[#e7f4fa] font-semibold text-cerulean-deep"
+                        : "font-medium text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
+                    }`}
+                  >
+                    <Icon
+                      className="h-[18px] w-[18px] shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+
+      <div className="space-y-1 border-t border-whisper-border p-3">
+        <Link
+          href="/dashboard"
+          className="flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium text-slate-body transition-colors hover:bg-warm-alabaster hover:text-charcoal-ink"
+        >
+          <span>Dashboard peserta</span>
+        </Link>
+        <Link
+          href="/"
+          className="flex min-h-10 items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm font-medium text-slate-body transition-colors hover:bg-warm-alabaster hover:text-charcoal-ink"
+        >
+          <span>Lihat situs publik</span>
+          <ExternalLink className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-[#f7f6f2]">
+      <aside className="hidden w-[252px] shrink-0 border-r border-[#e8e5dd] bg-pure-white lg:fixed lg:inset-y-0 lg:left-0 lg:block">
+        {sidebarContent}
+      </aside>
+
+      {drawerOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigasi panel admin"
+        >
+          <div
+            className="fixed inset-0 bg-charcoal-ink/30"
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-[272px] max-w-[82vw] border-r border-[#e8e5dd] bg-pure-white shadow-[var(--shadow-modal)]">
+            {sidebarContent}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[252px]">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#e8e5dd] bg-pure-white px-4 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-[#e6e3db] bg-pure-white text-charcoal-ink"
+          >
+            <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">Buka menu admin</span>
+          </button>
+          <span className="text-sm font-semibold text-charcoal-ink">
+            Panel Admin RuangAI
+          </span>
+          <span className="w-10" aria-hidden="true" />
+        </header>
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
+        >
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

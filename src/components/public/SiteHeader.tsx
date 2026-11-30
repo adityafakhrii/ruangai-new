@@ -9,7 +9,6 @@ import { Menu, X } from "lucide-react";
 const NAV_ITEMS = [
   { href: "/events", label: "Katalog event" },
   { href: "/tentang-kami", label: "Tentang kami" },
-  { href: "/dashboard", label: "Dashboard" },
 ];
 
 export function SiteHeader() {
@@ -60,12 +59,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-5 md:flex">
-          <Link
-            href="/admin"
-            className="text-sm font-medium text-slate-body transition-colors duration-150 hover:text-charcoal-ink"
-          >
-            Admin
-          </Link>
           <Link
             href="/login"
             className="inline-flex min-h-10 items-center justify-center rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
@@ -118,15 +111,6 @@ export function SiteHeader() {
                 </li>
               );
             })}
-            <li>
-              <Link
-                href="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-sm px-3 py-2.5 text-[15px] font-medium text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
-              >
-                Panel admin
-              </Link>
-            </li>
           </ul>
           <div className="mt-4 border-t border-whisper-border pt-4">
             <Link
