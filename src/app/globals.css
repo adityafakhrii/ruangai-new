@@ -30,13 +30,12 @@
 
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-pill: 9999px;
 
-  --shadow-card: 0 4px 16px rgba(45, 110, 142, 0.05);
-  --shadow-card-hover: 0 14px 34px rgba(45, 110, 142, 0.11);
-  --shadow-cta: 0 8px 20px rgba(249, 110, 43, 0.22);
+  --shadow-card: 0 2px 12px rgba(58, 58, 58, 0.04);
+  --shadow-card-hover: 0 10px 28px rgba(58, 58, 58, 0.08);
   --shadow-modal: 0 20px 50px rgba(58, 58, 58, 0.14);
 }
 
@@ -85,7 +84,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* Skip link for keyboard accessibility (modern-web-guidance: accessibility) */
+/* Skip link for keyboard accessibility */
 .skip-link {
   position: absolute;
   inset-block-start: -100%;
@@ -95,12 +94,76 @@ a {
   border-radius: 9999px;
   background: #2d6e8e;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
 }
 
 .skip-link:focus {
   inset-block-start: 1rem;
+}
+
+/* Native accessible accordion (modern-web-guidance: accordion) */
+.faq-accordion details {
+  border-bottom: 1px solid #e7e5df;
+}
+
+.faq-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 1.25rem;
+  cursor: pointer;
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #3a3a3a;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-accordion summary:hover {
+  color: #2d6e8e;
+}
+
+.faq-accordion summary::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.faq-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+.faq-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion summary::before {
+    transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-accordion details::details-content {
+    transition: block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
 }
 
 /* Subtle themed scrollbars */

@@ -1,0 +1,94 @@
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { SAMPLE_EVENTS } from "@/lib/sample-events";
+import type { EventRecord } from "@/types/database";
+
+const EVENT_PUBLIC_SELECT = `
+  id, slug, title, subtitle, description, category, format, status,
+  banner_url, start_at, end_at, registration_closes_at, learning_points,
+  speaker_name, speaker_role, speaker_avatar_url, meeting_platform,
+  venue_name, venue_city, venue_address, maps_url, completed_at,
+  tiers:event_tiers (
+    id, event_id, name, price, quota, seats_reserved, benefits,
+    includes_materials, includes_recording, sort_order
+  )
+`;
+
+function sortEventTiers(event: EventRecord): EventRecord {
+  return {
+    ...event,
+    learning_points: Array.isArray(event.learning_points)
+      ? event.learning_points
+      : [],
+    tiers: Array.isArray(event.tiers)
+      ? [...event.tiers].sort((a, b) => a.sort_order - b.sort_order)
+      : [],
+  };
+}
+
+export async function getPublishedEvents(): Promise<{
+  events: EventRecord[];
+  source: "supabase" | "sample";
+}> {
+  if (!isSupabaseConfigured()) {
+    const sorted = [...SAMPLE_EVENTS]
+      .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
+      .map(sortEventTiers);
+    return { events: sorted, source: "sample" };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_PUBLIC_SELECT)
+      .in("status", ["published", "completed"])
+      .order("start_at", { ascending: true });
+
+    if (error || !data || data.length === 0) {
+      const sorted = [...SAMPLE_EVENTS]
+        .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
+        .map(sortEventTiers);
+      return { events: sorted, source: "sample" };
+    }
+
+    return {
+      events: (data as unknown as EventRecord[]).map(sortEventTiers),
+      source: "supabase",
+    };
+  } catch {
+    const sorted = [...SAMPLE_EVENTS]
+      .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
+      .map(sortEventTiers);
+    return { events: sorted, source: "sample" };
+  }
+}
+
+export async function getEventBySlug(slug: string): Promise<EventRecord | null> {
+  if (!isSupabaseConfigured()) {
+    const match = SAMPLE_EVENTS.find((item) => item.slug === slug);
+    return match ? sortEventTiers(match) : null;
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_PUBLIC_SELECT)
+      .eq("slug", slug)
+      .in("status", ["published", "completed"])
+      .single();
+
+    if (error || !data) {
+      const fallback = SAMPLE_EVENTS.find((item) => item.slug === slug);
+      return fallback ? sortEventTiers(fallback) : null;
+    }
+
+    return sortEventTiers(data as unknown as EventRecord);
+  } catch {
+    const fallback = SAMPLE_EVENTS.find((item) => item.slug === slug);
+    return fallback ? sortEventTiers(fallback) : null;
+  }
+}
+
+export { getLowestTierPrice, getTotalRemainingSeats } from "@/lib/event-utils";

@@ -38,7 +38,7 @@ npm run dev
 ## Status Milestone
 
 - [x] **M1 — Foundation & Auth:** Setup Next.js + Tailwind v4 + token `DESIGN.md`, migrasi skema Supabase + RLS + Storage + RPC atomic seat reservation, single-button Google OAuth, RBAC middleware, video embed normalizer (YouTube/Bunny/Vimeo), dan `PaymentProvider` simulation adapter.
-- [ ] **M2 — Public Storefront:** Katalog event lengkap dengan filter & halaman detail event (`/events/[slug]`) + pemilih paket.
+- [x] **M2 — Public Storefront:** Landing page editorial dengan pratinjau ruang belajar, katalog event penuh (`/events`) dengan pencarian & filter Online/Offline, halaman detail event (`/events/[slug]`) dengan pemilih paket dan sticky CTA, serta halaman Tentang Kami (`/tentang-kami`).
 - [ ] **M3 — Checkout & Simulation:** Halaman checkout simulasi pembayaran & pendaftaran instan event gratis.
 - [ ] **M4 — Participant Dashboard:** Event Room (akses Zoom / E-Ticket QR, unduh PDF via Signed URL, embed rekaman video, sertifikat partisipasi PDF + `/verify/[code]`).
 - [ ] **M5 — Admin Panel & Reports:** CRUD event, upload materi PDF, paste link rekaman, tandai selesai + terbitkan sertifikat, daftar pendaftar, revenue, dan laporan analitik.
