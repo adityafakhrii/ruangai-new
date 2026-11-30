@@ -7,11 +7,13 @@ import { usePathname } from "next/navigation";
 import {
   CalendarCheck,
   Compass,
+  LogOut,
   Menu,
   Receipt,
   UserCircle,
   X,
 } from "lucide-react";
+import { signOutAction } from "@/app/actions/auth";
 
 const PARTICIPANT_NAV = [
   { href: "/dashboard", label: "Event saya", icon: CalendarCheck, exact: true },
@@ -118,11 +120,23 @@ export function DashboardShell({
           <span>Jelajahi katalog event</span>
         </Link>
 
-        <div className="mt-2 rounded-sm bg-warm-alabaster px-3 py-2.5">
-          <p className="truncate text-sm font-semibold text-charcoal-ink">
-            {userName}
-          </p>
-          <p className="truncate text-xs text-slate-body">{userEmail}</p>
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-warm-alabaster px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-charcoal-ink">
+              {userName}
+            </p>
+            <p className="truncate text-xs text-slate-body">{userEmail}</p>
+          </div>
+          <form action={signOutAction}>
+            <button
+              type="submit"
+              title="Keluar"
+              aria-label="Keluar dari akun"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-slate-body transition-colors hover:bg-pure-white hover:text-status-danger"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </form>
         </div>
       </div>
     </div>

@@ -4,19 +4,27 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/events", label: "Katalog event" },
-  { href: "/tentang-kami", label: "Tentang kami" },
+  { href: "/#journey", label: "Jalur Belajar" },
+  { href: "/#webinar", label: "Event Online" },
+  { href: "/#offline", label: "Workshop Offline" },
+  { href: "/#ai-update", label: "AI Update" },
+  { href: "/events", label: "Katalog" },
+  { href: "/tentang-kami", label: "Tentang Kami" },
 ];
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  isSignedIn?: boolean;
+}
+
+export function SiteHeader({ isSignedIn = false }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#ece9e1] bg-warm-alabaster/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-[#e8e5dd] bg-warm-alabaster/92 backdrop-blur-md">
       <div className="mx-auto flex h-[76px] max-w-[1160px] items-center justify-between gap-6 px-6 lg:px-8">
         <Link
           href="/"
@@ -26,28 +34,30 @@ export function SiteHeader() {
           <Image
             src="/images/logo.png"
             alt="RuangAI by CODEPOLITAN"
-            width={166}
-            height={44}
+            width={162}
+            height={42}
             priority
             className="h-9 w-auto"
           />
         </Link>
 
-        <nav aria-label="Utama" className="hidden items-center gap-8 md:flex">
-          <ul className="flex items-center gap-8">
+        <nav aria-label="Utama" className="hidden items-center gap-6 lg:flex">
+          <ul className="flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
               const isCurrent =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+                item.href !== "/" &&
+                !item.href.startsWith("/#") &&
+                (pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`));
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={isCurrent ? "page" : undefined}
-                    className={`text-[15px] font-medium transition-colors duration-150 ${
+                    className={`text-[13.5px] font-semibold transition-colors duration-150 ${
                       isCurrent
-                        ? "font-semibold text-cerulean-deep underline decoration-2 underline-offset-8"
-                        : "text-slate-body hover:text-charcoal-ink"
+                        ? "text-cerulean-deep underline decoration-2 underline-offset-8"
+                        : "text-slate-body hover:text-cerulean-deep"
                     }`}
                   >
                     {item.label}
@@ -58,13 +68,24 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-5 md:flex">
-          <Link
-            href="/login"
-            className="inline-flex min-h-10 items-center justify-center rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
-          >
-            Masuk dengan Google
-          </Link>
+        <div className="hidden items-center gap-3 lg:flex">
+          {isSignedIn ? (
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-cerulean-deep px-5 py-2 text-xs font-bold text-pure-white transition-colors duration-150 hover:bg-charcoal-ink"
+            >
+              <span>Dashboard Saya</span>
+              <ArrowUpRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-5 py-2 text-xs font-bold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
+            >
+              <span>Masuk dengan Google</span>
+              <ArrowUpRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         <button
@@ -72,7 +93,7 @@ export function SiteHeader() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-controls="mobile-site-menu"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-[#e3e0d8] bg-pure-white text-charcoal-ink transition-colors hover:bg-warm-alabaster md:hidden"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-[#e3e0d8] bg-pure-white text-charcoal-ink transition-colors hover:bg-warm-alabaster lg:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -89,36 +110,32 @@ export function SiteHeader() {
         <nav
           id="mobile-site-menu"
           aria-label="Menu seluler"
-          className="border-t border-[#ece9e1] bg-pure-white px-6 py-5 md:hidden"
+          className="border-t border-[#e8e5dd] bg-pure-white px-6 py-5 lg:hidden"
         >
           <ul className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const isCurrent = pathname === item.href;
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => setMobileOpen(false)}
-                    className={`block rounded-sm px-3 py-2.5 text-[15px] font-medium transition-colors ${
-                      isCurrent
-                        ? "bg-soft-mist/45 font-semibold text-cerulean-deep"
-                        : "text-charcoal-ink hover:bg-warm-alabaster"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {NAV_ITEMS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-sm px-3 py-2.5 text-sm font-semibold text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
           <div className="mt-4 border-t border-whisper-border pt-4">
             <Link
-              href="/login"
+              href={isSignedIn ? "/dashboard" : "/login"}
               onClick={() => setMobileOpen(false)}
-              className="flex min-h-11 w-full items-center justify-center rounded-full bg-vibrant-tangerine px-5 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+              className={`flex min-h-11 w-full items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold text-pure-white transition-colors ${
+                isSignedIn
+                  ? "bg-cerulean-deep hover:bg-charcoal-ink"
+                  : "bg-vibrant-tangerine hover:bg-tangerine-deep"
+              }`}
             >
-              Masuk dengan Google
+              {isSignedIn ? "Buka Dashboard Saya" : "Masuk dengan Google"}
             </Link>
           </div>
         </nav>

@@ -6,7 +6,7 @@ import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
-  title: "Masuk | RuangAI by CODEPOLITAN",
+  title: "Masuk",
   description:
     "Masuk atau buat akun RuangAI secara otomatis menggunakan akun Google untuk mendaftar event dan mengakses materi belajar.",
 };

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { simulateGoogleSignInAction } from "@/app/actions/auth";
 
 interface GoogleAuthButtonProps {
   nextPath?: string;
@@ -12,19 +13,26 @@ export function GoogleAuthButton({
   nextPath = "/dashboard",
   supabaseReady,
 }: GoogleAuthButtonProps) {
-  const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSimPending, startSimTransition] = useTransition();
+
+  const loading = oauthLoading || isSimPending;
 
   async function handleGoogleSignIn() {
+    setErrorMessage(null);
+
     if (!supabaseReady) {
-      setErrorMessage(
-        "Koneksi Supabase belum dikonfigurasi. Lengkapi .env.local terlebih dahulu untuk mengaktifkan Google Login.",
-      );
+      startSimTransition(async () => {
+        const res = await simulateGoogleSignInAction(nextPath);
+        if (res?.error) {
+          setErrorMessage(res.error);
+        }
+      });
       return;
     }
 
-    setLoading(true);
-    setErrorMessage(null);
+    setOauthLoading(true);
 
     try {
       const supabase = createClient();
@@ -43,11 +51,11 @@ export function GoogleAuthButton({
 
       if (error) {
         setErrorMessage(error.message);
-        setLoading(false);
+        setOauthLoading(false);
       }
     } catch {
       setErrorMessage("Gagal memulai sesi login Google. Coba beberapa saat lagi.");
-      setLoading(false);
+      setOauthLoading(false);
     }
   }
 
@@ -57,7 +65,7 @@ export function GoogleAuthButton({
         type="button"
         onClick={handleGoogleSignIn}
         disabled={loading}
-        className="flex h-[52px] w-full items-center justify-center gap-3 rounded-full border-[1.5px] border-[#e5e7eb] bg-pure-white px-6 text-[15px] font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:bg-[#f8fcfe] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-[52px] w-full items-center justify-center gap-3 rounded-full border-[1.5px] border-[#d8dde3] bg-pure-white px-6 text-[15px] font-semibold text-charcoal-ink transition-colors duration-150 hover:border-cerulean-sky hover:bg-[#f6fbfe] disabled:cursor-wait disabled:opacity-65"
       >
         <svg
           aria-hidden="true"
@@ -81,8 +89,20 @@ export function GoogleAuthButton({
             d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4.01 3.12c.95-2.84 3.6-4.95 6.72-4.95Z"
           />
         </svg>
-        <span>{loading ? "Mengarahkan ke Google..." : "Lanjutkan dengan Google"}</span>
+        <span>
+          {loading
+            ? supabaseReady
+              ? "Mengarahkan ke Google..."
+              : "Masuk simulasi Google..."
+            : "Lanjutkan dengan Google"}
+        </span>
       </button>
+
+      {!supabaseReady ? (
+        <p className="rounded-md bg-[#eef7fb] px-3.5 py-2.5 text-center text-xs text-cerulean-deep">
+          Mode simulasi MVP aktif. Klik tombol di atas untuk langsung masuk ke dashboard peserta tanpa konfigurasi OAuth dulu.
+        </p>
+      ) : null}
 
       {errorMessage ? (
         <p
