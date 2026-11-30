@@ -98,3 +98,51 @@ export interface CheckoutOrderView {
   registrationId: string | null;
   isDemoMode: boolean;
 }
+
+export interface EventMaterialRecord {
+  id: string;
+  event_id: string;
+  title: string;
+  description: string | null;
+  storage_path: string;
+  file_size_bytes: number | null;
+  sort_order: number;
+}
+
+export interface EventRecordingRecord {
+  id: string;
+  event_id: string;
+  title: string;
+  provider: VideoProvider;
+  raw_url: string;
+  embed_url: string;
+  duration_label: string | null;
+  sort_order: number;
+}
+
+export interface CertificateRecord {
+  id: string;
+  certificate_code: string;
+  registration_id: string;
+  user_id: string;
+  event_id: string;
+  recipient_name: string;
+  issued_at: string;
+}
+
+export interface EventRoomData {
+  registration: RegistrationRecord;
+  event: EventRecord & {
+    meeting_url?: string | null;
+    meeting_passcode?: string | null;
+    certificate_signer_name?: string;
+    certificate_signer_role?: string;
+  };
+  tier: EventTier;
+  order: OrderRecord | null;
+  materials: EventMaterialRecord[];
+  recordings: EventRecordingRecord[];
+  certificate: CertificateRecord | null;
+  recipientName: string;
+  isDemoMode: boolean;
+}

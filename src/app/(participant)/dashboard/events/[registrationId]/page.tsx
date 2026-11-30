@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import QRCode from "qrcode";
 import {
   ArrowLeft,
-  Award,
   Calendar,
   CheckCircle2,
   Clock,
-  FileText,
   MapPin,
-  PlayCircle,
   Ticket,
   Video,
 } from "lucide-react";
-import { getParticipantRegistrations } from "@/lib/checkout";
+import { EventRoomWorkspace } from "@/components/dashboard/EventRoomWorkspace";
+import { getEventRoomData } from "@/lib/participant";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -31,22 +30,28 @@ export default async function ParticipantEventRoomPage({
   params,
   searchParams,
 }: EventRoomPageProps) {
-  const [{ registrationId }, query, data] = await Promise.all([
-    params,
-    searchParams,
-    getParticipantRegistrations(),
-  ]);
+  const [{ registrationId }, query] = await Promise.all([params, searchParams]);
+  const room = await getEventRoomData(registrationId);
 
-  const item = data.registrations.find(
-    (entry) => entry.registration.id === registrationId,
-  );
-
-  if (!item) {
+  if (!room) {
     notFound();
   }
 
-  const { registration, event, tier, order } = item;
-  const isOnline = event.format === "online";
+  const isOnline = room.event.format === "online";
+  const ticketQrDataUrl = !isOnline
+    ? await QRCode.toDataURL(
+        JSON.stringify({
+          ticket: room.registration.ticket_code,
+          event: room.event.slug,
+          holder: room.recipientName,
+        }),
+        {
+          width: 240,
+          margin: 1,
+          color: { dark: "#3A3A3A", light: "#FFFFFF" },
+        },
+      )
+    : null;
 
   return (
     <div>
@@ -61,7 +66,7 @@ export default async function ParticipantEventRoomPage({
       {query.welcome === "1" ? (
         <div
           role="status"
-          className="mt-6 flex items-start gap-3 rounded-md border border-[#b9e1ca] bg-status-success-bg px-4 py-3.5 text-sm text-status-success"
+          className="mt-5 flex items-start gap-3 rounded-md border border-[#b9e1ca] bg-status-success-bg px-4 py-3.5 text-sm text-status-success"
         >
           <CheckCircle2
             className="mt-0.5 h-5 w-5 shrink-0"
@@ -71,15 +76,15 @@ export default async function ParticipantEventRoomPage({
           <div>
             <p className="font-semibold">Pendaftaran berhasil dikonfirmasi</p>
             <p className="mt-0.5">
-              Tiket kamu dengan kode {registration.ticket_code} sudah aktif. Seluruh akses kelas, materi PDF, rekaman, dan sertifikat tersedia di halaman ini.
+              Tiket kamu dengan kode {room.registration.ticket_code} sudah aktif. Seluruh akses kelas, materi PDF, rekaman, dan sertifikat tersedia di bawah.
             </p>
           </div>
         </div>
       ) : null}
 
-      {/* Event Room Header */}
-      <section className="mt-6 rounded-lg border border-[#e6e3db] bg-pure-white p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-whisper-border pb-5">
+      {/* Event Room Summary Header */}
+      <section className="mt-5 rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-whisper-border pb-4">
           <div className="flex items-center gap-2 text-sm font-medium text-charcoal-ink">
             <span
               aria-hidden="true"
@@ -91,21 +96,21 @@ export default async function ParticipantEventRoomPage({
             <span className="text-cool-stone" aria-hidden="true">
               ·
             </span>
-            <span className="text-slate-body">Paket {tier.name}</span>
+            <span className="text-slate-body">Paket {room.tier.name}</span>
           </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success-bg px-3 py-1 text-xs font-semibold tabular-nums text-status-success">
             <Ticket className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{registration.ticket_code}</span>
+            <span>{room.registration.ticket_code}</span>
           </span>
         </div>
 
-        <h1 className="mt-5 text-2xl font-bold tracking-[-0.03em] text-charcoal-ink sm:text-3xl">
-          {event.title}
+        <h1 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-charcoal-ink sm:text-[28px]">
+          {room.event.title}
         </h1>
 
-        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
-          <div className="flex items-center gap-2.5 text-slate-body">
+        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+          <div className="flex items-center gap-2.5">
             <Calendar
               className="h-4 w-4 shrink-0 text-cerulean-deep"
               strokeWidth={1.75}
@@ -114,11 +119,11 @@ export default async function ParticipantEventRoomPage({
             <div>
               <dt className="sr-only">Tanggal</dt>
               <dd className="font-medium text-charcoal-ink">
-                {formatEventDate(event.start_at)}
+                {formatEventDate(room.event.start_at)}
               </dd>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 text-slate-body">
+          <div className="flex items-center gap-2.5">
             <Clock
               className="h-4 w-4 shrink-0 text-cerulean-deep"
               strokeWidth={1.75}
@@ -127,11 +132,11 @@ export default async function ParticipantEventRoomPage({
             <div>
               <dt className="sr-only">Waktu</dt>
               <dd className="tabular-nums font-medium text-charcoal-ink">
-                {formatEventTime(event.start_at)}
+                {formatEventTime(room.event.start_at)}
               </dd>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 text-slate-body">
+          <div className="flex items-center gap-2.5">
             {isOnline ? (
               <Video
                 className="h-4 w-4 shrink-0 text-cerulean-deep"
@@ -149,71 +154,22 @@ export default async function ParticipantEventRoomPage({
               <dt className="sr-only">Lokasi</dt>
               <dd className="font-medium text-charcoal-ink">
                 {isOnline
-                  ? (event.meeting_platform ?? "Zoom Meeting")
-                  : `${event.venue_name}, ${event.venue_city}`}
+                  ? (room.event.meeting_platform ?? "Zoom Meeting")
+                  : `${room.event.venue_name}, ${room.event.venue_city}`}
               </dd>
             </div>
           </div>
         </dl>
 
-        {order ? (
-          <p className="mt-5 border-t border-whisper-border pt-4 text-xs text-slate-body tabular-nums">
-            Invoice {order.invoice_number} · Total dibayar{" "}
-            {formatRupiah(order.total_amount)} · Status lunas
+        {room.order ? (
+          <p className="mt-4 border-t border-whisper-border pt-3.5 text-xs text-slate-body tabular-nums">
+            Invoice {room.order.invoice_number} · Total dibayar{" "}
+            {formatRupiah(room.order.total_amount)} · Status lunas
           </p>
         ) : null}
       </section>
 
-      {/* Participant Learning Assets */}
-      <section className="mt-6 grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-5">
-          <FileText
-            className="h-5 w-5 text-cerulean-deep"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <h2 className="mt-3 text-base font-semibold text-charcoal-ink">
-            Materi PDF
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-body">
-            {tier.includes_materials
-              ? "Tautan unduh PDF terproteksi akan aktif di Milestone 4 begitu materi diunggah admin."
-              : "Paket ini tidak menyertakan unduhan materi PDF."}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-5">
-          <PlayCircle
-            className="h-5 w-5 text-cerulean-deep"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <h2 className="mt-3 text-base font-semibold text-charcoal-ink">
-            Rekaman sesi
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-body">
-            {tier.includes_recording
-              ? "Pemutar video embed YouTube atau Bunny Stream tampil di sini setelah sesi selesai."
-              : "Akses rekaman tersedia pada paket yang menyertakan rekaman."}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-5">
-          <Award
-            className="h-5 w-5 text-status-success"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <h2 className="mt-3 text-base font-semibold text-charcoal-ink">
-            Sertifikat partisipasi
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-body">
-            {event.status === "completed"
-              ? "Sertifikat PDF siap diunduh."
-              : "Otomatis terbuka begitu event ditandai selesai oleh admin."}
-          </p>
-        </div>
-      </section>
+      <EventRoomWorkspace room={room} ticketQrDataUrl={ticketQrDataUrl} />
     </div>
   );
 }

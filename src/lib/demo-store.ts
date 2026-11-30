@@ -1,11 +1,35 @@
 import { cookies } from "next/headers";
 import crypto from "crypto";
-import type { OrderRecord, RegistrationRecord } from "@/types/database";
+import type {
+  CertificateRecord,
+  OrderRecord,
+  RegistrationRecord,
+} from "@/types/database";
 
 const ORDERS_COOKIE = "ruangai_mvp_orders";
 const REGS_COOKIE = "ruangai_mvp_regs";
+const PROFILE_COOKIE = "ruangai_mvp_profile";
+const CERTS_COOKIE = "ruangai_mvp_certs";
 
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
+
+export interface DemoProfile {
+  full_name: string;
+  certificate_name: string;
+  email: string;
+  whatsapp_number: string;
+  occupation: string;
+  organization: string;
+}
+
+const DEFAULT_DEMO_PROFILE: DemoProfile = {
+  full_name: "Peserta Demo",
+  certificate_name: "Aditya Fakhri",
+  email: "peserta@ruangai.id",
+  whatsapp_number: "081234567890",
+  occupation: "Product & AI Learner",
+  organization: "RuangAI Community",
+};
 
 const DEMO_VOUCHERS: Record<
   string,
@@ -71,6 +95,50 @@ export function generateTicketCode(): string {
   const year = new Date().getFullYear();
   const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
   return `RAI-${year}-${suffix}`;
+}
+
+export function generateCertificateCode(): string {
+  const year = new Date().getFullYear();
+  const suffix = crypto.randomBytes(4).toString("hex").toUpperCase();
+  return `CERT-RAI-${year}-${suffix}`;
+}
+
+export async function readDemoProfile(): Promise<DemoProfile> {
+  const store = await cookies();
+  const raw = store.get(PROFILE_COOKIE)?.value;
+  if (!raw) return DEFAULT_DEMO_PROFILE;
+  try {
+    return { ...DEFAULT_DEMO_PROFILE, ...(JSON.parse(raw) as Partial<DemoProfile>) };
+  } catch {
+    return DEFAULT_DEMO_PROFILE;
+  }
+}
+
+export async function writeDemoProfile(profile: DemoProfile): Promise<void> {
+  const store = await cookies();
+  store.set(PROFILE_COOKIE, JSON.stringify(profile), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+}
+
+export async function readDemoCertificates(): Promise<CertificateRecord[]> {
+  const store = await cookies();
+  return parseCookieArray<CertificateRecord>(store.get(CERTS_COOKIE)?.value);
+}
+
+export async function writeDemoCertificates(
+  certs: CertificateRecord[],
+): Promise<void> {
+  const store = await cookies();
+  store.set(CERTS_COOKIE, JSON.stringify(certs.slice(0, 15)), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
 }
 
 export function evaluateDemoVoucher(

@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Award,
-  CalendarCheck,
-  Clock,
-  FileText,
-  PlayCircle,
-} from "lucide-react";
+import { Award, CalendarCheck, FileText, PlayCircle } from "lucide-react";
 import { getParticipantRegistrations } from "@/lib/checkout";
-import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
+import { readDemoCertificates } from "@/lib/demo-store";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+import { ParticipantEventsBoard } from "@/components/dashboard/ParticipantEventsBoard";
 
 export const metadata: Metadata = {
   title: "Event Saya | Dashboard Peserta",
@@ -17,18 +13,48 @@ export const metadata: Metadata = {
     "Kelola keikutsertaan event RuangAI, unduh materi PDF, tonton rekaman video, dan ambil sertifikat partisipasi.",
 };
 
-export default async function ParticipantDashboardPage() {
-  const { registrations, pendingOrders } = await getParticipantRegistrations();
+async function getCertificateRegistrationIds(
+  isDemoMode: boolean,
+): Promise<Set<string>> {
+  if (isDemoMode || !isSupabaseConfigured()) {
+    const certs = await readDemoCertificates();
+    return new Set(certs.map((c) => c.registration_id));
+  }
 
-  const materialsCount = registrations.filter(
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return new Set();
+
+  const { data } = await supabase
+    .from("certificates")
+    .select("registration_id")
+    .eq("user_id", user.id);
+
+  return new Set((data ?? []).map((row) => row.registration_id));
+}
+
+export default async function ParticipantDashboardPage() {
+  const { registrations, pendingOrders, isDemoMode } =
+    await getParticipantRegistrations();
+  const certRegIds = await getCertificateRegistrationIds(isDemoMode);
+
+  const enrichedRegs = registrations.map((r) => ({
+    registration: r.registration,
+    event: r.event,
+    tier: r.tier,
+    hasCertificate:
+      certRegIds.has(r.registration.id) || r.event.status === "completed",
+  }));
+
+  const materialsCount = enrichedRegs.filter(
     (r) => r.tier.includes_materials,
   ).length;
-  const recordingsCount = registrations.filter(
+  const recordingsCount = enrichedRegs.filter(
     (r) => r.tier.includes_recording,
   ).length;
-  const certificatesCount = registrations.filter(
-    (r) => r.event.status === "completed",
-  ).length;
+  const certificatesCount = enrichedRegs.filter((r) => r.hasCertificate).length;
 
   return (
     <div>
@@ -49,12 +75,12 @@ export default async function ParticipantDashboardPage() {
         </Link>
       </div>
 
-      {/* Stat Strip (Quiet Operate Mode) */}
+      {/* Stat Strip */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
             label: "Event terdaftar",
-            value: String(registrations.length),
+            value: String(enrichedRegs.length),
             icon: CalendarCheck,
           },
           {
@@ -91,132 +117,10 @@ export default async function ParticipantDashboardPage() {
         })}
       </div>
 
-      {/* Pending Payments */}
-      {pendingOrders.length > 0 ? (
-        <section className="mt-8">
-          <h2 className="text-lg font-semibold text-charcoal-ink">
-            Menunggu pembayaran
-          </h2>
-          <div className="mt-3 divide-y divide-whisper-border rounded-lg border border-[#e6e3db] bg-pure-white">
-            {pendingOrders.map(({ order, event, tier }) => (
-              <div
-                key={order.id}
-                className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-warning">
-                    <Clock
-                      className="h-3.5 w-3.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>Menunggu pembayaran · {order.invoice_number}</span>
-                  </p>
-                  <h3 className="mt-1 text-base font-semibold text-charcoal-ink">
-                    {event.title}
-                  </h3>
-                  <p className="mt-0.5 tabular-nums text-sm text-slate-body">
-                    Paket {tier.name} · {formatRupiah(order.total_amount)}
-                  </p>
-                </div>
-
-                <Link
-                  href={`/checkout/${order.id}`}
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
-                >
-                  <span>Lanjutkan bayar</span>
-                  <ArrowRight
-                    className="h-4 w-4"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Confirmed Registrations */}
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold text-charcoal-ink">
-          Keikutsertaan aktif
-        </h2>
-
-        {registrations.length > 0 ? (
-          <div className="mt-3 divide-y divide-whisper-border rounded-lg border border-[#e6e3db] bg-pure-white">
-            {registrations.map(({ registration, event, tier }) => {
-              const isOnline = event.format === "online";
-              return (
-                <div
-                  key={registration.id}
-                  className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-body">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-charcoal-ink">
-                        <span
-                          aria-hidden="true"
-                          className={`h-2 w-2 rounded-full ${
-                            isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
-                          }`}
-                        />
-                        {isOnline ? "Online" : "Offline"}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums font-medium text-status-success">
-                        Tiket {registration.ticket_code}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>Paket {tier.name}</span>
-                    </div>
-
-                    <h3 className="mt-1 text-base font-semibold text-charcoal-ink">
-                      {event.title}
-                    </h3>
-                    <p className="mt-0.5 tabular-nums text-sm text-slate-body">
-                      {formatEventDate(event.start_at)} ·{" "}
-                      {formatEventTime(event.start_at)}
-                    </p>
-                  </div>
-
-                  <Link
-                    href={`/dashboard/events/${registration.id}`}
-                    className="inline-flex min-h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
-                  >
-                    <span>Buka ruang event</span>
-                    <ArrowRight
-                      className="h-4 w-4"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="mt-3 rounded-lg border border-[#e6e3db] bg-pure-white p-8 text-center">
-            <h3 className="text-base font-semibold text-charcoal-ink">
-              Belum ada event yang diikuti
-            </h3>
-            <p className="mx-auto mt-1.5 max-w-[48ch] text-sm text-slate-body">
-              Pilih event online atau workshop tatap muka dari katalog untuk mulai belajar bersama RuangAI.
-            </p>
-            <Link
-              href="/events"
-              className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
-            >
-              <span>Jelajahi katalog event</span>
-              <ArrowRight
-                className="h-4 w-4"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        )}
-      </section>
+      <ParticipantEventsBoard
+        registrations={enrichedRegs}
+        pendingOrders={pendingOrders}
+      />
     </div>
   );
 }
