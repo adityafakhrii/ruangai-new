@@ -61,77 +61,32 @@ export function LandingMotionChoreographer({
             "-=0.35",
           )
           .from(
-            "[data-hero-board]",
+            "[data-hero-bento]",
             {
-              y: 34,
+              y: 28,
               scale: 0.96,
               opacity: 0,
-              duration: 0.85,
+              duration: 0.75,
+              stagger: 0.1,
               ease: "power3.out",
-              clearProps: "scale",
+              clearProps: "transform",
             },
-            "-=0.68",
-          )
-          .from(
-            "[data-hero-pill]",
-            {
-              y: 18,
-              scale: 0.94,
-              opacity: 0,
-              duration: 0.58,
-              stagger: 0.14,
-              ease: "power2.out",
-            },
-            "-=0.42",
-          )
-          .fromTo(
-            "[data-hero-progress]",
-            { scaleX: 0, transformOrigin: "left center" },
-            { scaleX: 1, duration: 0.95, ease: "power2.out" },
-            "-=0.45",
+            "-=0.65",
           );
 
-        // 2. Continuous Subtle Ambient Motion (Orbit + Out-of-Phase Levitation)
-        gsap.to("[data-hero-orbit]", {
-          rotation: 360,
-          duration: 54,
-          repeat: -1,
-          ease: "none",
-        });
-
-        const pills = gsap.utils.toArray<HTMLElement>("[data-hero-pill]");
-        pills.forEach((pill, index) => {
-          gsap.to(pill, {
-            y: index % 2 === 0 ? -7 : 7,
-            duration: index % 2 === 0 ? 3.2 : 3.8,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay: index * 0.45,
-          });
-        });
-
-        // 3. Interactive Pointer Parallax on Hero Visual Stage (Desktop)
+        // 2. Subtle Pointer Parallax on Hero Bento Stage (Desktop)
         const stage = scopeRef.current?.querySelector<HTMLElement>(
           "[data-hero-stage]",
         );
-        const board = scopeRef.current?.querySelector<HTMLElement>(
-          "[data-hero-board]",
+        const bentoGrid = scopeRef.current?.querySelector<HTMLElement>(
+          "[data-hero-bento-grid]",
         );
-        if (stage && board && window.matchMedia("(pointer: fine)").matches) {
-          const moveX = gsap.quickTo(board, "x", {
-            duration: 0.6,
-            ease: "power3.out",
-          });
-          const moveY = gsap.quickTo(board, "y", {
-            duration: 0.6,
-            ease: "power3.out",
-          });
-          const rotY = gsap.quickTo(board, "rotateY", {
+        if (stage && bentoGrid && window.matchMedia("(pointer: fine)").matches) {
+          const moveX = gsap.quickTo(bentoGrid, "x", {
             duration: 0.65,
             ease: "power3.out",
           });
-          const rotX = gsap.quickTo(board, "rotateX", {
+          const moveY = gsap.quickTo(bentoGrid, "y", {
             duration: 0.65,
             ease: "power3.out",
           });
@@ -140,17 +95,13 @@ export function LandingMotionChoreographer({
             const rect = stage.getBoundingClientRect();
             const relX = (e.clientX - rect.left) / rect.width - 0.5;
             const relY = (e.clientY - rect.top) / rect.height - 0.5;
-            moveX(relX * 14);
-            moveY(relY * 10);
-            rotY(relX * 5.5);
-            rotX(-relY * 4.5);
+            moveX(relX * 10);
+            moveY(relY * 8);
           };
 
           const onPointerLeave = () => {
             moveX(0);
             moveY(0);
-            rotY(0);
-            rotX(0);
           };
 
           stage.addEventListener("pointermove", onPointerMove);
@@ -166,7 +117,7 @@ export function LandingMotionChoreographer({
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // 4. Scroll-Triggered Section Heading Reveals
+        // 3. Scroll-Triggered Section Heading Reveals
         const headings = gsap.utils.toArray<HTMLElement>(
           '[data-reveal="heading"]',
         );
@@ -179,13 +130,13 @@ export function LandingMotionChoreographer({
             clearProps: "transform",
             scrollTrigger: {
               trigger: heading,
-              start: "top 86%",
+              start: "top 88%",
               once: true,
             },
           });
         });
 
-        // 5. Staggered Card & List Groups
+        // 4. Staggered Card & List Groups
         const groups = gsap.utils.toArray<HTMLElement>("[data-stagger-group]");
         groups.forEach((group) => {
           const items = group.querySelectorAll<HTMLElement>(
@@ -202,13 +153,13 @@ export function LandingMotionChoreographer({
             clearProps: "transform",
             scrollTrigger: {
               trigger: group,
-              start: "top 84%",
+              start: "top 86%",
               once: true,
             },
           });
         });
 
-        // 6. Banner & Spotlight Soft Scale Reveals
+        // 5. Banner & Spotlight Soft Scale Reveals
         const banners = gsap.utils.toArray<HTMLElement>(
           '[data-reveal="banner"]',
         );
@@ -222,13 +173,13 @@ export function LandingMotionChoreographer({
             clearProps: "transform",
             scrollTrigger: {
               trigger: banner,
-              start: "top 86%",
+              start: "top 88%",
               once: true,
             },
           });
         });
 
-        // 7. Animated Community Counters (35.000+ & 100+)
+        // 6. Animated Community Counters (35.319 & 11.231 & 100+)
         const counters = gsap.utils.toArray<HTMLElement>("[data-count-to]");
         counters.forEach((el) => {
           const target = Number(el.dataset.countTo ?? "0");
@@ -238,12 +189,12 @@ export function LandingMotionChoreographer({
           const state = { val: 0 };
           ScrollTrigger.create({
             trigger: el,
-            start: "top 88%",
+            start: "top 92%",
             once: true,
             onEnter: () => {
               gsap.to(state, {
                 val: target,
-                duration: 1.35,
+                duration: 1.4,
                 ease: "power2.out",
                 onUpdate: () => {
                   el.textContent = `${Math.round(state.val).toLocaleString("id-ID")}${suffix}`;

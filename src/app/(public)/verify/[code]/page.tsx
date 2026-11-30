@@ -99,7 +99,7 @@ export default async function VerifyCertificatePage({
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
               >
                 <Award className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                <span>Lihat katalog event RuangAI</span>
+                <span>Lihat jadwal event RuangAI</span>
               </Link>
             </div>
           </div>

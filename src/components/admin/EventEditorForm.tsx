@@ -45,7 +45,7 @@ const FORMAT_OPTIONS: Array<SelectOption<EventFormat>> = [
 
 const STATUS_OPTIONS: Array<SelectOption<EventStatus>> = [
   { value: "draft", label: "Draft (Belum Publik)" },
-  { value: "published", label: "Published (Tampil di Katalog)" },
+  { value: "published", label: "Published (Tampil di Jadwal Event)" },
   { value: "completed", label: "Selesai (Sertifikat Aktif)" },
   { value: "archived", label: "Diarsipkan" },
 ];

@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { href: "/#webinar", label: "Event Online", sectionId: "webinar" },
   { href: "/#offline", label: "Workshop Offline", sectionId: "offline" },
   { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
-  { href: "/events", label: "Katalog" },
+  { href: "/events", label: "Jadwal Event" },
   { href: "/tentang-kami", label: "Tentang Kami" },
 ];
 

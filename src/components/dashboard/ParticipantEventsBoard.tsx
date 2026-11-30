@@ -207,13 +207,13 @@ export function ParticipantEventsBoard({
               Tidak ada event pada kategori ini
             </h2>
             <p className="mx-auto mt-1.5 max-w-[48ch] text-sm text-slate-body">
-              Jelajahi katalog untuk menemukan webinar, bootcamp, AI Update, atau workshop tatap muka RuangAI berikutnya.
+              Jelajahi jadwal untuk menemukan webinar, bootcamp, AI Update, atau workshop tatap muka RuangAI berikutnya.
             </p>
             <Link
               href="/events"
               className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
             >
-              <span>Jelajahi katalog event</span>
+              <span>Jelajahi jadwal event</span>
               <ArrowRight
                 className="h-4 w-4"
                 strokeWidth={1.75}

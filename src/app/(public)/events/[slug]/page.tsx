@@ -92,7 +92,7 @@ export default async function EventDetailPage({
               className="inline-flex items-center gap-2 text-sm font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>Kembali ke katalog event</span>
+              <span>Kembali ke jadwal event</span>
             </Link>
 
             <div className="mt-6 grid items-center gap-8 lg:grid-cols-12">

@@ -71,7 +71,7 @@ export default async function AboutPage() {
             AI membuka banyak kemungkinan, dan kami ingin lebih banyak orang bisa mengambil bagian
           </h1>
           <p className="mt-6 max-w-[64ch] text-base leading-relaxed text-slate-body sm:text-lg">
-            RuangAI hadir sebagai brand pembelajaran dan katalog event AI praktis dari CODEPOLITAN untuk membantu individu, profesional, pendidik, dan pelaku usaha memahami AI, mencobanya langsung, lalu menerapkannya dalam pekerjaan sehari-hari.
+            RuangAI hadir sebagai brand pembelajaran dan jadwal event AI praktis dari CODEPOLITAN untuk membantu individu, profesional, pendidik, dan pelaku usaha memahami AI, mencobanya langsung, lalu menerapkannya dalam pekerjaan sehari-hari.
           </p>
         </section>
 
@@ -165,7 +165,7 @@ export default async function AboutPage() {
                 href="/events"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-[15px] font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
               >
-                <span>Lihat katalog event publik</span>
+                <span>Lihat jadwal event publik</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
               <a

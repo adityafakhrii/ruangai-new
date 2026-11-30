@@ -117,7 +117,7 @@ export function DashboardShell({
             strokeWidth={1.75}
             aria-hidden="true"
           />
-          <span>Jelajahi katalog event</span>
+          <span>Jelajahi jadwal event</span>
         </Link>
 
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-warm-alabaster px-3 py-2.5">

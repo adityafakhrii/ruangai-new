@@ -8,7 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { EventCategory, EventFormat } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: "Katalog Event",
+  title: "Jadwal Event",
   description:
     "Temukan jadwal webinar, bootcamp, AI Update, dan workshop tatap muka RuangAI by CODEPOLITAN.",
 };
@@ -59,7 +59,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             Jadwal & Pendaftaran
           </p>
           <h1 className="mt-2 text-3xl font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[38px]">
-            Katalog event RuangAI
+            Jadwal Event RuangAI
           </h1>
           <p className="mt-3 text-[15px] leading-[1.7] text-slate-body">
             Saring berdasarkan format online atau tatap muka, kategori program, maupun ketersediaan kursi.

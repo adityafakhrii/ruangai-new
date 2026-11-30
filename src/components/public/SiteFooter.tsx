@@ -17,7 +17,7 @@ export function SiteFooter() {
               />
             </Link>
             <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-slate-body">
-              Program pembelajaran dan katalog event AI praktis secara online maupun tatap muka dari ekosistem pendidikan teknologi CODEPOLITAN.
+              Program pembelajaran dan jadwal event AI praktis secara online maupun tatap muka dari ekosistem pendidikan teknologi CODEPOLITAN.
             </p>
           </div>
 

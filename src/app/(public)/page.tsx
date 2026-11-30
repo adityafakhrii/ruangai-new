@@ -3,12 +3,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   Check,
-  Cpu,
+  Clock,
   FileSpreadsheet,
   Layers,
-  PenLine,
-  Sparkles,
   Workflow,
 } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
@@ -20,6 +19,8 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HeroAmbientCanvas } from "@/components/motion/HeroAmbientCanvas";
 import { LandingMotionChoreographer } from "@/components/motion/LandingMotionChoreographer";
 import { getPublishedEvents } from "@/lib/events";
+import { getLowestTierPrice } from "@/lib/event-utils";
+import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -73,6 +74,8 @@ export default async function HomePage() {
     .slice(0, 3);
   const offlineWorkshops = events.filter((e) => e.format === "offline");
   const aiUpdates = events.filter((e) => e.category === "ai_update");
+  const nextEvent = events[0] ?? null;
+  const nextEventPrice = nextEvent ? getLowestTierPrice(nextEvent) : 0;
 
   return (
     <SmoothScroll>
@@ -130,7 +133,7 @@ export default async function HomePage() {
                       href="/events"
                       className="inline-flex min-h-12 items-center rounded-full border border-[#d6d3cb] bg-pure-white/75 px-6 py-3 text-sm font-bold text-charcoal-ink backdrop-blur-xs transition-colors duration-150 hover:bg-pure-white"
                     >
-                      Lihat semua katalog
+                      Lihat semua jadwal
                     </Link>
                   </div>
 
@@ -155,121 +158,159 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                {/* Right Visual: v7 AI Learning Board with GSAP 3D tilt & orbit */}
-                <div
-                  data-hero-stage
-                  className="relative flex min-h-[430px] items-center justify-center [perspective:1100px]"
-                >
+                {/* Right Visual: Opsi B — Authentic Editorial Photo Bento + Live Next Event */}
+                <div data-hero-stage className="relative">
                   <div
-                    data-hero-orbit
-                    aria-hidden="true"
-                    className="pointer-events-none absolute h-[380px] w-[380px] rounded-full border border-dashed border-cerulean-sky/75 will-change-transform sm:h-[410px] sm:w-[410px]"
+                    data-hero-bento-grid
+                    className="grid grid-cols-12 gap-3.5 will-change-transform"
                   >
-                    <span className="absolute right-10 top-12 h-3 w-3 rounded-full bg-cerulean-sky" />
-                    <span className="absolute bottom-12 left-7 h-3 w-3 rounded-full bg-vibrant-tangerine" />
-                  </div>
-
-                  {/* Floating badge 1 */}
-                  <div
-                    data-hero-pill
-                    className="absolute -top-12 left-0 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 will-change-transform sm:flex"
-                  >
-                    <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-mist text-cerulean-deep">
-                      <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
-                    <span>Belajar sesuai kebutuhan</span>
-                  </div>
-
-                  {/* Main Board */}
-                  <div
-                    data-hero-board
-                    className="relative z-10 w-full max-w-[490px] rounded-[26px] border border-[#e9e6de] bg-pure-white p-5 shadow-[0_24px_64px_rgba(45,110,142,0.12)] will-change-transform sm:rotate-1"
-                  >
-                    <div className="mb-4 flex items-center justify-between">
-                      <span className="text-xs font-bold text-charcoal-ink">
-                        Ruang belajar AI-mu
-                      </span>
-                      <div className="flex gap-1.5" aria-hidden="true">
-                        <span className="h-2 w-2 rounded-full bg-soft-mist" />
-                        <span className="h-2 w-2 rounded-full bg-soft-apricot" />
-                        <span className="h-2 w-2 rounded-full bg-whisper-border" />
-                      </div>
+                    {/* Main authentic workshop studio photo */}
+                    <div
+                      data-hero-bento
+                      className="relative col-span-12 aspect-[16/10] overflow-hidden rounded-[22px] border border-[#e7e5de] bg-pure-white shadow-[0_18px_46px_rgba(45,110,142,0.11)] sm:aspect-[16/9]"
+                    >
+                      <Image
+                        src="/images/events/poster-workshop-offline.jpg"
+                        alt="Suasana praktik langsung workshop AI bersama mentor RuangAI"
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 48vw"
+                        className="object-cover object-center"
+                      />
                     </div>
 
-                    <div className="relative overflow-hidden rounded-[18px] bg-cerulean-deep p-5 text-pure-white">
-                      <p className="text-[11px] font-bold text-soft-mist">
-                        Skill praktis berikutnya
-                      </p>
-                      <p className="mt-2 max-w-[250px] font-display text-[22px] font-extrabold leading-[1.15] tracking-tight">
-                        Ubah ide jadi sesuatu yang bisa kamu gunakan.
-                      </p>
-                      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-pure-white/20">
-                        <div
-                          data-hero-progress
-                          className="h-full w-2/3 rounded-full bg-vibrant-tangerine"
-                        />
-                      </div>
+                    {/* Secondary clean online workspace photo */}
+                    <div
+                      data-hero-bento
+                      className="relative col-span-5 min-h-[168px] overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_12px_30px_rgba(45,110,142,0.08)]"
+                    >
+                      <Image
+                        src="/images/events/poster-webinar-ai.jpg"
+                        alt="Belajar AI praktis secara online dari ruang kerjamu"
+                        fill
+                        sizes="(max-width: 1024px) 42vw, 20vw"
+                        className="object-cover object-center"
+                      />
                     </div>
 
-                    <div className="mt-3 grid grid-cols-2 gap-2.5">
-                      {[
-                        {
-                          title: "AI Productivity",
-                          sub: "Kerja lebih efisien",
-                          icon: PenLine,
-                          bg: "bg-soft-mist text-cerulean-deep",
-                        },
-                        {
-                          title: "AI Creative",
-                          sub: "Buat karya baru",
-                          icon: Layers,
-                          bg: "bg-soft-apricot text-tangerine-deep",
-                        },
-                        {
-                          title: "AI Workflow",
-                          sub: "Rapikan proses",
-                          icon: Workflow,
-                          bg: "bg-[#e7f4fa] text-cerulean-deep",
-                        },
-                        {
-                          title: "AI Builder",
-                          sub: "Bangun solusi",
-                          icon: Cpu,
-                          bg: "bg-[#fff1ea] text-tangerine-deep",
-                        },
-                      ].map((tile) => {
-                        const Icon = tile.icon;
-                        return (
-                          <div
-                            key={tile.title}
-                            className="rounded-[14px] border border-whisper-border bg-warm-alabaster/70 p-3 transition-colors duration-200 hover:border-cerulean-sky/60 hover:bg-pure-white"
-                          >
-                            <span
-                              className={`mb-2 grid h-8 w-8 place-items-center rounded-[10px] ${tile.bg}`}
-                            >
-                              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    {/* Live Next Upcoming Event Card */}
+                    {nextEvent ? (
+                      <Link
+                        data-hero-bento
+                        href={`/events/${nextEvent.slug}`}
+                        className="group col-span-7 flex flex-col justify-between rounded-[20px] border border-[#dce9f0] bg-pure-white p-4 shadow-[0_14px_34px_rgba(45,110,142,0.09)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_18px_40px_rgba(45,110,142,0.14)] sm:p-5"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1.5 text-cerulean-deep">
+                              <span
+                                aria-hidden="true"
+                                className="h-2 w-2 rounded-full bg-vibrant-tangerine"
+                              />
+                              <span>Jadwal terdekat</span>
                             </span>
-                            <strong className="block text-xs font-bold text-charcoal-ink">
-                              {tile.title}
-                            </strong>
-                            <span className="text-[11px] text-slate-body">
-                              {tile.sub}
+                            <span className="text-slate-body">
+                              {nextEvent.format === "online"
+                                ? "Online"
+                                : (nextEvent.venue_city ?? "Tatap Muka")}
                             </span>
                           </div>
-                        );
-                      })}
-                    </div>
+                          <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-charcoal-ink transition-colors group-hover:text-cerulean-deep sm:text-[15px]">
+                            {nextEvent.title}
+                          </p>
+                          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-medium text-slate-body">
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="h-3 w-3 text-cerulean-deep" aria-hidden="true" />
+                              <span>{formatEventDate(nextEvent.start_at)}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Clock className="h-3 w-3 text-cerulean-deep" aria-hidden="true" />
+                              <span>{formatEventTime(nextEvent.start_at)}</span>
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-whisper-border pt-3">
+                          <span
+                            className={`tabular-nums text-sm font-bold ${
+                              nextEventPrice === 0
+                                ? "text-status-success"
+                                : "text-charcoal-ink"
+                            }`}
+                          >
+                            {nextEventPrice === 0
+                              ? "Gratis"
+                              : formatRupiah(nextEventPrice)}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep">
+                            <span>Lihat detail</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
+                      </Link>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 1B. COMMUNITY STATS BAND — Right below Hero */}
+            <section
+              aria-labelledby="stats-heading"
+              className="border-y border-[#ece9e1] bg-pure-white py-12 lg:py-16"
+            >
+              <div className="mx-auto grid max-w-[1380px] items-center gap-8 px-6 lg:grid-cols-12 lg:px-8">
+                <div data-reveal="heading" className="lg:col-span-5">
+                  <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+                    Komunitas RuangAI
+                  </p>
+                  <h2
+                    id="stats-heading"
+                    className="mt-2 text-[26px] font-bold leading-[1.22] tracking-[-0.02em] text-charcoal-ink sm:text-[32px]"
+                  >
+                    Gabung dengan Komunitas Ribuan Pembelajar AI
+                  </h2>
+                  <p className="mt-2.5 max-w-[44ch] text-sm leading-[1.68] text-slate-body">
+                    Belajar AI secara terarah bersama praktisi dan ekosistem pendidikan teknologi CODEPOLITAN.
+                  </p>
+                </div>
+
+                <div
+                  data-stagger-group
+                  className="grid items-center gap-6 sm:grid-cols-[1fr_auto_1fr] sm:gap-8 lg:col-span-7"
+                >
+                  <div data-stagger-item className="px-2 py-2 sm:text-center">
+                    <p className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-vibrant-tangerine sm:text-[52px]">
+                      <span data-count-to="35319" data-count-suffix="">
+                        35.319
+                      </span>
+                    </p>
+                    <p className="mt-2.5 text-sm font-semibold text-charcoal-ink">
+                      Peserta telah bergabung
+                    </p>
                   </div>
 
-                  {/* Floating badge 2 */}
                   <div
-                    data-hero-pill
-                    className="absolute -bottom-5 right-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] rotate-2 will-change-transform sm:flex"
+                    aria-hidden="true"
+                    className="hidden h-16 w-px bg-[#ece5d8] sm:block"
+                  />
+
+                  <div
+                    data-stagger-item
+                    className="rounded-[20px] bg-vibrant-tangerine px-7 py-6 text-center text-pure-white shadow-[0_14px_34px_rgba(249,110,43,0.22)]"
                   >
-                    <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-apricot text-tangerine-deep">
-                      <Check className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
-                    </span>
-                    <span>Praktik, bukan teori saja</span>
+                    <p className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[52px]">
+                      <span data-count-to="11231" data-count-suffix="">
+                        11.231
+                      </span>
+                    </p>
+                    <p className="mt-2.5 text-sm font-semibold text-pure-white/95">
+                      Peserta lulus
+                    </p>
                   </div>
                 </div>
               </div>
@@ -538,16 +579,6 @@ export default async function HomePage() {
                   <Check className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
                 </span>
                 <p className="text-sm leading-relaxed text-slate-body">
-                  <strong className="font-bold text-charcoal-ink">
-                    <span
-                      data-count-to="35000"
-                      data-count-suffix="+"
-                      className="tabular-nums"
-                    >
-                      35.000+
-                    </span>{" "}
-                    orang telah belajar bersama RuangAI.
-                  </strong>{" "}
                   Didukung{" "}
                   <strong className="font-bold text-charcoal-ink">
                     <span
@@ -557,9 +588,9 @@ export default async function HomePage() {
                     >
                       100+
                     </span>{" "}
-                    materi dan topik pembelajaran AI
+                    materi dan topik pembelajaran AI praktis
                   </strong>{" "}
-                  dari ekosistem CODEPOLITAN.
+                  bersama praktisi aktif dari ekosistem CODEPOLITAN.
                 </p>
               </div>
             </div>
