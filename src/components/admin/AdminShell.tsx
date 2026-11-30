@@ -138,7 +138,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-[#e6e3db] bg-pure-white text-charcoal-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-[#e6e3db] bg-pure-white text-charcoal-ink"
           >
             <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             <span className="sr-only">Buka menu admin</span>

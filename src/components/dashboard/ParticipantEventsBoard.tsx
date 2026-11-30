@@ -71,7 +71,7 @@ export function ParticipantEventsBoard({
       <div
         role="tablist"
         aria-label="Filter status event saya"
-        className="flex overflow-x-auto border-b border-[#e6e3db]"
+        className="flex flex-wrap gap-2 sm:flex-nowrap sm:gap-0 sm:border-b sm:border-[#e6e3db]"
       >
         {tabs.map((item) => {
           const selected = tab === item.id;
@@ -82,14 +82,20 @@ export function ParticipantEventsBoard({
               role="tab"
               aria-selected={selected}
               onClick={() => setTab(item.id)}
-              className={`relative flex-none whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors duration-150 ${
+              className={`relative flex-none cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-150 sm:rounded-none sm:px-4 sm:py-3 sm:text-sm ${
                 selected
-                  ? "text-cerulean-deep after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-cerulean-deep"
-                  : "text-slate-body hover:text-charcoal-ink"
+                  ? "bg-cerulean-deep text-pure-white sm:bg-transparent sm:text-cerulean-deep sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:border-b-2 sm:after:border-cerulean-deep"
+                  : "border border-[#e6e3db] bg-pure-white text-slate-body hover:text-charcoal-ink sm:border-0 sm:bg-transparent"
               }`}
             >
               <span>{item.label}</span>
-              <span className="ml-1.5 tabular-nums text-xs text-slate-body">
+              <span
+                className={`ml-1.5 tabular-nums text-xs ${
+                  selected
+                    ? "text-pure-white/85 sm:text-slate-body"
+                    : "text-slate-body"
+                }`}
+              >
                 ({item.count})
               </span>
             </button>
@@ -124,7 +130,7 @@ export function ParticipantEventsBoard({
 
                 <Link
                   href={`/checkout/${order.id}`}
-                  className="inline-flex min-h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                  className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
                 >
                   <span>Lanjutkan bayar</span>
                   <ArrowRight
@@ -148,7 +154,7 @@ export function ParticipantEventsBoard({
                   className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-body">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-body">
                       <span className="inline-flex items-center gap-1.5 font-medium text-charcoal-ink">
                         <span
                           aria-hidden="true"
@@ -158,20 +164,17 @@ export function ParticipantEventsBoard({
                         />
                         {isOnline ? "Online" : "Offline"}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums font-medium text-status-success">
+                      <span className="rounded-full bg-status-success-bg px-2 py-0.5 tabular-nums font-medium text-status-success">
                         Tiket {registration.ticket_code}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span>Paket {tier.name}</span>
+                      <span className="rounded-full bg-warm-alabaster px-2 py-0.5 text-slate-body">
+                        Paket {tier.name}
+                      </span>
                       {hasCertificate ? (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-cerulean-deep">
-                            <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                            Sertifikat siap
-                          </span>
-                        </>
+                        <span className="inline-flex items-center gap-1 font-semibold text-cerulean-deep">
+                          <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                          Sertifikat siap
+                        </span>
                       ) : null}
                     </div>
 
@@ -186,7 +189,7 @@ export function ParticipantEventsBoard({
 
                   <Link
                     href={`/dashboard/events/${registration.id}`}
-                    className="inline-flex min-h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+                    className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
                   >
                     <span>Buka ruang event</span>
                     <ArrowRight

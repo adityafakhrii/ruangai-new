@@ -123,19 +123,19 @@ export default async function HomePage() {
                     Webinar, bootcamp, AI Update, dan workshop tatap muka untuk pemula, profesional, dan pelaku usaha. Pahami teknologinya, coba langsung, lalu gunakan untuk menyelesaikan pekerjaan dan mewujudkan ide.
                   </p>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <div className="mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                     <a
                       data-hero-cta
                       href="#webinar"
-                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-bold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.22)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-tangerine-deep"
+                      className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-vibrant-tangerine px-4 py-3 text-[13px] font-bold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.22)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-tangerine-deep sm:gap-2 sm:px-6 sm:text-sm"
                     >
                       <span>Temukan event</span>
-                      <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                     </a>
                     <Link
                       data-hero-cta
                       href="/events"
-                      className="inline-flex min-h-12 items-center rounded-full border border-[#d6d3cb] bg-pure-white/75 px-6 py-3 text-sm font-bold text-charcoal-ink backdrop-blur-xs transition-colors duration-150 hover:bg-pure-white"
+                      className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-[#d6d3cb] bg-pure-white/75 px-4 py-3 text-[13px] font-bold text-charcoal-ink backdrop-blur-xs transition-colors duration-150 hover:bg-pure-white sm:px-6 sm:text-sm"
                     >
                       Lihat semua jadwal
                     </Link>
@@ -183,10 +183,10 @@ export default async function HomePage() {
                       />
                     </div>
 
-                    {/* Secondary clean online workspace photo */}
+                    {/* Secondary clean online workspace photo (shown from sm upward to avoid mobile squeeze) */}
                     <div
                       data-hero-bento
-                      className="relative col-span-5 min-h-[168px] overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_12px_30px_rgba(45,110,142,0.08)]"
+                      className="relative hidden min-h-[168px] overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_12px_30px_rgba(45,110,142,0.08)] sm:col-span-5 sm:block"
                     >
                       <Image
                         src="/images/events/poster-webinar-ai.jpg"
@@ -202,7 +202,7 @@ export default async function HomePage() {
                       <Link
                         data-hero-bento
                         href={`/events/${nextEvent.slug}`}
-                        className="group col-span-7 flex flex-col justify-between rounded-[20px] border border-[#dce9f0] bg-pure-white p-4 shadow-[0_14px_34px_rgba(45,110,142,0.09)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_18px_40px_rgba(45,110,142,0.14)] sm:p-5"
+                        className="group col-span-12 flex flex-col justify-between rounded-[20px] border border-[#dce9f0] bg-pure-white p-4 shadow-[0_14px_34px_rgba(45,110,142,0.09)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_18px_40px_rgba(45,110,142,0.14)] sm:col-span-7 sm:p-5"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
@@ -285,15 +285,18 @@ export default async function HomePage() {
 
                 <div
                   data-stagger-group
-                  className="grid items-center gap-6 sm:grid-cols-[1fr_auto_1fr] sm:gap-8 lg:col-span-7"
+                  className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-8 lg:col-span-7"
                 >
-                  <div data-stagger-item className="px-2 py-2 sm:text-center">
-                    <p className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-vibrant-tangerine sm:text-[52px]">
+                  <div
+                    data-stagger-item
+                    className="flex flex-col justify-center rounded-[18px] border border-[#ece5d8] bg-warm-alabaster/75 px-4 py-5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:px-2 sm:py-2"
+                  >
+                    <p className="font-display text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-vibrant-tangerine sm:text-[48px] lg:text-[52px]">
                       <span data-count-to="35319" data-count-suffix="">
                         35.319
                       </span>
                     </p>
-                    <p className="mt-2.5 text-sm font-semibold text-charcoal-ink">
+                    <p className="mt-2 text-xs font-semibold text-charcoal-ink sm:mt-2.5 sm:text-sm">
                       Peserta telah bergabung
                     </p>
                   </div>
@@ -305,14 +308,14 @@ export default async function HomePage() {
 
                   <div
                     data-stagger-item
-                    className="rounded-[20px] bg-vibrant-tangerine px-7 py-6 text-center text-pure-white shadow-[0_14px_34px_rgba(249,110,43,0.22)]"
+                    className="flex flex-col justify-center rounded-[18px] bg-vibrant-tangerine px-4 py-5 text-center text-pure-white shadow-[0_14px_34px_rgba(249,110,43,0.22)] sm:rounded-[20px] sm:px-7 sm:py-6"
                   >
-                    <p className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[52px]">
+                    <p className="font-display text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[48px] lg:text-[52px]">
                       <span data-count-to="11231" data-count-suffix="">
                         11.231
                       </span>
                     </p>
-                    <p className="mt-2.5 text-sm font-semibold text-pure-white/95">
+                    <p className="mt-2 text-xs font-semibold text-pure-white/95 sm:mt-2.5 sm:text-sm">
                       Peserta lulus
                     </p>
                   </div>

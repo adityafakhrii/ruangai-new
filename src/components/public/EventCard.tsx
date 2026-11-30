@@ -143,7 +143,7 @@ export function EventCard({ event }: EventCardProps) {
           <Link
             href={`/events/${event.slug}`}
             aria-label={`Daftar ${event.title}`}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
           >
             <span>Daftar</span>
             <ArrowRight

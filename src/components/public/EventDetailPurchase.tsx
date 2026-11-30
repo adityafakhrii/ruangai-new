@@ -313,11 +313,11 @@ export function EventDetailPurchase({
                         : "border-[#e3e0d8] bg-pure-white hover:border-cerulean-sky"
                     } ${soldOut ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3 pt-0.5">
                         <span
                           aria-hidden="true"
-                          className={`grid h-5 w-5 place-items-center rounded-full border ${
+                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
                             selected
                               ? "border-cerulean-deep bg-cerulean-deep"
                               : "border-[#c7ccd1] bg-pure-white"
@@ -327,14 +327,14 @@ export function EventDetailPurchase({
                             <span className="h-2 w-2 rounded-full bg-pure-white" />
                           ) : null}
                         </span>
-                        <span className="text-base font-semibold text-charcoal-ink">
+                        <span className="text-base font-semibold leading-snug text-charcoal-ink">
                           {tier.name}
                         </span>
                       </div>
 
-                      <div className="text-right">
+                      <div className="shrink-0 text-right">
                         <span
-                          className={`tabular-nums text-lg font-semibold ${
+                          className={`whitespace-nowrap tabular-nums text-base font-semibold sm:text-lg ${
                             tier.price === 0
                               ? "text-status-success"
                               : "text-charcoal-ink"
@@ -344,7 +344,7 @@ export function EventDetailPurchase({
                             ? "Gratis"
                             : formatRupiah(tier.price)}
                         </span>
-                        <span className="block tabular-nums text-xs text-slate-body">
+                        <span className="block whitespace-nowrap tabular-nums text-xs text-slate-body">
                           {soldOut
                             ? "Kuota penuh"
                             : `${remaining} dari ${tier.quota} kursi tersisa`}
@@ -391,10 +391,15 @@ export function EventDetailPurchase({
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-body">Jadwal</dt>
+                <dt className="shrink-0 text-slate-body">Jadwal</dt>
                 <dd className="text-right tabular-nums text-charcoal-ink">
-                  {formatEventDate(event.start_at)} ·{" "}
-                  {formatEventTime(event.start_at)}
+                  <span>{formatEventDate(event.start_at)}</span>{" "}
+                  <span className="text-cool-stone" aria-hidden="true">
+                    ·
+                  </span>{" "}
+                  <span className="whitespace-nowrap">
+                    {formatEventTime(event.start_at)}
+                  </span>
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
@@ -470,7 +475,7 @@ export function EventDetailPurchase({
                 type="button"
                 disabled={isEventClosed || isPending}
                 onClick={handleProceedToCheckout}
-                className={`flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors duration-150 ${
+                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-center text-sm font-semibold transition-colors duration-150 sm:px-6 sm:text-[15px] ${
                   isEventClosed
                     ? "cursor-not-allowed bg-[#e5e7eb] text-slate-body"
                     : "cursor-pointer bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"

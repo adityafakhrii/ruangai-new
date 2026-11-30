@@ -130,7 +130,7 @@ export function LandingMotionChoreographer({
             clearProps: "transform",
             scrollTrigger: {
               trigger: heading,
-              start: "top 88%",
+              start: "top 95%",
               once: true,
             },
           });
@@ -153,7 +153,7 @@ export function LandingMotionChoreographer({
             clearProps: "transform",
             scrollTrigger: {
               trigger: group,
-              start: "top 86%",
+              start: "top 94%",
               once: true,
             },
           });
@@ -173,7 +173,7 @@ export function LandingMotionChoreographer({
             clearProps: "transform",
             scrollTrigger: {
               trigger: banner,
-              start: "top 88%",
+              start: "top 95%",
               once: true,
             },
           });

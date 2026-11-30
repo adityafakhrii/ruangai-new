@@ -128,7 +128,7 @@ export function EventCatalogClient({
             <div
               role="radiogroup"
               aria-labelledby="format-filter-label"
-              className="mt-1.5 grid h-11 grid-cols-3 rounded-[10px] border border-[#dcdfe4] bg-warm-alabaster p-1"
+              className="mt-1.5 grid min-h-[48px] grid-cols-3 rounded-[10px] border border-[#dcdfe4] bg-warm-alabaster p-0.5"
             >
               {(
                 [
@@ -145,7 +145,7 @@ export function EventCatalogClient({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setFormat(opt.value)}
-                    className={`cursor-pointer rounded-[7px] text-sm font-medium transition-colors duration-150 ${
+                    className={`min-h-11 cursor-pointer rounded-[8px] text-sm font-medium transition-colors duration-150 ${
                       selected
                         ? "bg-pure-white font-semibold text-cerulean-deep shadow-xs"
                         : "text-slate-body hover:text-charcoal-ink"

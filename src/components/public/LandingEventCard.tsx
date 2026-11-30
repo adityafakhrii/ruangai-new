@@ -208,7 +208,7 @@ export function LandingEventCard({
             <Link
               href={`/events/${event.slug}`}
               aria-label={`Daftar ${event.title}`}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
             >
               <span>Daftar Sekarang</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
