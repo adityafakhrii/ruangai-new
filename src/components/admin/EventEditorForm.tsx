@@ -1,0 +1,1046 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Award,
+  CheckCircle2,
+  FileText,
+  PlayCircle,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import {
+  addEventMaterialAction,
+  addEventRecordingAction,
+  completeEventAction,
+  deleteEventRecordingAction,
+  saveEventAction,
+} from "@/app/actions/admin";
+import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
+import { CustomDateTimeInput } from "@/components/ui/CustomDateTimeInput";
+import type { AdminEventExtended } from "@/lib/admin";
+import type {
+  EventCategory,
+  EventFormat,
+  EventMaterialRecord,
+  EventRecordingRecord,
+  EventStatus,
+} from "@/types/database";
+
+const CATEGORY_OPTIONS: Array<SelectOption<EventCategory>> = [
+  { value: "webinar", label: "Webinar" },
+  { value: "bootcamp", label: "Bootcamp" },
+  { value: "ai_update", label: "AI Update" },
+  { value: "workshop", label: "Workshop" },
+];
+
+const FORMAT_OPTIONS: Array<SelectOption<EventFormat>> = [
+  { value: "online", label: "Online (Zoom / Meet)" },
+  { value: "offline", label: "Offline (Tatap Muka)" },
+];
+
+const STATUS_OPTIONS: Array<SelectOption<EventStatus>> = [
+  { value: "draft", label: "Draft (Belum Publik)" },
+  { value: "published", label: "Published (Tampil di Katalog)" },
+  { value: "completed", label: "Selesai (Sertifikat Aktif)" },
+  { value: "archived", label: "Diarsipkan" },
+];
+
+function isoToLocalInput(
+  iso: string | undefined,
+  fallbackOffsetDays: number,
+  fallbackTime: string,
+): string {
+  if (iso) {
+    const wib = new Date(new Date(iso).getTime() + 7 * 3_600_000);
+    return wib.toISOString().slice(0, 16);
+  }
+  const date = new Date(Date.now() + fallbackOffsetDays * 86_400_000);
+  const wib = new Date(date.getTime() + 7 * 3_600_000);
+  return `${wib.toISOString().slice(0, 10)}T${fallbackTime}`;
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+interface TierDraft {
+  id?: string;
+  name: string;
+  price: number;
+  quota: number;
+  benefitsText: string;
+  includes_materials: boolean;
+  includes_recording: boolean;
+}
+
+interface EventEditorFormProps {
+  mode: "create" | "edit";
+  initialEvent?: AdminEventExtended;
+  initialMaterials?: EventMaterialRecord[];
+  initialRecordings?: EventRecordingRecord[];
+  confirmedCount?: number;
+}
+
+export function EventEditorForm({
+  mode,
+  initialEvent,
+  initialMaterials = [],
+  initialRecordings = [],
+  confirmedCount = 0,
+}: EventEditorFormProps) {
+  const router = useRouter();
+
+  const [title, setTitle] = useState(initialEvent?.title ?? "");
+  const [slug, setSlug] = useState(initialEvent?.slug ?? "");
+  const [subtitle, setSubtitle] = useState(initialEvent?.subtitle ?? "");
+  const [description, setDescription] = useState(
+    initialEvent?.description ?? "",
+  );
+  const [category, setCategory] = useState<EventCategory>(
+    initialEvent?.category ?? "webinar",
+  );
+  const [format, setFormat] = useState<EventFormat>(
+    initialEvent?.format ?? "online",
+  );
+  const [status, setStatus] = useState<EventStatus>(
+    initialEvent?.status ?? "published",
+  );
+  const [startAt, setStartAt] = useState(() =>
+    isoToLocalInput(initialEvent?.start_at, 7, "09:00"),
+  );
+  const [endAt, setEndAt] = useState(() =>
+    isoToLocalInput(initialEvent?.end_at, 7, "11:30"),
+  );
+  const [speakerName, setSpeakerName] = useState(
+    initialEvent?.speaker_name ?? "",
+  );
+  const [speakerRole, setSpeakerRole] = useState(
+    initialEvent?.speaker_role ?? "",
+  );
+  const [learningPointsText, setLearningPointsText] = useState(
+    (initialEvent?.learning_points ?? []).join("\n"),
+  );
+
+  // Format-specific
+  const [meetingPlatform, setMeetingPlatform] = useState(
+    initialEvent?.meeting_platform ?? "Zoom Meeting",
+  );
+  const [meetingUrl, setMeetingUrl] = useState(initialEvent?.meeting_url ?? "");
+  const [meetingPasscode, setMeetingPasscode] = useState(
+    initialEvent?.meeting_passcode ?? "",
+  );
+  const [venueName, setVenueName] = useState(initialEvent?.venue_name ?? "");
+  const [venueCity, setVenueCity] = useState(initialEvent?.venue_city ?? "");
+  const [venueAddress, setVenueAddress] = useState(
+    initialEvent?.venue_address ?? "",
+  );
+  const [mapsUrl, setMapsUrl] = useState(initialEvent?.maps_url ?? "");
+
+  // Tiers
+  const [tiers, setTiers] = useState<TierDraft[]>(() => {
+    if (initialEvent?.tiers && initialEvent.tiers.length > 0) {
+      return initialEvent.tiers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        price: t.price,
+        quota: t.quota,
+        benefitsText: (t.benefits ?? []).join("\n"),
+        includes_materials: t.includes_materials,
+        includes_recording: t.includes_recording,
+      }));
+    }
+    return [
+      {
+        name: "Reguler",
+        price: 79000,
+        quota: 100,
+        benefitsText:
+          "Akses sesi live interaktif\nMateri PDF lengkap\nRekaman video sesi\nSertifikat partisipasi digital",
+        includes_materials: true,
+        includes_recording: true,
+      },
+    ];
+  });
+
+  // Materials & Recordings (edit mode)
+  const [recTitle, setRecTitle] = useState("");
+  const [recUrl, setRecUrl] = useState("");
+  const [recDuration, setRecDuration] = useState("");
+  const [matTitle, setMatTitle] = useState("");
+  const [matDesc, setMatDesc] = useState("");
+
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [assetError, setAssetError] = useState<string | null>(null);
+  const [assetMessage, setAssetMessage] = useState<string | null>(null);
+
+  const [isSaving, startSave] = useTransition();
+  const [isCompleting, startComplete] = useTransition();
+  const [isAssetBusy, startAsset] = useTransition();
+
+  function handleTitleChange(nextTitle: string) {
+    setTitle(nextTitle);
+    if (mode === "create") {
+      setSlug(slugify(nextTitle));
+    }
+  }
+
+  function updateTier(idx: number, patch: Partial<TierDraft>) {
+    setTiers((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)),
+    );
+  }
+
+  function addTier() {
+    setTiers((prev) => [
+      ...prev,
+      {
+        name: `Paket ${prev.length + 1}`,
+        price: 149000,
+        quota: 50,
+        benefitsText: "Semua manfaat paket Reguler\nAkses rekaman penuh",
+        includes_materials: true,
+        includes_recording: true,
+      },
+    ]);
+  }
+
+  function removeTier(idx: number) {
+    setTiers((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  function handleSaveSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaveError(null);
+    setSaveMessage(null);
+
+    startSave(async () => {
+      const res = await saveEventAction({
+        id: initialEvent?.id,
+        title,
+        slug: slug || slugify(title),
+        subtitle,
+        description,
+        category,
+        format,
+        status,
+        start_at: startAt,
+        end_at: endAt,
+        speaker_name: speakerName,
+        speaker_role: speakerRole,
+        learning_points: learningPointsText
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean),
+        meeting_platform: meetingPlatform,
+        meeting_url: meetingUrl,
+        meeting_passcode: meetingPasscode,
+        venue_name: venueName,
+        venue_city: venueCity,
+        venue_address: venueAddress,
+        maps_url: mapsUrl,
+        tiers: tiers.map((t) => ({
+          id: t.id,
+          name: t.name,
+          price: Number(t.price),
+          quota: Number(t.quota),
+          benefits: t.benefitsText
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean),
+          includes_materials: t.includes_materials,
+          includes_recording: t.includes_recording,
+        })),
+      });
+
+      if (res.error) {
+        setSaveError(res.error);
+        return;
+      }
+
+      if (mode === "create" && res.eventId) {
+        router.push(`/admin/events/${res.eventId}`);
+        return;
+      }
+
+      setSaveMessage("Perubahan event berhasil disimpan.");
+      router.refresh();
+    });
+  }
+
+  function handleMarkCompleted() {
+    if (!initialEvent?.id || isCompleting) return;
+    setSaveError(null);
+    setSaveMessage(null);
+
+    startComplete(async () => {
+      const res = await completeEventAction(initialEvent.id);
+      if (res.error) {
+        setSaveError(res.error);
+        return;
+      }
+      setStatus("completed");
+      setSaveMessage(
+        `Event ditandai selesai. ${res.issuedCount ?? 0} sertifikat partisipasi baru diterbitkan otomatis untuk peserta terkonfirmasi.`,
+      );
+      router.refresh();
+    });
+  }
+
+  function handleAddRecording(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!initialEvent?.id || isAssetBusy) return;
+    setAssetError(null);
+    setAssetMessage(null);
+
+    startAsset(async () => {
+      const res = await addEventRecordingAction({
+        eventId: initialEvent.id,
+        title: recTitle,
+        rawUrl: recUrl,
+        durationLabel: recDuration,
+      });
+      if (res.error) {
+        setAssetError(res.error);
+        return;
+      }
+      setRecTitle("");
+      setRecUrl("");
+      setRecDuration("");
+      setAssetMessage("Rekaman video embed berhasil ditambahkan.");
+      router.refresh();
+    });
+  }
+
+  function handleDeleteRecording(recId: string) {
+    if (!initialEvent?.id || isAssetBusy) return;
+    startAsset(async () => {
+      await deleteEventRecordingAction(initialEvent.id, recId);
+      router.refresh();
+    });
+  }
+
+  function handleAddMaterial(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!initialEvent?.id || isAssetBusy) return;
+    setAssetError(null);
+    setAssetMessage(null);
+    const formData = new FormData(e.currentTarget);
+    formData.set("eventId", initialEvent.id);
+
+    startAsset(async () => {
+      const res = await addEventMaterialAction(formData);
+      if (res.error) {
+        setAssetError(res.error);
+        return;
+      }
+      setMatTitle("");
+      setMatDesc("");
+      setAssetMessage("Materi PDF berhasil ditambahkan.");
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Link
+            href="/admin/events"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Kembali ke daftar event</span>
+          </Link>
+          <h1 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-charcoal-ink sm:text-3xl">
+            {mode === "create" ? "Buat event baru" : initialEvent?.title}
+          </h1>
+        </div>
+
+        {mode === "edit" && initialEvent ? (
+          <button
+            type="button"
+            disabled={isCompleting || status === "completed"}
+            onClick={handleMarkCompleted}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-sm px-4 py-2 text-sm font-semibold transition-colors ${
+              status === "completed"
+                ? "bg-[#e7f4fa] text-cerulean-deep"
+                : "bg-status-success text-pure-white hover:bg-[#165c38]"
+            }`}
+          >
+            <Award className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {status === "completed"
+                ? "Event selesai · Sertifikat aktif"
+                : isCompleting
+                  ? "Menerbitkan sertifikat..."
+                  : `Tandai selesai & terbitkan sertifikat (${confirmedCount})`}
+            </span>
+          </button>
+        ) : null}
+      </div>
+
+      {saveError ? (
+        <p
+          role="alert"
+          className="rounded-md bg-status-danger-bg px-4 py-3 text-sm text-status-danger"
+        >
+          {saveError}
+        </p>
+      ) : null}
+
+      {saveMessage ? (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-md bg-status-success-bg px-4 py-3 text-sm font-medium text-status-success"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{saveMessage}</span>
+        </p>
+      ) : null}
+
+      {/* Main Event Form */}
+      <form onSubmit={handleSaveSubmit} className="space-y-6">
+        <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+          <h2 className="text-base font-semibold text-charcoal-ink">
+            Informasi utama event
+          </h2>
+
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="ev-title"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Judul event *
+              </label>
+              <input
+                id="ev-title"
+                type="text"
+                required
+                value={title}
+                onChange={(e) => handleTitleChange(e.target.value)}
+                placeholder="Contoh: Workshop AI Automation untuk Tim Operasional"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ev-slug"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Slug URL *
+              </label>
+              <input
+                id="ev-slug"
+                type="text"
+                required
+                value={slug}
+                onChange={(e) => setSlug(slugify(e.target.value))}
+                placeholder="workshop-ai-automation"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+
+            <CustomSelect
+              id="ev-status"
+              label="Status publikasi"
+              value={status}
+              options={STATUS_OPTIONS}
+              onChange={setStatus}
+            />
+
+            <CustomSelect
+              id="ev-category"
+              label="Kategori program"
+              value={category}
+              options={CATEGORY_OPTIONS}
+              onChange={setCategory}
+            />
+
+            <CustomSelect
+              id="ev-format"
+              label="Format pelaksanaan"
+              value={format}
+              options={FORMAT_OPTIONS}
+              onChange={setFormat}
+            />
+
+            <CustomDateTimeInput
+              id="ev-start"
+              label="Jadwal mulai (WIB)"
+              value={startAt}
+              onChange={setStartAt}
+            />
+
+            <CustomDateTimeInput
+              id="ev-end"
+              label="Jadwal selesai (WIB)"
+              value={endAt}
+              onChange={setEndAt}
+            />
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="ev-subtitle"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Subjudul singkat
+              </label>
+              <input
+                id="ev-subtitle"
+                type="text"
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                placeholder="Ringkasan 1 kalimat manfaat utama event"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="ev-desc"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Deskripsi lengkap *
+              </label>
+              <textarea
+                id="ev-desc"
+                rows={4}
+                required
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="mt-1.5 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="ev-points"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Apa yang akan dipelajari (satu poin per baris)
+              </label>
+              <textarea
+                id="ev-points"
+                rows={3}
+                value={learningPointsText}
+                onChange={(e) => setLearningPointsText(e.target.value)}
+                placeholder={"Kerangka menyusun prompt efektif\nStudi kasus langsung untuk pekerjaan harian"}
+                className="mt-1.5 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ev-speaker"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Nama pemateri
+              </label>
+              <input
+                id="ev-speaker"
+                type="text"
+                value={speakerName}
+                onChange={(e) => setSpeakerName(e.target.value)}
+                placeholder="Nama mentor atau praktisi"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ev-speaker-role"
+                className="block text-sm font-medium text-charcoal-ink"
+              >
+                Peran pemateri
+              </label>
+              <input
+                id="ev-speaker-role"
+                type="text"
+                value={speakerRole}
+                onChange={(e) => setSpeakerRole(e.target.value)}
+                placeholder="AI Educator, RuangAI by CODEPOLITAN"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            </div>
+          </div>
+
+          {/* Conditional Online vs Offline Block */}
+          <div className="mt-6 border-t border-whisper-border pt-6">
+            <h3 className="text-sm font-semibold text-charcoal-ink">
+              {format === "online"
+                ? "Detail akses ruang online"
+                : "Detail lokasi tatap muka"}
+            </h3>
+
+            {format === "online" ? (
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="ev-platform"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Platform
+                  </label>
+                  <input
+                    id="ev-platform"
+                    type="text"
+                    value={meetingPlatform}
+                    onChange={(e) => setMeetingPlatform(e.target.value)}
+                    placeholder="Zoom Meeting"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="ev-meeting-url"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Link ruang meeting (hanya peserta lunas)
+                  </label>
+                  <input
+                    id="ev-meeting-url"
+                    type="url"
+                    value={meetingUrl}
+                    onChange={(e) => setMeetingUrl(e.target.value)}
+                    placeholder="https://zoom.us/j/..."
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="ev-passcode"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Passcode (opsional)
+                  </label>
+                  <input
+                    id="ev-passcode"
+                    type="text"
+                    value={meetingPasscode}
+                    onChange={(e) => setMeetingPasscode(e.target.value)}
+                    placeholder="RUANGAI2026"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="ev-venue-name"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Nama venue
+                  </label>
+                  <input
+                    id="ev-venue-name"
+                    type="text"
+                    value={venueName}
+                    onChange={(e) => setVenueName(e.target.value)}
+                    placeholder="CODEPOLITAN Space Bandung"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="ev-venue-city"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Kota
+                  </label>
+                  <input
+                    id="ev-venue-city"
+                    type="text"
+                    value={venueCity}
+                    onChange={(e) => setVenueCity(e.target.value)}
+                    placeholder="Bandung"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="ev-venue-address"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Alamat lengkap
+                  </label>
+                  <input
+                    id="ev-venue-address"
+                    type="text"
+                    value={venueAddress}
+                    onChange={(e) => setVenueAddress(e.target.value)}
+                    placeholder="Jl. Cisitu Indah VI No. 6, Dago"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="ev-maps-url"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Tautan Google Maps
+                  </label>
+                  <input
+                    id="ev-maps-url"
+                    type="url"
+                    value={mapsUrl}
+                    onChange={(e) => setMapsUrl(e.target.value)}
+                    placeholder="https://maps.google.com/?q=..."
+                    className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Ticket Tiers Section */}
+        <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-charcoal-ink">
+                Paket tiket & harga
+              </h2>
+              <p className="text-xs text-slate-body">
+                Isi harga 0 untuk event gratis yang otomatis terkonfirmasi.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={addTier}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-[#dcdfe4] bg-pure-white px-3 py-1.5 text-xs font-semibold text-cerulean-deep hover:bg-warm-alabaster"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tambah paket</span>
+            </button>
+          </div>
+
+          <div className="mt-5 space-y-4">
+            {tiers.map((tier, idx) => (
+              <div
+                key={tier.id ?? idx}
+                className="rounded-md border border-[#e6e3db] bg-warm-alabaster/50 p-4"
+              >
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-body">
+                      Nama paket
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={tier.name}
+                      onChange={(e) => updateTier(idx, { name: e.target.value })}
+                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-body">
+                      Harga (IDR)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      required
+                      value={tier.price}
+                      onChange={(e) =>
+                        updateTier(idx, { price: Number(e.target.value) })
+                      }
+                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-body">
+                      Kuota kursi
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={tier.quota}
+                      onChange={(e) =>
+                        updateTier(idx, { quota: Number(e.target.value) })
+                      }
+                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap gap-5 text-xs font-medium text-charcoal-ink">
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={tier.includes_materials}
+                        onChange={(e) =>
+                          updateTier(idx, {
+                            includes_materials: e.target.checked,
+                          })
+                        }
+                        className="h-4 w-4 rounded accent-cerulean-deep"
+                      />
+                      <span>Termasuk materi PDF</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={tier.includes_recording}
+                        onChange={(e) =>
+                          updateTier(idx, {
+                            includes_recording: e.target.checked,
+                          })
+                        }
+                        className="h-4 w-4 rounded accent-cerulean-deep"
+                      />
+                      <span>Termasuk rekaman video</span>
+                    </label>
+                  </div>
+
+                  {tiers.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeTier(idx)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-status-danger hover:underline"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Hapus paket</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="inline-flex h-11 items-center justify-center rounded-sm bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+            >
+              {isSaving
+                ? "Menyimpan..."
+                : mode === "create"
+                  ? "Simpan & buat event"
+                  : "Simpan perubahan event"}
+            </button>
+          </div>
+        </section>
+      </form>
+
+      {/* Materials PDF & Embedded Video Recordings Manager (Edit Mode) */}
+      {mode === "edit" && initialEvent ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* PDF Materials Manager */}
+          <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
+              <FileText className="h-4 w-4 text-tangerine-deep" aria-hidden="true" />
+              <span>Materi PDF peserta ({initialMaterials.length})</span>
+            </h2>
+
+            {initialMaterials.length > 0 ? (
+              <ul className="mt-4 divide-y divide-whisper-border border-y border-whisper-border">
+                {initialMaterials.map((mat) => (
+                  <li key={mat.id} className="py-3 text-sm">
+                    <p className="font-medium text-charcoal-ink">{mat.title}</p>
+                    {mat.description ? (
+                      <p className="text-xs text-slate-body">{mat.description}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <form onSubmit={handleAddMaterial} className="mt-4 space-y-3">
+              <div>
+                <label
+                  htmlFor="mat-title"
+                  className="block text-xs font-medium text-slate-body"
+                >
+                  Judul dokumen PDF *
+                </label>
+                <input
+                  id="mat-title"
+                  name="title"
+                  type="text"
+                  required
+                  value={matTitle}
+                  onChange={(e) => setMatTitle(e.target.value)}
+                  placeholder="Slide Presentasi & Prompt Kit"
+                  className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="mat-desc"
+                  className="block text-xs font-medium text-slate-body"
+                >
+                  Keterangan singkat
+                </label>
+                <input
+                  id="mat-desc"
+                  name="description"
+                  type="text"
+                  value={matDesc}
+                  onChange={(e) => setMatDesc(e.target.value)}
+                  placeholder="Opsional"
+                  className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="mat-file"
+                  className="block text-xs font-medium text-slate-body"
+                >
+                  File PDF (bucket privat Supabase)
+                </label>
+                <input
+                  id="mat-file"
+                  name="file"
+                  type="file"
+                  accept="application/pdf"
+                  className="mt-1 block w-full text-xs text-slate-body file:mr-3 file:cursor-pointer file:rounded-sm file:border-0 file:bg-soft-mist file:px-3 file:py-2 file:text-xs file:font-semibold file:text-cerulean-deep hover:file:bg-cerulean-sky/40"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isAssetBusy}
+                className="inline-flex h-10 items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 text-xs font-semibold text-pure-white hover:bg-charcoal-ink disabled:opacity-70"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tambah materi PDF</span>
+              </button>
+            </form>
+          </section>
+
+          {/* Video Recordings Embed Manager */}
+          <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
+              <PlayCircle className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
+              <span>Rekaman video embed ({initialRecordings.length})</span>
+            </h2>
+            <p className="mt-1 text-xs text-slate-body">
+              Tempel tautan YouTube, Bunny Stream, atau Vimeo untuk disematkan otomatis di ruang peserta.
+            </p>
+
+            {initialRecordings.length > 0 ? (
+              <ul className="mt-4 divide-y divide-whisper-border border-y border-whisper-border">
+                {initialRecordings.map((rec) => (
+                  <li
+                    key={rec.id}
+                    className="flex items-center justify-between gap-3 py-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-charcoal-ink">
+                        {rec.title}
+                      </p>
+                      <p className="truncate text-xs text-slate-body">
+                        {rec.provider.toUpperCase()} · {rec.embed_url}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteRecording(rec.id)}
+                      aria-label={`Hapus rekaman ${rec.title}`}
+                      className="text-slate-body hover:text-status-danger"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <form onSubmit={handleAddRecording} className="mt-4 space-y-3">
+              <div>
+                <label
+                  htmlFor="rec-title"
+                  className="block text-xs font-medium text-slate-body"
+                >
+                  Judul rekaman *
+                </label>
+                <input
+                  id="rec-title"
+                  type="text"
+                  required
+                  value={recTitle}
+                  onChange={(e) => setRecTitle(e.target.value)}
+                  placeholder="Sesi Utama — Full Recording"
+                  className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="rec-url"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Link YouTube / Bunny / Vimeo *
+                  </label>
+                  <input
+                    id="rec-url"
+                    type="url"
+                    required
+                    value={recUrl}
+                    onChange={(e) => setRecUrl(e.target.value)}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="rec-dur"
+                    className="block text-xs font-medium text-slate-body"
+                  >
+                    Durasi
+                  </label>
+                  <input
+                    id="rec-dur"
+                    type="text"
+                    value={recDuration}
+                    onChange={(e) => setRecDuration(e.target.value)}
+                    placeholder="01:30:00"
+                    className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {assetError ? (
+                <p role="alert" className="text-xs text-status-danger">
+                  {assetError}
+                </p>
+              ) : null}
+              {assetMessage ? (
+                <p role="status" className="text-xs font-medium text-status-success">
+                  {assetMessage}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={isAssetBusy}
+                className="inline-flex h-10 items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 text-xs font-semibold text-pure-white hover:bg-charcoal-ink disabled:opacity-70"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Simpan tautan rekaman</span>
+              </button>
+            </form>
+          </section>
+        </div>
+      ) : null}
+    </div>
+  );
+}

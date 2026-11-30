@@ -1,0 +1,67 @@
+import { formatRupiah } from "@/lib/format";
+
+interface TrendPoint {
+  label: string;
+  revenue: number;
+  orders: number;
+}
+
+export function RevenueBarChart({ data }: { data: TrendPoint[] }) {
+  const maxRevenue = Math.max(...data.map((d) => d.revenue), 1);
+
+  return (
+    <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 className="text-base font-semibold text-charcoal-ink">
+            Tren pendapatan 10 hari terakhir
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-body">
+            Akumulasi transaksi berstatus lunas per tanggal
+          </p>
+        </div>
+        <span className="tabular-nums text-xs font-medium text-slate-body">
+          Puncak harian: {formatRupiah(maxRevenue)}
+        </span>
+      </div>
+
+      <div className="mt-6 grid h-52 grid-cols-10 items-end gap-2 border-b border-whisper-border pb-3 sm:gap-3">
+        {data.map((point) => {
+          const pct =
+            point.revenue > 0
+              ? Math.max(8, Math.round((point.revenue / maxRevenue) * 100))
+              : 3;
+          const hasRevenue = point.revenue > 0;
+
+          return (
+            <div
+              key={point.label}
+              className="group flex h-full flex-col items-center justify-end gap-1.5"
+            >
+              <span className="tabular-nums text-[10px] font-semibold text-slate-body opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                {hasRevenue ? `${Math.round(point.revenue / 1000)}k` : "0"}
+              </span>
+              <div
+                title={`${point.label}: ${formatRupiah(point.revenue)} (${point.orders} transaksi)`}
+                style={{ height: `${pct}%` }}
+                className={`w-full max-w-[36px] rounded-t-[6px] transition-colors duration-150 ${
+                  hasRevenue
+                    ? "bg-cerulean-deep group-hover:bg-vibrant-tangerine"
+                    : "bg-[#eceae3]"
+                }`}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-10 gap-2 text-center text-[11px] tabular-nums text-slate-body sm:gap-3">
+        {data.map((point) => (
+          <span key={point.label} className="truncate">
+            {point.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SAMPLE_EVENTS } from "@/lib/sample-events";
+import { readDemoAdminEvents } from "@/lib/admin";
 import type { EventRecord } from "@/types/database";
 
 const EVENT_PUBLIC_SELECT = `
@@ -26,15 +27,27 @@ function sortEventTiers(event: EventRecord): EventRecord {
   };
 }
 
+async function getMergedDemoEvents(): Promise<EventRecord[]> {
+  const custom = await readDemoAdminEvents();
+  const byId = new Map<string, EventRecord>();
+  for (const ev of SAMPLE_EVENTS) {
+    byId.set(ev.id, ev);
+  }
+  for (const ev of custom) {
+    byId.set(ev.id, ev);
+  }
+  return Array.from(byId.values())
+    .filter((e) => e.status === "published" || e.status === "completed")
+    .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
+    .map(sortEventTiers);
+}
+
 export async function getPublishedEvents(): Promise<{
   events: EventRecord[];
   source: "supabase" | "sample";
 }> {
   if (!isSupabaseConfigured()) {
-    const sorted = [...SAMPLE_EVENTS]
-      .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
-      .map(sortEventTiers);
-    return { events: sorted, source: "sample" };
+    return { events: await getMergedDemoEvents(), source: "sample" };
   }
 
   try {
@@ -66,7 +79,8 @@ export async function getPublishedEvents(): Promise<{
 
 export async function getEventBySlug(slug: string): Promise<EventRecord | null> {
   if (!isSupabaseConfigured()) {
-    const match = SAMPLE_EVENTS.find((item) => item.slug === slug);
+    const merged = await getMergedDemoEvents();
+    const match = merged.find((item) => item.slug === slug);
     return match ? sortEventTiers(match) : null;
   }
 

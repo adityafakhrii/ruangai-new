@@ -10,6 +10,14 @@ export function formatRupiah(amount: number): string {
   }).format(amount);
 }
 
+export function formatCurrencyIdr(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Math.max(0, amount));
+}
+
 export function formatEventDate(isoDate: string): string {
   return new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
