@@ -16,6 +16,9 @@ import { SiteFooter } from "@/components/public/SiteFooter";
 import { LandingEventCard } from "@/components/public/LandingEventCard";
 import { AiUpdateSpotlight } from "@/components/public/AiUpdateSpotlight";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { HeroAmbientCanvas } from "@/components/motion/HeroAmbientCanvas";
+import { LandingMotionChoreographer } from "@/components/motion/LandingMotionChoreographer";
 import { getPublishedEvents } from "@/lib/events";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -72,175 +75,205 @@ export default async function HomePage() {
   const aiUpdates = events.filter((e) => e.category === "ai_update");
 
   return (
-    <div className="min-h-screen bg-warm-alabaster">
-      {/* Top Announcement Strip (v7 layout in RuangAI Cerulean Deep) */}
-      <div className="bg-cerulean-deep px-4 py-2 text-center text-xs text-[#eaf6fb]">
-        Event online dan workshop tatap muka AI yang praktis —{" "}
-        <strong className="font-semibold text-[#FFE4D7]">
-          mulai dari kebutuhanmu, bukan dari rumitnya teknologi.
-        </strong>
-      </div>
+    <SmoothScroll>
+      <div className="min-h-screen bg-warm-alabaster">
+        {/* Top Announcement Strip (v7 layout in RuangAI Cerulean Deep) */}
+        <div className="bg-cerulean-deep px-4 py-2 text-center text-xs text-[#eaf6fb]">
+          Event online dan workshop tatap muka AI yang praktis —{" "}
+          <strong className="font-semibold text-[#FFE4D7]">
+            mulai dari kebutuhanmu, bukan dari rumitnya teknologi.
+          </strong>
+        </div>
 
-      <SiteHeader
-        isSignedIn={auth.isSignedIn}
-        supabaseReady={isSupabaseConfigured()}
-      />
+        <SiteHeader
+          isSignedIn={auth.isSignedIn}
+          supabaseReady={isSupabaseConfigured()}
+        />
 
-      <main id="main-content" tabIndex={-1}>
-        {/* 1. HERO SECTION — Faithful v7 2-column layout with subtle RuangAI radial gradient wash */}
-        <section
-          id="beranda"
-          className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_65%_at_80%_35%,rgba(201,229,240,0.58),transparent_70%),radial-gradient(ellipse_55%_55%_at_14%_75%,rgba(255,228,215,0.5),transparent_68%)] pb-16 pt-12 lg:pb-22 lg:pt-16"
-        >
-          <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[1.03fr_0.97fr] lg:px-8">
-            <div>
-              <h1 className="max-w-[620px] text-[40px] font-extrabold leading-[1.08] tracking-[-0.03em] text-charcoal-ink sm:text-[54px] lg:text-[62px]">
-                Belajar AI.
-                <br />
-                Bekerja lebih{" "}
-                <span className="text-cerulean-deep">cerdas.</span>
-              </h1>
-              <p className="mt-5 max-w-[520px] text-[17px] leading-[1.7] text-slate-body">
-                Webinar, bootcamp, AI Update, dan workshop tatap muka untuk pemula, profesional, dan pelaku usaha. Pahami teknologinya, coba langsung, lalu gunakan untuk menyelesaikan pekerjaan dan mewujudkan ide.
-              </p>
+        <LandingMotionChoreographer>
+          <main id="main-content" tabIndex={-1}>
+            {/* 1. HERO SECTION — Faithful v7 2-column layout with subtle RuangAI radial gradient & interactive ambient nodes */}
+            <section
+              id="beranda"
+              className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_65%_at_80%_35%,rgba(201,229,240,0.58),transparent_70%),radial-gradient(ellipse_55%_55%_at_14%_75%,rgba(255,228,215,0.5),transparent_68%)] pb-16 pt-12 lg:pb-22 lg:pt-16"
+            >
+              <HeroAmbientCanvas />
+              <div className="relative z-10 mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[1.03fr_0.97fr] lg:px-8">
+                <div>
+                  <h1 className="max-w-[620px] text-[40px] font-extrabold leading-[1.08] tracking-[-0.03em] text-charcoal-ink sm:text-[54px] lg:text-[62px]">
+                    <span data-hero-line className="block">
+                      Belajar AI.
+                    </span>
+                    <span data-hero-line className="block">
+                      Bekerja lebih{" "}
+                      <span className="text-cerulean-deep">cerdas.</span>
+                    </span>
+                  </h1>
+                  <p
+                    data-hero-copy
+                    className="mt-5 max-w-[520px] text-[17px] leading-[1.7] text-slate-body"
+                  >
+                    Webinar, bootcamp, AI Update, dan workshop tatap muka untuk pemula, profesional, dan pelaku usaha. Pahami teknologinya, coba langsung, lalu gunakan untuk menyelesaikan pekerjaan dan mewujudkan ide.
+                  </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="#webinar"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-bold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.22)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-tangerine-deep"
-                >
-                  <span>Temukan event</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-                </a>
-                <Link
-                  href="/events"
-                  className="inline-flex min-h-12 items-center rounded-full border border-[#d6d3cb] bg-transparent px-6 py-3 text-sm font-bold text-charcoal-ink transition-colors duration-150 hover:bg-pure-white"
-                >
-                  Lihat semua katalog
-                </Link>
-              </div>
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <a
+                      data-hero-cta
+                      href="#webinar"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3 text-sm font-bold text-pure-white shadow-[0_8px_22px_rgba(249,110,43,0.22)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-tangerine-deep"
+                    >
+                      <span>Temukan event</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                    </a>
+                    <Link
+                      data-hero-cta
+                      href="/events"
+                      className="inline-flex min-h-12 items-center rounded-full border border-[#d6d3cb] bg-pure-white/75 px-6 py-3 text-sm font-bold text-charcoal-ink backdrop-blur-xs transition-colors duration-150 hover:bg-pure-white"
+                    >
+                      Lihat semua katalog
+                    </Link>
+                  </div>
 
-              <div className="mt-7 flex items-center gap-3 text-xs font-medium text-slate-body">
-                <div className="flex pl-1" aria-hidden="true">
-                  <span className="grid h-7 w-7 -ml-1 place-items-center rounded-full border-2 border-warm-alabaster bg-soft-mist text-[10px] font-extrabold text-cerulean-deep">
-                    AI
-                  </span>
-                  <span className="grid h-7 w-7 -ml-1.5 place-items-center rounded-full border-2 border-warm-alabaster bg-soft-apricot text-[10px] font-extrabold text-tangerine-deep">
-                    R
-                  </span>
-                  <span className="grid h-7 w-7 -ml-1.5 place-items-center rounded-full border-2 border-warm-alabaster bg-cerulean-sky text-[10px] font-extrabold text-charcoal-ink">
-                    +
-                  </span>
-                </div>
-                <span>
-                  Online & tatap muka · Materi PDF & rekaman · Sertifikat digital
-                </span>
-              </div>
-            </div>
-
-            {/* Right Visual: v7 AI Learning Board re-skinned to RuangAI */}
-            <div className="relative flex min-h-[430px] items-center justify-center">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute h-[380px] w-[380px] -rotate-12 rounded-full border border-dashed border-cerulean-sky/70 sm:h-[410px] sm:w-[410px]"
-              >
-                <span className="absolute right-10 top-12 h-3 w-3 rounded-full bg-cerulean-sky" />
-                <span className="absolute bottom-12 left-7 h-3 w-3 rounded-full bg-vibrant-tangerine" />
-              </div>
-
-              {/* Floating badge 1 */}
-              <div className="absolute -top-12 left-0 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 sm:flex">
-                <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-mist text-cerulean-deep">
-                  <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <span>Belajar sesuai kebutuhan</span>
-              </div>
-
-              {/* Main Board */}
-              <div className="relative z-10 w-full max-w-[490px] rounded-[26px] border border-[#e9e6de] bg-pure-white p-5 shadow-[0_24px_64px_rgba(45,110,142,0.12)] sm:rotate-1">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-xs font-bold text-charcoal-ink">
-                    Ruang belajar AI-mu
-                  </span>
-                  <div className="flex gap-1.5" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-soft-mist" />
-                    <span className="h-2 w-2 rounded-full bg-soft-apricot" />
-                    <span className="h-2 w-2 rounded-full bg-whisper-border" />
+                  <div
+                    data-hero-meta
+                    className="mt-7 flex items-center gap-3 text-xs font-medium text-slate-body"
+                  >
+                    <div className="flex pl-1" aria-hidden="true">
+                      <span className="grid h-7 w-7 -ml-1 place-items-center rounded-full border-2 border-warm-alabaster bg-soft-mist text-[10px] font-extrabold text-cerulean-deep">
+                        AI
+                      </span>
+                      <span className="grid h-7 w-7 -ml-1.5 place-items-center rounded-full border-2 border-warm-alabaster bg-soft-apricot text-[10px] font-extrabold text-tangerine-deep">
+                        R
+                      </span>
+                      <span className="grid h-7 w-7 -ml-1.5 place-items-center rounded-full border-2 border-warm-alabaster bg-cerulean-sky text-[10px] font-extrabold text-charcoal-ink">
+                        +
+                      </span>
+                    </div>
+                    <span>
+                      Online & tatap muka · Materi PDF & rekaman · Sertifikat digital
+                    </span>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden rounded-[18px] bg-cerulean-deep p-5 text-pure-white">
-                  <p className="text-[11px] font-bold text-soft-mist">
-                    Skill praktis berikutnya
-                  </p>
-                  <p className="mt-2 max-w-[250px] font-display text-[22px] font-extrabold leading-[1.15] tracking-tight">
-                    Ubah ide jadi sesuatu yang bisa kamu gunakan.
-                  </p>
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-pure-white/20">
-                    <div className="h-full w-2/3 rounded-full bg-vibrant-tangerine" />
+                {/* Right Visual: v7 AI Learning Board with GSAP 3D tilt & orbit */}
+                <div
+                  data-hero-stage
+                  className="relative flex min-h-[430px] items-center justify-center [perspective:1100px]"
+                >
+                  <div
+                    data-hero-orbit
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-[380px] w-[380px] rounded-full border border-dashed border-cerulean-sky/75 will-change-transform sm:h-[410px] sm:w-[410px]"
+                  >
+                    <span className="absolute right-10 top-12 h-3 w-3 rounded-full bg-cerulean-sky" />
+                    <span className="absolute bottom-12 left-7 h-3 w-3 rounded-full bg-vibrant-tangerine" />
                   </div>
-                </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  {[
-                    {
-                      title: "AI Productivity",
-                      sub: "Kerja lebih efisien",
-                      icon: PenLine,
-                      bg: "bg-soft-mist text-cerulean-deep",
-                    },
-                    {
-                      title: "AI Creative",
-                      sub: "Buat karya baru",
-                      icon: Layers,
-                      bg: "bg-soft-apricot text-tangerine-deep",
-                    },
-                    {
-                      title: "AI Workflow",
-                      sub: "Rapikan proses",
-                      icon: Workflow,
-                      bg: "bg-[#e7f4fa] text-cerulean-deep",
-                    },
-                    {
-                      title: "AI Builder",
-                      sub: "Bangun solusi",
-                      icon: Cpu,
-                      bg: "bg-[#fff1ea] text-tangerine-deep",
-                    },
-                  ].map((tile) => {
-                    const Icon = tile.icon;
-                    return (
-                      <div
-                        key={tile.title}
-                        className="rounded-[14px] border border-whisper-border bg-warm-alabaster/70 p-3"
-                      >
-                        <span
-                          className={`mb-2 grid h-8 w-8 place-items-center rounded-[10px] ${tile.bg}`}
-                        >
-                          <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                        <strong className="block text-xs font-bold text-charcoal-ink">
-                          {tile.title}
-                        </strong>
-                        <span className="text-[11px] text-slate-body">
-                          {tile.sub}
-                        </span>
+                  {/* Floating badge 1 */}
+                  <div
+                    data-hero-pill
+                    className="absolute -top-12 left-0 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 will-change-transform sm:flex"
+                  >
+                    <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-mist text-cerulean-deep">
+                      <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <span>Belajar sesuai kebutuhan</span>
+                  </div>
+
+                  {/* Main Board */}
+                  <div
+                    data-hero-board
+                    className="relative z-10 w-full max-w-[490px] rounded-[26px] border border-[#e9e6de] bg-pure-white p-5 shadow-[0_24px_64px_rgba(45,110,142,0.12)] will-change-transform sm:rotate-1"
+                  >
+                    <div className="mb-4 flex items-center justify-between">
+                      <span className="text-xs font-bold text-charcoal-ink">
+                        Ruang belajar AI-mu
+                      </span>
+                      <div className="flex gap-1.5" aria-hidden="true">
+                        <span className="h-2 w-2 rounded-full bg-soft-mist" />
+                        <span className="h-2 w-2 rounded-full bg-soft-apricot" />
+                        <span className="h-2 w-2 rounded-full bg-whisper-border" />
                       </div>
-                    );
-                  })}
+                    </div>
+
+                    <div className="relative overflow-hidden rounded-[18px] bg-cerulean-deep p-5 text-pure-white">
+                      <p className="text-[11px] font-bold text-soft-mist">
+                        Skill praktis berikutnya
+                      </p>
+                      <p className="mt-2 max-w-[250px] font-display text-[22px] font-extrabold leading-[1.15] tracking-tight">
+                        Ubah ide jadi sesuatu yang bisa kamu gunakan.
+                      </p>
+                      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-pure-white/20">
+                        <div
+                          data-hero-progress
+                          className="h-full w-2/3 rounded-full bg-vibrant-tangerine"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2.5">
+                      {[
+                        {
+                          title: "AI Productivity",
+                          sub: "Kerja lebih efisien",
+                          icon: PenLine,
+                          bg: "bg-soft-mist text-cerulean-deep",
+                        },
+                        {
+                          title: "AI Creative",
+                          sub: "Buat karya baru",
+                          icon: Layers,
+                          bg: "bg-soft-apricot text-tangerine-deep",
+                        },
+                        {
+                          title: "AI Workflow",
+                          sub: "Rapikan proses",
+                          icon: Workflow,
+                          bg: "bg-[#e7f4fa] text-cerulean-deep",
+                        },
+                        {
+                          title: "AI Builder",
+                          sub: "Bangun solusi",
+                          icon: Cpu,
+                          bg: "bg-[#fff1ea] text-tangerine-deep",
+                        },
+                      ].map((tile) => {
+                        const Icon = tile.icon;
+                        return (
+                          <div
+                            key={tile.title}
+                            className="rounded-[14px] border border-whisper-border bg-warm-alabaster/70 p-3 transition-colors duration-200 hover:border-cerulean-sky/60 hover:bg-pure-white"
+                          >
+                            <span
+                              className={`mb-2 grid h-8 w-8 place-items-center rounded-[10px] ${tile.bg}`}
+                            >
+                              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            </span>
+                            <strong className="block text-xs font-bold text-charcoal-ink">
+                              {tile.title}
+                            </strong>
+                            <span className="text-[11px] text-slate-body">
+                              {tile.sub}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Floating badge 2 */}
+                  <div
+                    data-hero-pill
+                    className="absolute -bottom-5 right-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] rotate-2 will-change-transform sm:flex"
+                  >
+                    <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-apricot text-tangerine-deep">
+                      <Check className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                    </span>
+                    <span>Praktik, bukan teori saja</span>
+                  </div>
                 </div>
               </div>
-
-              {/* Floating badge 2 */}
-              <div className="absolute -bottom-5 right-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] rotate-2 sm:flex">
-                <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-apricot text-tangerine-deep">
-                  <Check className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
-                </span>
-                <span>Praktik, bukan teori saja</span>
-              </div>
-            </div>
-          </div>
-        </section>
+            </section>
 
         {/* 2. LEARNING JOURNEY — Faithful v7 2-column layout */}
         <section
@@ -248,7 +281,7 @@ export default async function HomePage() {
           className="border-t border-[#ece9e1] bg-warm-alabaster py-20 lg:py-24"
         >
           <div className="mx-auto grid max-w-[1380px] gap-10 px-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:px-8">
-            <div>
+            <div data-reveal="heading">
               <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
                 Jalur Belajar
               </p>
@@ -267,14 +300,15 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-3">
+            <div data-stagger-group className="grid gap-3">
               {JOURNEY_STEPS.map((step) => (
                 <Link
                   key={step.num}
+                  data-stagger-item
                   href={step.href}
-                  className="group flex items-center gap-5 rounded-[18px] border border-[#e7e5de] bg-pure-white p-5 transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_10px_28px_rgba(45,110,142,0.08)]"
+                  className="group flex items-center gap-5 rounded-[18px] border border-[#e7e5de] bg-pure-white p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_10px_28px_rgba(45,110,142,0.08)]"
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[13px] bg-soft-mist font-display text-base font-extrabold tabular-nums text-cerulean-deep">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[13px] bg-soft-mist font-display text-base font-extrabold tabular-nums text-cerulean-deep transition-transform duration-200 group-hover:scale-105">
                     {step.num}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -284,7 +318,7 @@ export default async function HomePage() {
                     <p className="mt-0.5 text-sm text-slate-body">{step.desc}</p>
                   </div>
                   <ArrowUpRight
-                    className="h-5 w-5 shrink-0 text-slate-body transition-colors group-hover:text-cerulean-deep"
+                    className="h-5 w-5 shrink-0 text-slate-body transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cerulean-deep"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -300,7 +334,10 @@ export default async function HomePage() {
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+            <div
+              data-reveal="heading"
+              className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10"
+            >
               <div className="max-w-[560px]">
                 <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
                   Event Online
@@ -314,9 +351,16 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              data-stagger-group
+              className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
               {webinarAndBootcamp.map((event) => (
-                <LandingEventCard key={event.id} event={event} />
+                <div key={event.id} data-stagger-item className="flex">
+                  <div className="flex w-full flex-col">
+                    <LandingEventCard event={event} />
+                  </div>
+                </div>
               ))}
             </div>
 
@@ -338,7 +382,10 @@ export default async function HomePage() {
           className="border-t border-[#ece9e1] bg-warm-alabaster py-20 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+            <div
+              data-reveal="heading"
+              className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10"
+            >
               <div className="max-w-[540px]">
                 <p className="text-xs font-semibold tracking-wide text-tangerine-deep">
                   Workshop Tatap Muka
@@ -352,9 +399,16 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div
+              data-stagger-group
+              className="mt-10 grid gap-6 md:grid-cols-2"
+            >
               {offlineWorkshops.map((event) => (
-                <LandingEventCard key={event.id} event={event} variant="wide" />
+                <div key={event.id} data-stagger-item className="flex">
+                  <div className="flex w-full flex-col">
+                    <LandingEventCard event={event} variant="wide" />
+                  </div>
+                </div>
               ))}
             </div>
 
@@ -377,7 +431,10 @@ export default async function HomePage() {
             className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
           >
             <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+              <div
+                data-reveal="heading"
+                className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10"
+              >
                 <div className="max-w-[580px]">
                   <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
                     AI Update Mingguan
@@ -393,11 +450,20 @@ export default async function HomePage() {
 
               <div className="mt-10">
                 {aiUpdates.length === 1 ? (
-                  <AiUpdateSpotlight event={aiUpdates[0]} />
+                  <div data-reveal="banner">
+                    <AiUpdateSpotlight event={aiUpdates[0]} />
+                  </div>
                 ) : (
-                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  <div
+                    data-stagger-group
+                    className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                  >
                     {aiUpdates.map((event) => (
-                      <LandingEventCard key={event.id} event={event} />
+                      <div key={event.id} data-stagger-item className="flex">
+                        <div className="flex w-full flex-col">
+                          <LandingEventCard event={event} />
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -412,7 +478,7 @@ export default async function HomePage() {
           className="border-t border-[#ece9e1] bg-[#FBF8F1] py-20 lg:py-24"
         >
           <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[0.82fr_1.18fr] lg:px-8">
-            <div className="max-w-[480px]">
+            <div data-reveal="heading" className="max-w-[480px]">
               <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
                 Mentor Praktisi
               </p>
@@ -441,11 +507,15 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <div
+                data-stagger-group
+                className="grid grid-cols-2 gap-3 sm:grid-cols-5"
+              >
                 {MENTOR_IMAGES.map((mentor, idx) => (
                   <div
                     key={mentor.src}
-                    className={`overflow-hidden rounded-[16px] bg-charcoal-ink shadow-[0_8px_22px_rgba(45,110,142,0.1)] ${
+                    data-stagger-item
+                    className={`group overflow-hidden rounded-[16px] bg-charcoal-ink shadow-[0_8px_22px_rgba(45,110,142,0.1)] ${
                       idx === 4 ? "hidden sm:block" : ""
                     }`}
                   >
@@ -454,23 +524,40 @@ export default async function HomePage() {
                       alt={mentor.alt}
                       width={220}
                       height={320}
-                      className="aspect-[0.68] h-full w-full object-cover"
+                      className="aspect-[0.68] h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                     />
                   </div>
                 ))}
               </div>
 
-              <div className="mt-5 flex items-center gap-3.5 rounded-[16px] border border-[#e7e5de] bg-pure-white px-5 py-4 shadow-[0_5px_18px_rgba(45,110,142,0.04)]">
+              <div
+                data-reveal="banner"
+                className="mt-5 flex items-center gap-3.5 rounded-[16px] border border-[#e7e5de] bg-pure-white px-5 py-4 shadow-[0_5px_18px_rgba(45,110,142,0.04)]"
+              >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-mist text-cerulean-deep">
                   <Check className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
                 </span>
                 <p className="text-sm leading-relaxed text-slate-body">
                   <strong className="font-bold text-charcoal-ink">
-                    35.000+ orang telah belajar bersama RuangAI.
+                    <span
+                      data-count-to="35000"
+                      data-count-suffix="+"
+                      className="tabular-nums"
+                    >
+                      35.000+
+                    </span>{" "}
+                    orang telah belajar bersama RuangAI.
                   </strong>{" "}
                   Didukung{" "}
                   <strong className="font-bold text-charcoal-ink">
-                    100+ materi dan topik pembelajaran AI
+                    <span
+                      data-count-to="100"
+                      data-count-suffix="+"
+                      className="tabular-nums"
+                    >
+                      100+
+                    </span>{" "}
+                    materi dan topik pembelajaran AI
                   </strong>{" "}
                   dari ekosistem CODEPOLITAN.
                 </p>
@@ -485,7 +572,10 @@ export default async function HomePage() {
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
         >
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10">
+            <div
+              data-reveal="heading"
+              className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10"
+            >
               <div className="max-w-[600px]">
                 <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
                   Hasil Belajar Praktis
@@ -499,7 +589,10 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <div
+              data-stagger-group
+              className="mt-10 grid gap-6 md:grid-cols-3"
+            >
               {[
                 {
                   title: "Dokumen & Presentasi",
@@ -524,7 +617,8 @@ export default async function HomePage() {
                 return (
                   <article
                     key={card.title}
-                    className="rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 sm:p-7"
+                    data-stagger-item
+                    className="rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)] sm:p-7"
                   >
                     <span
                       className={`grid h-11 w-11 place-items-center rounded-[12px] ${card.tint}`}
@@ -547,7 +641,10 @@ export default async function HomePage() {
         {/* 8. FOR ORGANIZATIONS */}
         <section id="organisasi" className="bg-warm-alabaster py-16 lg:py-20">
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#cbe2ee] bg-soft-mist/60 p-8 sm:p-11 lg:flex-row lg:items-center">
+            <div
+              data-reveal="banner"
+              className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#cbe2ee] bg-soft-mist/60 p-8 sm:p-11 lg:flex-row lg:items-center"
+            >
               <div className="max-w-[640px]">
                 <h2 className="text-2xl font-bold leading-[1.25] tracking-[-0.02em] text-charcoal-ink sm:text-[32px]">
                   Ingin tim atau komunitasmu lebih siap menggunakan AI?
@@ -573,7 +670,10 @@ export default async function HomePage() {
         {/* 10. CLOSING CTA BANNER */}
         <section id="kontak" className="bg-pure-white pb-20 pt-4">
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-6 rounded-[24px] bg-cerulean-deep p-8 text-pure-white sm:p-11 lg:flex-row lg:items-center">
+            <div
+              data-reveal="banner"
+              className="flex flex-col justify-between gap-6 rounded-[24px] bg-cerulean-deep p-8 text-pure-white sm:p-11 lg:flex-row lg:items-center"
+            >
               <div className="max-w-[620px]">
                 <h2 className="text-2xl font-bold leading-[1.25] tracking-[-0.02em] sm:text-[32px]">
                   Temukan webinar, bootcamp, dan workshop yang paling dekat dengan kebutuhanmu.
@@ -592,9 +692,11 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-      </main>
+          </main>
+        </LandingMotionChoreographer>
 
-      <SiteFooter />
-    </div>
+        <SiteFooter />
+      </div>
+    </SmoothScroll>
   );
 }

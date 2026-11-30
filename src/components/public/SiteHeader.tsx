@@ -79,15 +79,13 @@ export function SiteHeader({
     if (item.sectionId) {
       return pathname === "/" && activeSection === item.sectionId;
     }
-    return (
-      pathname === item.href || pathname.startsWith(`${item.href}/`)
-    );
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
   }
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8">
-        <div className="pointer-events-auto mx-auto flex h-[68px] max-w-[1380px] items-center justify-between gap-4 rounded-full border border-[#e5e2da]/95 bg-pure-white/88 px-4 shadow-[0_10px_32px_rgba(45,110,142,0.09)] backdrop-blur-md sm:px-6">
+      <header className="sticky top-0 z-50 border-b border-[#e8e5dd] bg-warm-alabaster/92 backdrop-blur-md">
+        <div className="mx-auto flex h-[82px] max-w-[1380px] items-center justify-between gap-6 px-6 lg:px-8">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center"
@@ -99,12 +97,12 @@ export function SiteHeader({
               width={216}
               height={56}
               priority
-              className="h-10 w-auto sm:h-11"
+              className="h-11 w-auto sm:h-12"
             />
           </Link>
 
           <nav aria-label="Utama" className="hidden items-center lg:flex">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-7">
               {NAV_ITEMS.map((item) => {
                 const isCurrent = isItemActive(item);
                 return (
@@ -117,19 +115,21 @@ export function SiteHeader({
                         }
                       }}
                       aria-current={isCurrent ? "page" : undefined}
-                      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-150 ${
+                      className={`group relative inline-flex py-1 text-[13.5px] font-semibold transition-colors duration-200 ${
                         isCurrent
-                          ? "bg-[#e2f1f8] text-cerulean-deep shadow-[inset_0_0_0_1px_rgba(45,110,142,0.16)]"
-                          : "text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
+                          ? "text-cerulean-deep"
+                          : "text-slate-body hover:text-charcoal-ink"
                       }`}
                     >
-                      {isCurrent ? (
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-vibrant-tangerine"
-                        />
-                      ) : null}
                       <span>{item.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 -bottom-1 h-[2.5px] origin-left rounded-full transition-transform duration-200 ease-out ${
+                          isCurrent
+                            ? "scale-x-100 bg-vibrant-tangerine"
+                            : "scale-x-0 bg-cerulean-sky group-hover:scale-x-100"
+                        }`}
+                      />
                     </Link>
                   </li>
                 );
@@ -163,7 +163,7 @@ export function SiteHeader({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-menu"
-            className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3e0d8] bg-warm-alabaster/70 text-charcoal-ink transition-colors hover:bg-soft-mist/60 lg:hidden"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm border border-[#e3e0d8] bg-pure-white text-charcoal-ink transition-colors hover:bg-warm-alabaster lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -180,9 +180,9 @@ export function SiteHeader({
           <nav
             id="mobile-site-menu"
             aria-label="Menu seluler"
-            className="pointer-events-auto mx-auto mt-2.5 max-w-[1380px] rounded-[24px] border border-[#e5e2da] bg-pure-white/95 p-5 shadow-[0_18px_42px_rgba(45,110,142,0.12)] backdrop-blur-md lg:hidden"
+            className="border-t border-[#e8e5dd] bg-pure-white px-6 py-5 lg:hidden"
           >
-            <ul className="space-y-1.5">
+            <ul className="space-y-1">
               {NAV_ITEMS.map((item) => {
                 const isCurrent = isItemActive(item);
                 return (
@@ -196,19 +196,13 @@ export function SiteHeader({
                         setMobileOpen(false);
                       }}
                       aria-current={isCurrent ? "page" : undefined}
-                      className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                      className={`block rounded-sm px-3 py-2.5 text-sm font-semibold transition-colors ${
                         isCurrent
-                          ? "bg-[#e2f1f8] text-cerulean-deep"
+                          ? "bg-[#eef7fb] text-cerulean-deep"
                           : "text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
                       }`}
                     >
-                      {isCurrent ? (
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-vibrant-tangerine"
-                        />
-                      ) : null}
-                      <span>{item.label}</span>
+                      {item.label}
                     </Link>
                   </li>
                 );
