@@ -148,7 +148,7 @@ export default async function HomePage() {
               </div>
 
               {/* Floating badge 1 */}
-              <div className="absolute -top-6 left-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 sm:flex">
+              <div className="absolute -top-12 left-0 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 sm:flex">
                 <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-mist text-cerulean-deep">
                   <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>

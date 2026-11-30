@@ -27,7 +27,7 @@ export function FaqAccordion() {
       aria-labelledby="faq-heading"
       className="border-t border-[#ebe8e0] bg-pure-white py-20 lg:py-24"
     >
-      <div className="mx-auto max-w-[1380px] px-6 lg:px-10">
+      <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2

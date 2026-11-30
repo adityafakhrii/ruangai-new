@@ -32,7 +32,7 @@ export function SiteHeader({
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#e8e5dd] bg-warm-alabaster/92 backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] max-w-[1380px] items-center justify-between gap-6 px-6 lg:px-10">
+        <div className="mx-auto flex h-[76px] max-w-[1380px] items-center justify-between gap-6 px-6 lg:px-8">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center"

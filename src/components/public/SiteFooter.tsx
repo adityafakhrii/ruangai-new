@@ -4,7 +4,7 @@ import Link from "next/link";
 export function SiteFooter() {
   return (
     <footer className="border-t border-[#e8e5dd] bg-pure-white">
-      <div className="mx-auto max-w-[1380px] px-6 py-14 lg:px-10">
+      <div className="mx-auto max-w-[1380px] px-6 py-14 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex items-center">
