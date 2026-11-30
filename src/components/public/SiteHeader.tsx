@@ -86,8 +86,8 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-[#e8e5dd] bg-warm-alabaster/92 backdrop-blur-md">
-        <div className="mx-auto flex h-[82px] max-w-[1380px] items-center justify-between gap-6 px-6 lg:px-8">
+      <header className="pointer-events-none sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8">
+        <div className="pointer-events-auto mx-auto flex h-[68px] max-w-[1380px] items-center justify-between gap-4 rounded-full border border-[#e5e2da]/95 bg-pure-white/88 px-4 shadow-[0_10px_32px_rgba(45,110,142,0.09)] backdrop-blur-md sm:px-6">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center"
@@ -99,14 +99,11 @@ export function SiteHeader({
               width={216}
               height={56}
               priority
-              className="h-11 w-auto sm:h-12"
+              className="h-10 w-auto sm:h-11"
             />
           </Link>
 
-          <nav
-            aria-label="Utama"
-            className="hidden items-center rounded-full border border-[#e5e2da] bg-pure-white/85 p-1.5 shadow-[0_2px_12px_rgba(45,110,142,0.05)] lg:flex"
-          >
+          <nav aria-label="Utama" className="hidden items-center lg:flex">
             <ul className="flex items-center gap-1">
               {NAV_ITEMS.map((item) => {
                 const isCurrent = isItemActive(item);
@@ -166,7 +163,7 @@ export function SiteHeader({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-menu"
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm border border-[#e3e0d8] bg-pure-white text-charcoal-ink transition-colors hover:bg-warm-alabaster lg:hidden"
+            className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3e0d8] bg-warm-alabaster/70 text-charcoal-ink transition-colors hover:bg-soft-mist/60 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -183,7 +180,7 @@ export function SiteHeader({
           <nav
             id="mobile-site-menu"
             aria-label="Menu seluler"
-            className="border-t border-[#e8e5dd] bg-pure-white px-6 py-5 lg:hidden"
+            className="pointer-events-auto mx-auto mt-2.5 max-w-[1380px] rounded-[24px] border border-[#e5e2da] bg-pure-white/95 p-5 shadow-[0_18px_42px_rgba(45,110,142,0.12)] backdrop-blur-md lg:hidden"
           >
             <ul className="space-y-1.5">
               {NAV_ITEMS.map((item) => {

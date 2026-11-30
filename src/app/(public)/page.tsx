@@ -87,10 +87,10 @@ export default async function HomePage() {
       />
 
       <main id="main-content" tabIndex={-1}>
-        {/* 1. HERO SECTION — Faithful v7 2-column layout in RuangAI Palette */}
+        {/* 1. HERO SECTION — Faithful v7 2-column layout with subtle RuangAI radial gradient wash */}
         <section
           id="beranda"
-          className="relative overflow-hidden pb-14 pt-14 lg:pb-20 lg:pt-20"
+          className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_65%_at_80%_35%,rgba(201,229,240,0.58),transparent_70%),radial-gradient(ellipse_55%_55%_at_14%_75%,rgba(255,228,215,0.5),transparent_68%)] pb-16 pt-12 lg:pb-22 lg:pt-16"
         >
           <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[1.03fr_0.97fr] lg:px-8">
             <div>
