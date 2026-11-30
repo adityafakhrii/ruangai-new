@@ -2,14 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   Award,
   CheckCircle2,
   FileText,
+  ImagePlus,
   PlayCircle,
   Plus,
+  RotateCcw,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -22,6 +25,11 @@ import {
 } from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { CustomDateTimeInput } from "@/components/ui/CustomDateTimeInput";
+import { getEventBannerUrl } from "@/lib/event-utils";
+import {
+  compressImageToWebp,
+  formatFileSize,
+} from "@/lib/image/compress-webp";
 import type { AdminEventExtended } from "@/lib/admin";
 import type {
   EventCategory,
@@ -115,6 +123,12 @@ export function EventEditorForm({
   const [status, setStatus] = useState<EventStatus>(
     initialEvent?.status ?? "published",
   );
+  const [bannerUrl, setBannerUrl] = useState<string>(
+    initialEvent?.banner_url ?? "",
+  );
+  const [posterUploading, setPosterUploading] = useState(false);
+  const [posterStats, setPosterStats] = useState<string | null>(null);
+  const [posterError, setPosterError] = useState<string | null>(null);
   const [startAt, setStartAt] = useState(() =>
     isoToLocalInput(initialEvent?.start_at, 7, "09:00"),
   );
@@ -195,6 +209,47 @@ export function EventEditorForm({
     }
   }
 
+  async function handlePosterFileChange(
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPosterError(null);
+    setPosterStats(null);
+    setPosterUploading(true);
+
+    try {
+      const compressed = await compressImageToWebp(file);
+      const body = new FormData();
+      body.append("file", compressed.blob, compressed.fileName);
+      body.append("slug", slug || slugify(title) || "event");
+
+      const res = await fetch("/api/admin/upload-poster", {
+        method: "POST",
+        body,
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+
+      if (!res.ok || !json.url) {
+        setPosterError(json.error ?? "Gagal mengunggah poster.");
+        return;
+      }
+
+      setBannerUrl(json.url);
+      setPosterStats(
+        `WebP siap: ${formatFileSize(compressed.originalBytes)} -> ${formatFileSize(compressed.compressedBytes)} (${compressed.width}x${compressed.height})`,
+      );
+    } catch (err) {
+      setPosterError(
+        err instanceof Error ? err.message : "Gagal memproses gambar poster.",
+      );
+    } finally {
+      setPosterUploading(false);
+    }
+  }
+
   function updateTier(idx: number, patch: Partial<TierDraft>) {
     setTiers((prev) =>
       prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)),
@@ -234,6 +289,7 @@ export function EventEditorForm({
         category,
         format,
         status,
+        banner_url: bannerUrl,
         start_at: startAt,
         end_at: endAt,
         speaker_name: speakerName,
@@ -417,6 +473,96 @@ export function EventEditorForm({
           </h2>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            {/* Poster Upload with Client-Side WebP Compression */}
+            <div className="sm:col-span-2">
+              <span className="block text-sm font-medium text-charcoal-ink">
+                Poster event (rasio 16:9 · otomatis dikompresi ke WebP)
+              </span>
+              <div className="mt-2 flex flex-col gap-4 rounded-xl border border-[#e6e3db] bg-warm-alabaster/55 p-4 sm:flex-row sm:items-center">
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-lg border border-[#e3e0d8] bg-pure-white sm:w-52">
+                  <Image
+                    src={
+                      bannerUrl ||
+                      getEventBannerUrl({
+                        banner_url: null,
+                        format,
+                        category,
+                      })
+                    }
+                    alt="Pratinjau poster event"
+                    fill
+                    sizes="208px"
+                    className="object-cover"
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <label
+                      htmlFor="ev-poster-upload"
+                      className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-2 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep ${
+                        posterUploading ? "pointer-events-none opacity-60" : ""
+                      }`}
+                    >
+                      <ImagePlus className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
+                      <span>
+                        {posterUploading
+                          ? "Mengompresi & mengunggah..."
+                          : bannerUrl
+                            ? "Ganti poster"
+                            : "Upload poster"}
+                      </span>
+                    </label>
+                    <input
+                      id="ev-poster-upload"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handlePosterFileChange}
+                      disabled={posterUploading}
+                      className="sr-only"
+                    />
+
+                    {bannerUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBannerUrl("");
+                          setPosterStats(null);
+                          setPosterError(null);
+                        }}
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-slate-body transition-colors hover:bg-pure-white hover:text-status-danger"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Pakai poster bawaan</span>
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-slate-body">
+                    {posterStats ? (
+                      <span className="font-medium text-status-success">
+                        {posterStats}
+                      </span>
+                    ) : bannerUrl ? (
+                      <span>
+                        Poster kustom aktif. Simpan event untuk menerapkan perubahan.
+                      </span>
+                    ) : (
+                      <span>
+                        Pilih gambar JPG, PNG, atau WebP. Gambar otomatis diubah ke WebP ringan tanpa mengurangi ketajaman.
+                      </span>
+                    )}
+                  </p>
+
+                  {posterError ? (
+                    <p role="alert" className="text-xs font-medium text-status-danger">
+                      {posterError}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
             <div className="sm:col-span-2">
               <label
                 htmlFor="ev-title"

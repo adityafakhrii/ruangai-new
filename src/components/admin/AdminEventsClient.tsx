@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Plus, Search } from "lucide-react";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
+import { getEventBannerUrl } from "@/lib/event-utils";
 import {
   formatCurrencyIdr,
   formatEventDate,
@@ -162,16 +164,34 @@ export function AdminEventsClient({ items }: { items: EventWithStats[] }) {
               return (
                 <tr key={event.id} className="hover:bg-[#fcfbf9]">
                   <td className="px-5 py-4">
-                    <Link
-                      href={`/admin/events/${event.id}`}
-                      className="block font-semibold text-charcoal-ink hover:text-cerulean-deep"
-                    >
-                      {event.title}
-                    </Link>
-                    <span className="mt-0.5 block text-xs text-slate-body">
-                      {getCategoryLabel(event.category)} ·{" "}
-                      {formatEventDate(event.start_at)}
-                    </span>
+                    <div className="flex items-center gap-3.5">
+                      <Link
+                        href={`/admin/events/${event.id}`}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className="relative h-10 w-[72px] shrink-0 overflow-hidden rounded-md border border-[#e3e0d8] bg-soft-mist/40"
+                      >
+                        <Image
+                          src={getEventBannerUrl(event)}
+                          alt={event.title}
+                          fill
+                          sizes="72px"
+                          className="object-cover"
+                        />
+                      </Link>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/events/${event.id}`}
+                          className="block font-semibold text-charcoal-ink hover:text-cerulean-deep"
+                        >
+                          {event.title}
+                        </Link>
+                        <span className="mt-0.5 block text-xs text-slate-body">
+                          {getCategoryLabel(event.category)} ·{" "}
+                          {formatEventDate(event.start_at)}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-5 py-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-ink">

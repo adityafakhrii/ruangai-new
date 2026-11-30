@@ -49,6 +49,7 @@ const SaveEventSchema = z.object({
   category: z.enum(["webinar", "bootcamp", "ai_update", "workshop"]),
   format: z.enum(["online", "offline"]),
   status: z.enum(["draft", "published", "completed", "archived"]),
+  banner_url: z.string().trim().optional(),
   start_at: z.string().min(10, "Jadwal mulai wajib diisi."),
   end_at: z.string().min(10, "Jadwal selesai wajib diisi."),
   speaker_name: z.string().trim().optional(),
@@ -140,7 +141,10 @@ export async function saveEventAction(
       category: data.category,
       format: data.format,
       status: data.status,
-      banner_url: existingRecord?.banner_url ?? null,
+      banner_url:
+        data.banner_url !== undefined
+          ? data.banner_url || null
+          : (existingRecord?.banner_url ?? null),
       start_at: startIso,
       end_at: endIso,
       registration_closes_at: null,
@@ -188,6 +192,9 @@ export async function saveEventAction(
       category: data.category,
       format: data.format,
       status: data.status,
+      ...(data.banner_url !== undefined
+        ? { banner_url: data.banner_url || null }
+        : {}),
       start_at: startIso,
       end_at: endIso,
       learning_points: data.learning_points,

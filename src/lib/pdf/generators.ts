@@ -367,3 +367,257 @@ export async function generateSampleMaterialPdf(input: {
 
   return pdfDoc.save();
 }
+
+export interface OrderInvoicePdfInput {
+  invoiceNumber: string;
+  status: string;
+  participantName: string;
+  participantEmail: string;
+  eventTitle: string;
+  eventFormat: "online" | "offline";
+  eventDateIso: string;
+  tierName: string;
+  unitPrice: number;
+  discountAmount: number;
+  totalAmount: number;
+  paymentMethod: string | null;
+  createdAtIso: string;
+  paidAtIso: string | null;
+}
+
+function formatIdrPlain(amount: number): string {
+  if (amount <= 0) return "Gratis (Rp 0)";
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
+export async function generateOrderInvoicePdf(
+  input: OrderInvoicePdfInput,
+): Promise<Uint8Array> {
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage([595.28, 841.89]);
+  const { width, height } = page.getSize();
+
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+  const warmAlabaster = rgb(0.984, 0.973, 0.945);
+  const ceruleanSky = rgb(0.482, 0.745, 0.871);
+  const ceruleanDeep = rgb(0.176, 0.431, 0.557);
+  const vibrantTangerine = rgb(0.976, 0.431, 0.169);
+  const charcoalInk = rgb(0.227, 0.227, 0.227);
+  const slateBody = rgb(0.4, 0.4, 0.4);
+  const hairline = rgb(0.89, 0.88, 0.85);
+  const successGreen = rgb(0.11, 0.49, 0.29);
+
+  // Header band
+  page.drawRectangle({
+    x: 0,
+    y: height - 118,
+    width,
+    height: 118,
+    color: warmAlabaster,
+  });
+  page.drawRectangle({
+    x: 0,
+    y: height - 6,
+    width,
+    height: 6,
+    color: ceruleanDeep,
+  });
+
+  page.drawText("RuangAI", {
+    x: 48,
+    y: height - 52,
+    size: 22,
+    font: fontBold,
+    color: ceruleanDeep,
+  });
+  page.drawText("by CODEPOLITAN", {
+    x: 146,
+    y: height - 50,
+    size: 11,
+    font: fontRegular,
+    color: slateBody,
+  });
+  page.drawText("BUKTI PEMBAYARAN / INVOICE", {
+    x: 48,
+    y: height - 80,
+    size: 10,
+    font: fontBold,
+    color: vibrantTangerine,
+  });
+  page.drawText(sanitizeWinAnsi(input.invoiceNumber), {
+    x: 48,
+    y: height - 98,
+    size: 12,
+    font: fontBold,
+    color: charcoalInk,
+  });
+
+  const isPaid = input.status === "paid";
+  const statusLabel = isPaid
+    ? "LUNAS"
+    : input.status === "pending"
+      ? "MENUNGGU BAYAR"
+      : input.status.toUpperCase();
+  page.drawText(statusLabel, {
+    x: width - 150,
+    y: height - 62,
+    size: 14,
+    font: fontBold,
+    color: isPaid ? successGreen : vibrantTangerine,
+  });
+
+  // Participant & Order Meta
+  let y = height - 160;
+  page.drawText("Diterbitkan untuk:", {
+    x: 48,
+    y,
+    size: 10,
+    font: fontRegular,
+    color: slateBody,
+  });
+  page.drawText(sanitizeWinAnsi(input.participantName), {
+    x: 48,
+    y: y - 18,
+    size: 13,
+    font: fontBold,
+    color: charcoalInk,
+  });
+  page.drawText(sanitizeWinAnsi(input.participantEmail), {
+    x: 48,
+    y: y - 35,
+    size: 10,
+    font: fontRegular,
+    color: slateBody,
+  });
+
+  page.drawText("Tanggal transaksi:", {
+    x: 340,
+    y,
+    size: 10,
+    font: fontRegular,
+    color: slateBody,
+  });
+  page.drawText(
+    sanitizeWinAnsi(formatEventDate(input.paidAtIso ?? input.createdAtIso)),
+    {
+      x: 340,
+      y: y - 18,
+      size: 11,
+      font: fontBold,
+      color: charcoalInk,
+    },
+  );
+  page.drawText(
+    sanitizeWinAnsi(
+      `Metode: ${input.paymentMethod ? input.paymentMethod.toUpperCase() : "Simulasi / Gratis"}`,
+    ),
+    {
+      x: 340,
+      y: y - 35,
+      size: 10,
+      font: fontRegular,
+      color: slateBody,
+    },
+  );
+
+  y -= 72;
+  page.drawLine({
+    start: { x: 48, y },
+    end: { x: width - 48, y },
+    thickness: 1,
+    color: hairline,
+  });
+
+  // Event Details Box
+  y -= 28;
+  page.drawText("Rincian Event & Tiket", {
+    x: 48,
+    y,
+    size: 12,
+    font: fontBold,
+    color: ceruleanDeep,
+  });
+
+  y -= 24;
+  page.drawText(sanitizeWinAnsi(input.eventTitle), {
+    x: 48,
+    y,
+    size: 13,
+    font: fontBold,
+    color: charcoalInk,
+    maxWidth: width - 96,
+    lineHeight: 18,
+  });
+
+  y -= 28;
+  page.drawText(
+    sanitizeWinAnsi(
+      `Paket: ${input.tierName}  |  Format: ${input.eventFormat === "online" ? "Online" : "Tatap Muka"}  |  Jadwal: ${formatEventDate(input.eventDateIso)}`,
+    ),
+    {
+      x: 48,
+      y,
+      size: 10,
+      font: fontRegular,
+      color: slateBody,
+    },
+  );
+
+  y -= 28;
+  page.drawLine({
+    start: { x: 48, y },
+    end: { x: width - 48, y },
+    thickness: 1,
+    color: hairline,
+  });
+
+  // Price Breakdown
+  const drawRow = (label: string, val: string, bold = false) => {
+    y -= 24;
+    page.drawText(label, {
+      x: 48,
+      y,
+      size: bold ? 12 : 11,
+      font: bold ? fontBold : fontRegular,
+      color: bold ? charcoalInk : slateBody,
+    });
+    page.drawText(sanitizeWinAnsi(val), {
+      x: 390,
+      y,
+      size: bold ? 13 : 11,
+      font: bold ? fontBold : fontRegular,
+      color: bold ? ceruleanDeep : charcoalInk,
+    });
+  };
+
+  drawRow("Harga tiket", formatIdrPlain(input.unitPrice));
+  if (input.discountAmount > 0) {
+    drawRow("Potongan voucher", `- ${formatIdrPlain(input.discountAmount)}`);
+  }
+
+  y -= 14;
+  page.drawLine({
+    start: { x: 48, y },
+    end: { x: width - 48, y },
+    thickness: 1.5,
+    color: ceruleanSky,
+  });
+
+  drawRow("Total pembayaran", formatIdrPlain(input.totalAmount), true);
+
+  page.drawText(
+    "Dokumen ini diterbitkan secara otomatis oleh sistem RuangAI by CODEPOLITAN dan sah sebagai bukti pendaftaran.",
+    {
+      x: 48,
+      y: 52,
+      size: 9,
+      font: fontRegular,
+      color: slateBody,
+      maxWidth: width - 96,
+    },
+  );
+
+  return pdfDoc.save();
+}

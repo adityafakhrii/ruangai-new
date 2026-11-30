@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Download, ExternalLink } from "lucide-react";
 import { getParticipantRegistrations } from "@/lib/checkout";
 import { readDemoOrders } from "@/lib/demo-store";
 import { SAMPLE_EVENTS } from "@/lib/sample-events";
@@ -10,11 +11,16 @@ import type { EventRecord, EventTier, OrderRecord } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Riwayat Transaksi | Dashboard Peserta",
-  description: "Daftar invoice dan status pembayaran pendaftaran event RuangAI.",
+  description: "Daftar transaksi pendaftaran, detail event, dan unduhan invoice RuangAI.",
 };
 
 async function getAllOrdersForParticipant(): Promise<
-  Array<{ order: OrderRecord; eventTitle: string; tierName: string }>
+  Array<{
+    order: OrderRecord;
+    eventTitle: string;
+    eventSlug: string;
+    tierName: string;
+  }>
 > {
   if (!isSupabaseConfigured()) {
     const orders = await readDemoOrders();
@@ -24,6 +30,7 @@ async function getAllOrdersForParticipant(): Promise<
       return {
         order,
         eventTitle: ev?.title ?? "Event RuangAI",
+        eventSlug: ev?.slug ?? "",
         tierName: tier?.name ?? "Reguler",
       };
     });
@@ -37,15 +44,24 @@ async function getAllOrdersForParticipant(): Promise<
 
   const { data } = await supabase
     .from("orders")
-    .select("*, event:events(title), tier:event_tiers(name)")
+    .select("*, event:events(title, slug), tier:event_tiers(name)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
-  return (data ?? []).map((row) => ({
-    order: row as unknown as OrderRecord,
-    eventTitle: (row.event as unknown as Pick<EventRecord, "title"> | null)?.title ?? "Event RuangAI",
-    tierName: (row.tier as unknown as Pick<EventTier, "name"> | null)?.name ?? "Reguler",
-  }));
+  return (data ?? []).map((row) => {
+    const ev = row.event as unknown as Pick<
+      EventRecord,
+      "title" | "slug"
+    > | null;
+    return {
+      order: row as unknown as OrderRecord,
+      eventTitle: ev?.title ?? "Event RuangAI",
+      eventSlug: ev?.slug ?? "",
+      tierName:
+        (row.tier as unknown as Pick<EventTier, "name"> | null)?.name ??
+        "Reguler",
+    };
+  });
 }
 
 const STATUS_STYLE: Record<string, { label: string; className: string }> = {
@@ -87,88 +103,100 @@ export default async function ParticipantTransactionsPage() {
         Riwayat transaksi
       </h1>
       <p className="mt-1.5 text-sm text-slate-body">
-        Catatan invoice pendaftaran dan status pembayaran seluruh event kamu.
+        Daftar pendaftaran event, akses detail kelas, dan unduhan bukti pembayaran PDF kamu.
       </p>
 
       {rows.length > 0 ? (
         <div className="mt-8 overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white">
-          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <caption className="sr-only">
               Daftar riwayat transaksi peserta
             </caption>
             <thead>
               <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">
                 <th scope="col" className="px-5 py-3.5">
-                  Invoice
-                </th>
-                <th scope="col" className="px-5 py-3.5">
                   Event & paket
                 </th>
-                <th scope="col" className="px-5 py-3.5">
+                <th scope="col" className="whitespace-nowrap px-5 py-3.5">
                   Tanggal
                 </th>
-                <th scope="col" className="px-5 py-3.5 text-right">
+                <th scope="col" className="whitespace-nowrap px-5 py-3.5 text-right">
                   Total
                 </th>
-                <th scope="col" className="px-5 py-3.5">
+                <th scope="col" className="whitespace-nowrap px-5 py-3.5">
                   Status
                 </th>
-                <th scope="col" className="px-5 py-3.5 text-right">
+                <th scope="col" className="whitespace-nowrap px-5 py-3.5 text-right">
                   Aksi
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-whisper-border">
-              {rows.map(({ order, eventTitle, tierName }) => {
+              {rows.map(({ order, eventTitle, eventSlug, tierName }) => {
                 const badge = STATUS_STYLE[order.status] ?? {
                   label: order.status,
                   className: "bg-[#f3f4f6] text-slate-body",
                 };
                 const regId = regByOrderId.get(order.id);
+                const eventHref = regId
+                  ? `/dashboard/events/${regId}`
+                  : eventSlug
+                    ? `/events/${eventSlug}`
+                    : "/events";
+
                 return (
                   <tr key={order.id} className="hover:bg-[#fcfbf9]">
-                    <td className="px-5 py-4 tabular-nums font-medium text-charcoal-ink">
-                      {order.invoice_number}
-                    </td>
                     <td className="px-5 py-4">
-                      <span className="block font-medium text-charcoal-ink">
+                      <Link
+                        href={eventHref}
+                        className="block font-medium text-charcoal-ink transition-colors hover:text-cerulean-deep"
+                      >
                         {eventTitle}
-                      </span>
+                      </Link>
                       <span className="text-xs text-slate-body">
                         Paket {tierName}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-slate-body">
+                    <td className="whitespace-nowrap px-5 py-4 text-slate-body">
                       {formatEventDate(order.created_at)}
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums font-semibold text-charcoal-ink">
+                    <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums font-semibold text-charcoal-ink">
                       {formatRupiah(order.total_amount)}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-5 py-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.className}`}
                       >
                         {badge.label}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
-                      {order.status === "pending" ? (
-                        <Link
-                          href={`/checkout/${order.id}`}
-                          className="text-sm font-semibold text-tangerine-deep hover:underline"
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
+                      <div className="inline-flex items-center justify-end gap-3">
+                        {order.status === "pending" ? (
+                          <Link
+                            href={`/checkout/${order.id}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-tangerine-deep hover:underline"
+                          >
+                            <span>Lanjutkan bayar</span>
+                          </Link>
+                        ) : (
+                          <Link
+                            href={eventHref}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep hover:underline"
+                          >
+                            <span>Lihat event</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+                        )}
+
+                        <a
+                          href={`/api/orders/${order.id}/invoice`}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
                         >
-                          Bayar
-                        </Link>
-                      ) : regId ? (
-                        <Link
-                          href={`/dashboard/events/${regId}`}
-                          className="text-sm font-semibold text-cerulean-deep hover:underline"
-                        >
-                          Ruang event
-                        </Link>
-                      ) : (
-                        <span className="text-xs text-cool-stone">Selesai</span>
-                      )}
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Invoice</span>
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 );

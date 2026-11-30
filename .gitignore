@@ -37,3 +37,6 @@ next-env.d.ts
 
 # Local design references (large binary assets kept locally)
 /.reference/
+
+# Local demo uploaded posters
+/public/uploads/
