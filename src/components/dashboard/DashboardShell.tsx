@@ -198,7 +198,7 @@ export function DashboardShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
+          className="mx-auto w-full max-w-[1380px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
         >
           {children}
         </main>

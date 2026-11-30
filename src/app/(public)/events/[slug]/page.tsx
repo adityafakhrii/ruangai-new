@@ -83,7 +83,7 @@ export default async function EventDetailPage({
             isOnline ? "bg-[#eef7fb]" : "bg-[#fff2eb]"
           }`}
         >
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <Link
               href="/events"
               className="inline-flex items-center gap-2 text-sm font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
@@ -214,14 +214,14 @@ export default async function EventDetailPage({
         </section>
 
         {/* Main Content & Sticky Checkout */}
-        <section className="mx-auto max-w-[1160px] px-6 py-12 lg:px-8 lg:py-16">
+        <section className="mx-auto max-w-[1380px] px-6 py-12 lg:px-8 lg:py-16">
           <EventDetailPurchase event={event} initialTierId={query.tier} />
         </section>
 
         {/* Related Upcoming Events */}
         {relatedEvents.length > 0 ? (
           <section className="border-t border-[#e8e5dd] bg-pure-white py-16 lg:py-20">
-            <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+            <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
                 Event RuangAI lainnya
               </h2>

@@ -371,7 +371,7 @@ export function EventDetailPurchase({
 
       {/* Persistent Mobile Sticky Bottom Bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e0d8] bg-pure-white/95 px-5 py-3.5 shadow-[var(--shadow-modal)] backdrop-blur-sm lg:hidden">
-        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4">
           <div>
             <span className="block text-xs text-slate-body">
               {selectedTier?.name ?? "Reguler"}

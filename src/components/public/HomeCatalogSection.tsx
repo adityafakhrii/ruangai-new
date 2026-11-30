@@ -23,7 +23,7 @@ export function HomeCatalogSection({ events }: HomeCatalogSectionProps) {
       id="katalog"
       className="border-y border-[#ebe8e0] bg-pure-white py-20 lg:py-24"
     >
-      <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+      <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <h2 className="text-3xl font-semibold tracking-[-0.03em] text-charcoal-ink sm:text-[36px]">

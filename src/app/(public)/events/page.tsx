@@ -52,7 +52,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto max-w-[1160px] px-6 py-12 lg:px-8 lg:py-16"
+        className="mx-auto max-w-[1380px] px-6 py-12 lg:px-8 lg:py-16"
       >
         <div className="max-w-[640px]">
           <h1 className="text-3xl font-bold tracking-[-0.035em] text-charcoal-ink sm:text-4xl">

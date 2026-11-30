@@ -31,7 +31,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto max-w-[1040px] px-6 py-10 lg:px-8 lg:py-12"
+        className="mx-auto max-w-[1220px] px-6 py-10 lg:px-8 lg:py-12"
       >
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Link

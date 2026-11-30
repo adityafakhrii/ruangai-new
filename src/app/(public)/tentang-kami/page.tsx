@@ -66,7 +66,7 @@ export default async function AboutPage() {
 
       <main id="main-content" tabIndex={-1}>
         {/* Editorial Hero */}
-        <section className="mx-auto max-w-[1160px] px-6 pb-16 pt-14 lg:px-8 lg:pb-20 lg:pt-20">
+        <section className="mx-auto max-w-[1380px] px-6 pb-16 pt-14 lg:px-8 lg:pb-20 lg:pt-20">
           <h1 className="max-w-[820px] text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-charcoal-ink sm:text-5xl">
             AI membuka banyak kemungkinan, dan kami ingin lebih banyak orang bisa mengambil bagian
           </h1>
@@ -77,7 +77,7 @@ export default async function AboutPage() {
 
         {/* Philosophy & Ecosystem */}
         <section className="border-y border-[#ebe8e0] bg-pure-white py-16 lg:py-24">
-          <div className="mx-auto grid max-w-[1160px] gap-12 px-6 lg:grid-cols-12 lg:px-8">
+          <div className="mx-auto grid max-w-[1380px] gap-12 px-6 lg:grid-cols-12 lg:px-8">
             <div className="lg:col-span-5">
               <h2 className="text-3xl font-semibold tracking-[-0.03em] text-charcoal-ink">
                 Tumbuh di dalam ekosistem pendidikan teknologi CODEPOLITAN sejak 2016
@@ -95,7 +95,7 @@ export default async function AboutPage() {
         </section>
 
         {/* Four Learning Principles */}
-        <section className="mx-auto max-w-[1160px] px-6 py-16 lg:px-8 lg:py-24">
+        <section className="mx-auto max-w-[1380px] px-6 py-16 lg:px-8 lg:py-24">
           <h2 className="max-w-[540px] text-3xl font-semibold tracking-[-0.03em] text-charcoal-ink">
             Cara kami merancang setiap sesi belajar
           </h2>
@@ -116,7 +116,7 @@ export default async function AboutPage() {
 
         {/* Event Formats */}
         <section className="border-y border-[#ebe8e0] bg-pure-white py-16 lg:py-24">
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <h2 className="text-3xl font-semibold tracking-[-0.03em] text-charcoal-ink">
               Pilih format belajar yang sesuai dengan tujuanmu
             </h2>
@@ -151,7 +151,7 @@ export default async function AboutPage() {
         {/* Organizations & Collaboration */}
         <section
           id="organisasi"
-          className="mx-auto max-w-[1160px] px-6 py-16 lg:px-8 lg:py-24"
+          className="mx-auto max-w-[1380px] px-6 py-16 lg:px-8 lg:py-24"
         >
           <div className="rounded-xl border border-[#dce9f0] bg-[#eef7fb] p-8 sm:p-12">
             <h2 className="max-w-[600px] text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink sm:text-3xl">

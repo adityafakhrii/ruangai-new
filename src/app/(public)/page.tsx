@@ -91,7 +91,7 @@ export default async function HomePage() {
           id="beranda"
           className="relative overflow-hidden pb-14 pt-14 lg:pb-20 lg:pt-20"
         >
-          <div className="mx-auto grid max-w-[1160px] items-center gap-12 px-6 lg:grid-cols-[1.03fr_0.97fr] lg:px-8">
+          <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[1.03fr_0.97fr] lg:px-8">
             <div>
               <h1 className="max-w-[620px] text-[42px] font-extrabold leading-[1.01] tracking-[-0.045em] text-charcoal-ink sm:text-[56px] lg:text-[64px]">
                 Belajar AI.
@@ -148,7 +148,7 @@ export default async function HomePage() {
               </div>
 
               {/* Floating badge 1 */}
-              <div className="absolute -left-3 -top-3 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 sm:flex">
+              <div className="absolute -top-6 left-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] -rotate-2 sm:flex">
                 <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-mist text-cerulean-deep">
                   <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
@@ -156,7 +156,7 @@ export default async function HomePage() {
               </div>
 
               {/* Main Board */}
-              <div className="relative z-10 w-full max-w-[430px] rounded-[26px] border border-[#e9e6de] bg-pure-white p-5 shadow-[0_24px_64px_rgba(45,110,142,0.12)] sm:rotate-1">
+              <div className="relative z-10 w-full max-w-[490px] rounded-[26px] border border-[#e9e6de] bg-pure-white p-5 shadow-[0_24px_64px_rgba(45,110,142,0.12)] sm:rotate-1">
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-xs font-bold text-charcoal-ink">
                     Ruang belajar AI-mu
@@ -231,7 +231,7 @@ export default async function HomePage() {
               </div>
 
               {/* Floating badge 2 */}
-              <div className="absolute -bottom-3 -right-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] rotate-2 sm:flex">
+              <div className="absolute -bottom-5 right-2 z-20 hidden items-center gap-2.5 rounded-[15px] border border-whisper-border bg-pure-white px-4 py-2.5 text-xs font-bold text-charcoal-ink shadow-[0_14px_34px_rgba(45,110,142,0.1)] rotate-2 sm:flex">
                 <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-soft-apricot text-tangerine-deep">
                   <Check className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
                 </span>
@@ -246,7 +246,7 @@ export default async function HomePage() {
           id="journey"
           className="border-t border-[#ece9e1] bg-warm-alabaster py-20 lg:py-24"
         >
-          <div className="mx-auto grid max-w-[1160px] gap-10 px-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:px-8">
+          <div className="mx-auto grid max-w-[1380px] gap-10 px-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:px-8">
             <div>
               <h2 className="text-3xl font-extrabold leading-[1.1] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
                 Belajar dari yang paling kamu butuhkan.
@@ -295,7 +295,7 @@ export default async function HomePage() {
           id="webinar"
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
         >
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <h2 className="max-w-[540px] text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
                 Webinar & bootcamp online yang akan datang.
@@ -328,7 +328,7 @@ export default async function HomePage() {
           id="offline"
           className="border-t border-[#ece9e1] bg-warm-alabaster py-20 lg:py-24"
         >
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <h2 className="max-w-[560px] text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
                 Workshop tatap muka di kotamu.
@@ -362,7 +362,7 @@ export default async function HomePage() {
             id="ai-update"
             className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
           >
-            <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+            <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
               <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
                 <h2 className="max-w-[560px] text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[42px]">
                   AI Update: jangan sampai ketinggalan perkembangan AI.
@@ -386,7 +386,7 @@ export default async function HomePage() {
           id="mentor"
           className="border-t border-[#ece9e1] bg-[#FBF8F1] py-20 lg:py-24"
         >
-          <div className="mx-auto grid max-w-[1160px] items-center gap-12 px-6 lg:grid-cols-[0.82fr_1.18fr] lg:px-8">
+          <div className="mx-auto grid max-w-[1380px] items-center gap-12 px-6 lg:grid-cols-[0.82fr_1.18fr] lg:px-8">
             <div className="max-w-[480px]">
               <h2 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] text-charcoal-ink sm:text-[46px]">
                 Sudah coba AI, tapi hasilnya belum sesuai harapan?
@@ -456,7 +456,7 @@ export default async function HomePage() {
           id="karya"
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
         >
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="grid items-end gap-6 lg:grid-cols-[1.05fr_0.95fr]">
               <h2 className="text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-charcoal-ink sm:text-[44px]">
                 Bukan Cuma Belajar AI. Saatnya Menghasilkan Karya Nyata.
@@ -519,7 +519,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <figure className="mx-auto mt-8 max-w-[1060px]">
+              <figure className="mx-auto mt-8 max-w-[1220px]">
                 <Image
                   src="/images/landing/testimonials.jpg"
                   alt="Pengalaman peserta yang telah belajar bersama RuangAI by CODEPOLITAN"
@@ -534,7 +534,7 @@ export default async function HomePage() {
 
         {/* 8. FOR ORGANIZATIONS — Exact v7 Box in Soft Mist */}
         <section id="organisasi" className="bg-warm-alabaster py-16 lg:py-20">
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#cbe2ee] bg-soft-mist/60 p-8 sm:p-11 lg:flex-row lg:items-center">
               <div className="max-w-[640px]">
                 <h2 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] text-charcoal-ink sm:text-[34px]">
@@ -560,7 +560,7 @@ export default async function HomePage() {
 
         {/* 10. CLOSING CTA BANNER — Faithful v7 Closing Box in RuangAI Cerulean Deep + Tangerine */}
         <section id="kontak" className="bg-pure-white pb-20 pt-4">
-          <div className="mx-auto max-w-[1160px] px-6 lg:px-8">
+          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 rounded-[24px] bg-cerulean-deep p-8 text-pure-white sm:p-11 lg:flex-row lg:items-center">
               <div className="max-w-[620px]">
                 <h2 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-[34px]">

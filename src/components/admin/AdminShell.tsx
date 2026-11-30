@@ -152,7 +152,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
         >
           {children}
         </main>
