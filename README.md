@@ -1,0 +1,45 @@
+# RuangAI by CODEPOLITAN — Platform Revamp
+
+Platform event dan pembelajaran AI praktis (Online & Offline) berbasis **Next.js App Router**, **TypeScript**, **Tailwind CSS v4**, dan **Supabase** (PostgreSQL, Auth Google OAuth, Storage).
+
+## Dokumentasi Utama
+
+- [PRD.md](./PRD.md) — Product Requirements Document, arsitektur sistem, skema database, dan roadmap 6 milestone.
+- [DESIGN.md](./DESIGN.md) — Semantic Design System berdasarkan palet resmi RuangAI (`#7BBEDE`, `#C9E5F0`, `#FBF8F1`, `#F96E2B`, `#FFE4D7`, `#3A3A3A`, `#B3B3B3`, `#F2F2F2`) dan logo resmi.
+
+## Setup Lokal (Milestone 1)
+
+1. Install dependensi:
+
+```bash
+npm install
+```
+
+2. Salin variabel lingkungan dan isi kredensial proyek Supabase kamu:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Jalankan migrasi SQL di Supabase SQL Editor secara berurutan:
+   - `supabase/migrations/0001_initial_schema.sql`
+   - `supabase/migrations/0002_rls_and_storage.sql`
+   - `supabase/seed.sql` (opsional untuk data contoh event online & offline)
+
+4. Aktifkan **Google OAuth** di Supabase Dashboard (`Authentication -> Providers -> Google`) dengan Redirect URL:
+   - `http://localhost:3000/auth/callback`
+
+5. Jalankan server development:
+
+```bash
+npm run dev
+```
+
+## Status Milestone
+
+- [x] **M1 — Foundation & Auth:** Setup Next.js + Tailwind v4 + token `DESIGN.md`, migrasi skema Supabase + RLS + Storage + RPC atomic seat reservation, single-button Google OAuth, RBAC middleware, video embed normalizer (YouTube/Bunny/Vimeo), dan `PaymentProvider` simulation adapter.
+- [ ] **M2 — Public Storefront:** Katalog event lengkap dengan filter & halaman detail event (`/events/[slug]`) + pemilih paket.
+- [ ] **M3 — Checkout & Simulation:** Halaman checkout simulasi pembayaran & pendaftaran instan event gratis.
+- [ ] **M4 — Participant Dashboard:** Event Room (akses Zoom / E-Ticket QR, unduh PDF via Signed URL, embed rekaman video, sertifikat partisipasi PDF + `/verify/[code]`).
+- [ ] **M5 — Admin Panel & Reports:** CRUD event, upload materi PDF, paste link rekaman, tandai selesai + terbitkan sertifikat, daftar pendaftar, revenue, dan laporan analitik.
+- [ ] **M6 — QA, Polish & Hardening:** Audit aksesibilitas, responsivitas, dan pengujian E2E.

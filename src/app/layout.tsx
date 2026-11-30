@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "RuangAI by CODEPOLITAN — Event & Belajar AI Praktis",
+    template: "%s | RuangAI by CODEPOLITAN",
+  },
+  description:
+    "Platform event dan pembelajaran AI praktis secara online maupun offline untuk profesional, kreator, dan tim di Indonesia.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="id"
+      className={`${plusJakartaSans.variable} ${inter.variable}`}
+    >
+      <body className="min-h-screen bg-warm-alabaster text-charcoal-ink antialiased">
+        <a href="#main-content" className="skip-link">
+          Lewati ke konten utama
+        </a>
+        {children}
+      </body>
+    </html>
+  );
+}
