@@ -1,13 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  BookOpen,
   Check,
   FileText,
+  HelpCircle,
+  Laptop,
+  MessageSquare,
   PlayCircle,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { startCheckoutAction } from "@/app/actions/checkout";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
@@ -16,6 +22,31 @@ import type { EventRecord, EventTier } from "@/types/database";
 interface EventDetailPurchaseProps {
   event: EventRecord;
   initialTierId?: string;
+}
+
+function getAudienceGuide(event: EventRecord) {
+  if (event.category === "bootcamp") {
+    return {
+      audience: "Profesional, tim operasional, dan pelaku usaha yang ingin praktik workflow AI",
+      prep: "Laptop, browser modern, dan akun Zoom aktif untuk sesi praktik langsung",
+    };
+  }
+  if (event.category === "ai_update") {
+    return {
+      audience: "Siapa saja yang ingin mengikuti tren AI mingguan tanpa riset manual",
+      prep: "Perangkat dengan koneksi internet dan akun Zoom untuk mengikuti demo",
+    };
+  }
+  if (event.format === "offline") {
+    return {
+      audience: "Kreator, founder, dan praktisi yang ingin pendampingan langsung di lokasi",
+      prep: `Laptop pribadi, pengisi daya, dan E-Ticket QR untuk check-in di ${event.venue_city ?? "lokasi"}`,
+    };
+  }
+  return {
+    audience: "Pemula, profesional, dan pembelajar mandiri dari berbagai latar belakang",
+    prep: "Laptop atau ponsel dengan koneksi internet serta akun Zoom aktif",
+  };
 }
 
 export function EventDetailPurchase({
@@ -49,6 +80,9 @@ export function EventDetailPurchase({
     event.status === "archived" ||
     selectedRemaining === 0;
 
+  const isOnline = event.format === "online";
+  const guide = getAudienceGuide(event);
+
   function handleProceedToCheckout() {
     if (!selectedTier || isEventClosed || isPending) return;
     setErrorMessage(null);
@@ -73,33 +107,137 @@ export function EventDetailPurchase({
   return (
     <>
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-        {/* Left Column: Event Content + Package Selection */}
-        <div className="space-y-12 lg:col-span-7">
+        {/* Left Column: Event Content + Benefits + Learning Points + Package Selection */}
+        <div className="space-y-11 lg:col-span-7">
+          {/* About & Quick Participant Guide */}
           <section>
-            <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-charcoal-ink">
               Tentang acara ini
             </h2>
-            <p className="mt-3 max-w-[64ch] text-base leading-relaxed text-slate-body">
+            <p className="mt-3 max-w-[64ch] text-[15.5px] leading-[1.75] text-slate-body">
               {event.description}
             </p>
+
+            <div className="mt-6 grid gap-3.5 sm:grid-cols-2">
+              <div className="flex items-start gap-3 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                  <Users className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-charcoal-ink">
+                    Cocok untuk siapa
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-body">
+                    {guide.audience}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
+                  <Laptop className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-charcoal-ink">
+                    Yang perlu disiapkan
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-body">
+                    {guide.prep}
+                  </p>
+                </div>
+              </div>
+            </div>
           </section>
 
+          {/* 2x2 Key Benefits Grid (inspired by v5, clean & concise) */}
+          <section className="border-t border-[#e8e5dd] pt-9">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-charcoal-ink">
+              Benefit yang akan kamu dapatkan
+            </h2>
+            <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                  <Award className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-charcoal-ink">
+                    Sertifikat Digital
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
+                    Terbit otomatis dengan kode verifikasi setelah acara selesai.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                  <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-charcoal-ink">
+                    Materi Pembelajaran PDF
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
+                    Ringkasan materi dan panduan praktik untuk dipelajari ulang.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
+                  <MessageSquare className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-charcoal-ink">
+                    Sesi Tanya Jawab Interaktif
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
+                    Kesempatan berdiskusi langsung mengenai studi kasusmu bersama mentor.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
+                  {isOnline ? (
+                    <PlayCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <Users className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-charcoal-ink">
+                    {isOnline ? "Akses Rekaman Sesi" : "Praktik & Jejaring Lokasi"}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
+                    {isOnline
+                      ? "Tonton ulang video pembahasan langsung dari dashboard peserta."
+                      : "Pendampingan langsung di tempat bersama sesama peserta."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Learning Points as structured scannable cards */}
           {event.learning_points.length > 0 ? (
-            <section className="border-t border-[#e8e5dd] pt-10">
-              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
+            <section className="border-t border-[#e8e5dd] pt-9">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-charcoal-ink">
                 Apa yang akan kamu pelajari
               </h2>
-              <ul className="mt-5 space-y-3.5">
+              <ul className="mt-5 grid gap-3">
                 {event.learning_points.map((point) => (
                   <li
                     key={point}
-                    className="flex items-start gap-3 text-base leading-relaxed text-charcoal-ink"
+                    className="flex items-start gap-3 rounded-xl border border-[#e7e5de] bg-pure-white px-4 py-3.5 text-[15px] leading-relaxed text-charcoal-ink"
                   >
-                    <Check
-                      className="mt-1 h-4 w-4 shrink-0 text-cerulean-deep"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-soft-mist text-cerulean-deep">
+                      <Check
+                        className="h-3.5 w-3.5"
+                        strokeWidth={2.25}
+                        aria-hidden="true"
+                      />
+                    </span>
                     <span>{point}</span>
                   </li>
                 ))}
@@ -108,11 +246,11 @@ export function EventDetailPurchase({
           ) : null}
 
           {event.speaker_name ? (
-            <section className="border-t border-[#e8e5dd] pt-10">
-              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink">
+            <section className="border-t border-[#e8e5dd] pt-9">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-charcoal-ink">
                 Pemateri
               </h2>
-              <div className="mt-5 flex items-center gap-4">
+              <div className="mt-5 flex items-center gap-4 rounded-xl border border-[#e7e5de] bg-pure-white p-4">
                 <div
                   aria-hidden="true"
                   className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-soft-mist text-base font-semibold text-cerulean-deep"
@@ -137,10 +275,10 @@ export function EventDetailPurchase({
             </section>
           ) : null}
 
-          <section className="border-t border-[#e8e5dd] pt-10">
+          <section id="pilih-paket" className="border-t border-[#e8e5dd] pt-9">
             <h2
               id="pilih-paket-heading"
-              className="text-2xl font-semibold tracking-[-0.025em] text-charcoal-ink"
+              className="text-2xl font-semibold tracking-[-0.02em] text-charcoal-ink"
             >
               Pilih paket tiket
             </h2>
@@ -169,11 +307,11 @@ export function EventDetailPurchase({
                       setSelectedTierId(tier.id);
                       setErrorMessage(null);
                     }}
-                    className={`w-full rounded-lg border p-5 text-left transition-[border-color,background-color] duration-150 ${
+                    className={`w-full rounded-xl border p-5 text-left transition-[border-color,background-color] duration-150 ${
                       selected
                         ? "border-2 border-cerulean-deep bg-[#f4fafd]"
                         : "border-[#e3e0d8] bg-pure-white hover:border-cerulean-sky"
-                    } ${soldOut ? "cursor-not-allowed opacity-60" : ""}`}
+                    } ${soldOut ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -239,8 +377,8 @@ export function EventDetailPurchase({
         </div>
 
         {/* Right Sticky Summary Column (Desktop) */}
-        <aside className="lg:sticky lg:top-[96px] lg:col-span-5">
-          <div className="rounded-lg border border-[#e3e0d8] bg-pure-white p-6 shadow-[var(--shadow-card)]">
+        <aside className="space-y-4 lg:sticky lg:top-[104px] lg:col-span-5">
+          <div className="rounded-2xl border border-[#e3e0d8] bg-pure-white p-6 shadow-[var(--shadow-card)]">
             <h2 className="text-lg font-semibold text-charcoal-ink">
               Ringkasan pendaftaran
             </h2>
@@ -262,7 +400,7 @@ export function EventDetailPurchase({
               <div className="flex justify-between gap-4">
                 <dt className="text-slate-body">Format</dt>
                 <dd className="text-right font-medium text-charcoal-ink">
-                  {event.format === "online"
+                  {isOnline
                     ? `Online (${event.meeting_platform ?? "Zoom"})`
                     : `Offline · ${event.venue_city ?? "Tatap muka"}`}
                 </dd>
@@ -335,7 +473,7 @@ export function EventDetailPurchase({
                 className={`flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors duration-150 ${
                   isEventClosed
                     ? "cursor-not-allowed bg-[#e5e7eb] text-slate-body"
-                    : "bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"
+                    : "cursor-pointer bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"
                 }`}
               >
                 <span>
@@ -366,48 +504,108 @@ export function EventDetailPurchase({
               </span>
             </p>
           </div>
+
+          {/* Lightweight Help / Group Registration Card (from v5) */}
+          <div className="rounded-2xl border border-[#e3e0d8] bg-pure-white p-5">
+            <div className="flex items-start gap-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                <HelpCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-charcoal-ink">
+                  Butuh informasi paket grup atau tim?
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-body">
+                  Hubungi tim RuangAI untuk pendaftaran kolektif kampus, komunitas, atau perusahaan.
+                </p>
+                <Link
+                  href="/tentang-kami#organisasi"
+                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Konsultasi pendaftaran tim</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </aside>
       </div>
 
-      {/* Persistent Mobile Sticky Bottom Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e0d8] bg-pure-white/95 px-5 py-3.5 shadow-[var(--shadow-modal)] backdrop-blur-sm lg:hidden">
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4">
-          <div>
-            <span className="block text-xs text-slate-body">
-              {selectedTier?.name ?? "Reguler"}
-            </span>
-            <span className="tabular-nums text-base font-bold text-charcoal-ink">
-              {(selectedTier?.price ?? 0) === 0
-                ? "Gratis"
-                : formatRupiah(selectedTier?.price ?? 0)}
-            </span>
+      {/* Persistent Pinned Bottom Price & CTA Bar (All Viewports: Mobile + Desktop) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e0d8] bg-pure-white/95 px-5 py-3.5 shadow-[0_-10px_30px_rgba(34,44,52,0.08)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 lg:px-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs text-slate-body">
+              <span className="truncate font-medium">
+                {selectedTier?.name ?? "Reguler"}
+              </span>
+              <span className="hidden text-cool-stone sm:inline" aria-hidden="true">
+                ·
+              </span>
+              <span className="hidden tabular-nums sm:inline">
+                {selectedRemaining > 0
+                  ? `${selectedRemaining} kursi tersisa`
+                  : "Kuota penuh"}
+              </span>
+            </div>
+            <div className="mt-0.5 flex items-baseline gap-2.5">
+              <span
+                className={`tabular-nums text-lg font-bold sm:text-xl ${
+                  (selectedTier?.price ?? 0) === 0
+                    ? "text-status-success"
+                    : "text-charcoal-ink"
+                }`}
+              >
+                {(selectedTier?.price ?? 0) === 0
+                  ? "Gratis"
+                  : formatRupiah(selectedTier?.price ?? 0)}
+              </span>
+              <span className="hidden text-xs text-slate-body md:inline">
+                {isOnline
+                  ? `Online · ${event.meeting_platform ?? "Zoom"}`
+                  : `Tatap Muka · ${event.venue_city ?? "Indonesia"}`}
+              </span>
+            </div>
           </div>
 
-          <button
-            type="button"
-            disabled={isEventClosed || isPending}
-            onClick={handleProceedToCheckout}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors ${
-              isEventClosed
-                ? "cursor-not-allowed bg-[#e5e7eb] text-slate-body"
-                : "bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep disabled:opacity-75"
-            }`}
-          >
-            <span>
-              {isEventClosed
-                ? "Kuota penuh"
-                : isPending
-                  ? "Memproses..."
-                  : "Daftar sekarang"}
-            </span>
-            {!isEventClosed && !isPending ? (
-              <ArrowRight
-                className="h-4 w-4"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
+          <div className="flex shrink-0 items-center gap-3">
+            {tiers.length > 1 ? (
+              <a
+                href="#pilih-paket"
+                className="hidden min-h-11 items-center rounded-full border border-[#d6d3cb] px-4 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster sm:inline-flex"
+              >
+                Ganti paket
+              </a>
             ) : null}
-          </button>
+
+            <button
+              type="button"
+              disabled={isEventClosed || isPending}
+              onClick={handleProceedToCheckout}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors ${
+                isEventClosed
+                  ? "cursor-not-allowed bg-[#e5e7eb] text-slate-body"
+                  : "cursor-pointer bg-vibrant-tangerine text-pure-white shadow-[0_6px_18px_rgba(249,110,43,0.25)] hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"
+              }`}
+            >
+              <span>
+                {isEventClosed
+                  ? "Kuota penuh"
+                  : isPending
+                    ? "Memproses..."
+                    : (selectedTier?.price ?? 0) === 0
+                      ? "Daftar gratis"
+                      : "Daftar sekarang"}
+              </span>
+              {!isEventClosed && !isPending ? (
+                <ArrowRight
+                  className="h-4 w-4"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              ) : null}
+            </button>
+          </div>
         </div>
       </div>
     </>

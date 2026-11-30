@@ -73,7 +73,7 @@ export default async function EventDetailPage({
   const posterSrc = getEventBannerUrl(event);
 
   return (
-    <div className="min-h-screen bg-warm-alabaster pb-24 lg:pb-0">
+    <div className="min-h-screen bg-warm-alabaster pb-24">
       <SiteHeader
         isSignedIn={auth.isSignedIn}
         supabaseReady={isSupabaseConfigured()}
