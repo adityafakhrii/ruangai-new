@@ -49,6 +49,60 @@ html {
   color: #3a3a3a;
 }
 
+/* Ensure every interactive element shows cursor: pointer (Tailwind v4 resets button cursor to default) */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  a[href],
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  textarea,
+  select {
+    accent-color: #2d6e8e;
+  }
+
+  /* Custom theme styling for native date/time calendar icons when rendered */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.72;
+    border-radius: 6px;
+    padding: 3px;
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="time"]::-webkit-calendar-picker-indicator:hover,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    background-color: #c9e5f0;
+  }
+}
+
+/* Native <dialog> modal backdrop styling */
+dialog.ruangai-modal::backdrop {
+  background: rgba(34, 44, 52, 0.45);
+  backdrop-filter: blur(4px);
+}
+
 body {
   background-color: #fbf8f1;
   color: #3a3a3a;

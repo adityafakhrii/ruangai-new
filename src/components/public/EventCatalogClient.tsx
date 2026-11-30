@@ -3,6 +3,10 @@
 import { useMemo, useState } from "react";
 import { Search, RotateCcw } from "lucide-react";
 import { EventCard } from "@/components/public/EventCard";
+import {
+  CustomSelect,
+  type SelectOption,
+} from "@/components/ui/CustomSelect";
 import { getLowestTierPrice, getTotalRemainingSeats } from "@/lib/event-utils";
 import type { EventCategory, EventFormat, EventRecord } from "@/types/database";
 
@@ -13,6 +17,20 @@ interface EventCatalogClientProps {
 }
 
 type SortOption = "soonest" | "lowest_price" | "fewest_seats";
+
+const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
+  { value: "all", label: "Semua kategori" },
+  { value: "webinar", label: "Webinar" },
+  { value: "bootcamp", label: "Bootcamp" },
+  { value: "ai_update", label: "AI Update" },
+  { value: "workshop", label: "Workshop" },
+];
+
+const SORT_OPTIONS: Array<SelectOption<SortOption>> = [
+  { value: "soonest", label: "Jadwal terdekat" },
+  { value: "lowest_price", label: "Harga terendah" },
+  { value: "fewest_seats", label: "Kursi paling terbatas" },
+];
 
 export function EventCatalogClient({
   events,
@@ -73,10 +91,9 @@ export function EventCatalogClient({
 
   return (
     <div>
-      {/* Filter Toolbar */}
+      {/* Filter Toolbar with Custom RuangAI Controls */}
       <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-4 sm:p-5">
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
-          {/* Search input with explicit accessible label */}
           <div className="lg:col-span-5">
             <label
               htmlFor="catalog-search"
@@ -96,12 +113,11 @@ export function EventCatalogClient({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Topik, kota, atau pemateri"
-                className="h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white pl-10 pr-4 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
+                className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-10 pr-4 text-sm text-charcoal-ink placeholder:text-cool-stone transition-[border-color,box-shadow] duration-150 hover:border-cerulean-sky focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
             </div>
           </div>
 
-          {/* Connected segmented format filter */}
           <div className="lg:col-span-3">
             <span
               id="format-filter-label"
@@ -112,7 +128,7 @@ export function EventCatalogClient({
             <div
               role="radiogroup"
               aria-labelledby="format-filter-label"
-              className="mt-1.5 grid h-11 grid-cols-3 rounded-sm border border-[#dcdfe4] bg-warm-alabaster p-1"
+              className="mt-1.5 grid h-11 grid-cols-3 rounded-[10px] border border-[#dcdfe4] bg-warm-alabaster p-1"
             >
               {(
                 [
@@ -129,9 +145,9 @@ export function EventCatalogClient({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setFormat(opt.value)}
-                    className={`rounded-[6px] text-sm font-medium transition-colors duration-150 ${
+                    className={`cursor-pointer rounded-[7px] text-sm font-medium transition-colors duration-150 ${
                       selected
-                        ? "bg-pure-white font-semibold text-charcoal-ink shadow-xs"
+                        ? "bg-pure-white font-semibold text-cerulean-deep shadow-xs"
                         : "text-slate-body hover:text-charcoal-ink"
                     }`}
                   >
@@ -142,49 +158,22 @@ export function EventCatalogClient({
             </div>
           </div>
 
-          {/* Category select */}
-          <div className="sm:grid sm:grid-cols-2 sm:gap-4 lg:col-span-4">
-            <div>
-              <label
-                htmlFor="catalog-category"
-                className="block text-sm font-medium text-charcoal-ink"
-              >
-                Kategori
-              </label>
-              <select
-                id="catalog-category"
-                value={category}
-                onChange={(e) =>
-                  setCategory(e.target.value as "all" | EventCategory)
-                }
-                className="mt-1.5 h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white px-3 py-2 text-sm leading-normal text-charcoal-ink transition-colors focus:border-cerulean-deep focus:outline-none"
-              >
-                <option value="all">Semua kategori</option>
-                <option value="webinar">Webinar</option>
-                <option value="bootcamp">Bootcamp</option>
-                <option value="ai_update">AI Update</option>
-                <option value="workshop">Workshop</option>
-              </select>
-            </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-4">
+            <CustomSelect
+              id="catalog-category"
+              label="Kategori"
+              value={category}
+              options={CATEGORY_OPTIONS}
+              onChange={setCategory}
+            />
 
-            <div className="mt-4 sm:mt-0">
-              <label
-                htmlFor="catalog-sort"
-                className="block text-sm font-medium text-charcoal-ink"
-              >
-                Urutkan
-              </label>
-              <select
-                id="catalog-sort"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="mt-1.5 h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white px-3 py-2 text-sm leading-normal text-charcoal-ink transition-colors focus:border-cerulean-deep focus:outline-none"
-              >
-                <option value="soonest">Jadwal terdekat</option>
-                <option value="lowest_price">Harga terendah</option>
-                <option value="fewest_seats">Kursi paling terbatas</option>
-              </select>
-            </div>
+            <CustomSelect
+              id="catalog-sort"
+              label="Urutkan"
+              value={sortBy}
+              options={SORT_OPTIONS}
+              onChange={setSortBy}
+            />
           </div>
         </div>
       </div>
@@ -199,7 +188,7 @@ export function EventCatalogClient({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
+            className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Reset filter</span>
@@ -207,7 +196,6 @@ export function EventCatalogClient({
         ) : null}
       </div>
 
-      {/* Results grid or clean empty state */}
       {filteredEvents.length > 0 ? (
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredEvents.map((event) => (
@@ -225,7 +213,7 @@ export function EventCatalogClient({
           <button
             type="button"
             onClick={handleReset}
-            className="mt-6 inline-flex min-h-10 items-center justify-center rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+            className="mt-6 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
           >
             Tampilkan semua event
           </button>

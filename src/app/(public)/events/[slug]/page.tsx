@@ -15,6 +15,8 @@ import { EventCard } from "@/components/public/EventCard";
 import { EventCountdown } from "@/components/public/EventCountdown";
 import { EventDetailPurchase } from "@/components/public/EventDetailPurchase";
 import { getEventBySlug, getPublishedEvents } from "@/lib/events";
+import { getAuthStatus } from "@/lib/auth-status";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   formatEventDate,
   formatEventTime,
@@ -58,7 +60,10 @@ export default async function EventDetailPage({
     notFound();
   }
 
-  const { events: allEvents } = await getPublishedEvents();
+  const [{ events: allEvents }, auth] = await Promise.all([
+    getPublishedEvents(),
+    getAuthStatus(),
+  ]);
   const relatedEvents = allEvents
     .filter((item) => item.slug !== event.slug)
     .slice(0, 3);
@@ -66,7 +71,10 @@ export default async function EventDetailPage({
 
   return (
     <div className="min-h-screen bg-warm-alabaster pb-24 lg:pb-0">
-      <SiteHeader />
+      <SiteHeader
+        isSignedIn={auth.isSignedIn}
+        supabaseReady={isSupabaseConfigured()}
+      />
 
       <main id="main-content" tabIndex={-1}>
         {/* Calm format-tinted header band */}

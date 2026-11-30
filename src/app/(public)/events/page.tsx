@@ -3,6 +3,8 @@ import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { EventCatalogClient } from "@/components/public/EventCatalogClient";
 import { getPublishedEvents } from "@/lib/events";
+import { getAuthStatus } from "@/lib/auth-status";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { EventCategory, EventFormat } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -24,8 +26,11 @@ const VALID_CATEGORIES = new Set<EventCategory>([
 ]);
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
-  const params = await searchParams;
-  const { events } = await getPublishedEvents();
+  const [params, { events }, auth] = await Promise.all([
+    searchParams,
+    getPublishedEvents(),
+    getAuthStatus(),
+  ]);
 
   const initialFormat =
     params.format && VALID_FORMATS.has(params.format as EventFormat)
@@ -39,7 +44,10 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
 
   return (
     <div className="min-h-screen bg-warm-alabaster">
-      <SiteHeader />
+      <SiteHeader
+        isSignedIn={auth.isSignedIn}
+        supabaseReady={isSupabaseConfigured()}
+      />
 
       <main
         id="main-content"

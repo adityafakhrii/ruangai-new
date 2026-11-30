@@ -17,6 +17,7 @@ import { LandingEventCard } from "@/components/public/LandingEventCard";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 import { getPublishedEvents } from "@/lib/events";
 import { getAuthStatus } from "@/lib/auth-status";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 const JOURNEY_STEPS = [
   {
@@ -79,7 +80,10 @@ export default async function HomePage() {
         </strong>
       </div>
 
-      <SiteHeader isSignedIn={auth.isSignedIn} />
+      <SiteHeader
+        isSignedIn={auth.isSignedIn}
+        supabaseReady={isSupabaseConfigured()}
+      />
 
       <main id="main-content" tabIndex={-1}>
         {/* 1. HERO SECTION — Faithful v7 2-column layout in RuangAI Palette */}

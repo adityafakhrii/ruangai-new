@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
+import { getAuthStatus } from "@/lib/auth-status";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Tentang Kami",
@@ -52,10 +54,15 @@ const FORMATS = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const auth = await getAuthStatus();
+
   return (
     <div className="min-h-screen bg-warm-alabaster">
-      <SiteHeader />
+      <SiteHeader
+        isSignedIn={auth.isSignedIn}
+        supabaseReady={isSupabaseConfigured()}
+      />
 
       <main id="main-content" tabIndex={-1}>
         {/* Editorial Hero */}
