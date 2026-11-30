@@ -100,7 +100,11 @@ export function LandingEventCard({
                 isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
               }
             >
-              {isOnline ? "Online" : "Tatap Muka"}
+              {isOnline
+                ? event.category === "ai_update"
+                  ? "YouTube Live"
+                  : "Online"
+                : "Tatap Muka"}
             </span>
             <span className="text-cool-stone" aria-hidden="true">
               ·

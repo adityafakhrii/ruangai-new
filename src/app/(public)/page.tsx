@@ -72,8 +72,12 @@ export default async function HomePage() {
         (e.category === "webinar" || e.category === "bootcamp"),
     )
     .slice(0, 3);
-  const offlineWorkshops = events.filter((e) => e.format === "offline");
-  const aiUpdates = events.filter((e) => e.category === "ai_update");
+  const offlineWorkshops = events
+    .filter((e) => e.format === "offline")
+    .slice(0, 3);
+  const aiUpdates = events
+    .filter((e) => e.category === "ai_update")
+    .slice(0, 2);
   const nextEvent = events[0] ?? null;
   const nextEventPrice = nextEvent ? getLowestTierPrice(nextEvent) : 0;
 
@@ -442,12 +446,12 @@ export default async function HomePage() {
 
             <div
               data-stagger-group
-              className="mt-10 grid gap-6 md:grid-cols-2"
+              className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
             >
               {offlineWorkshops.map((event) => (
                 <div key={event.id} data-stagger-item className="flex">
                   <div className="flex w-full flex-col">
-                    <LandingEventCard event={event} variant="wide" />
+                    <LandingEventCard event={event} />
                   </div>
                 </div>
               ))}
@@ -478,14 +482,14 @@ export default async function HomePage() {
               >
                 <div className="max-w-[580px]">
                   <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
-                    AI Update Mingguan
+                    YouTube Live Mingguan · Gratis
                   </p>
                   <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
                     Jangan sampai ketinggalan perkembangan AI pekan ini.
                   </h2>
                 </div>
                 <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
-                  Berita, tools, dan pembaruan AI tujuh hari terakhir yang dikurasi dan dibahas langsung bersama praktisi melalui Zoom.
+                  Berita, tools, dan pembaruan AI tujuh hari terakhir yang dikurasi dan dibahas gratis bersama praktisi secara langsung di YouTube Live.
                 </p>
               </div>
 
@@ -497,17 +501,27 @@ export default async function HomePage() {
                 ) : (
                   <div
                     data-stagger-group
-                    className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    className="grid gap-6 md:grid-cols-2"
                   >
                     {aiUpdates.map((event) => (
                       <div key={event.id} data-stagger-item className="flex">
                         <div className="flex w-full flex-col">
-                          <LandingEventCard event={event} />
+                          <LandingEventCard event={event} variant="wide" />
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
+              </div>
+
+              <div className="mt-10 text-center">
+                <Link
+                  href="/events?category=ai_update"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-mist px-6 py-2.5 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
+                >
+                  <span>Lihat semua jadwal AI Update</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </section>

@@ -83,7 +83,7 @@ values
     '["Ringkasan rilis model dan tools AI terpenting pekan ini", "Demo langsung skenario penggunaan nyata", "Sesi tanya jawab dan rekomendasi belajar lanjutan"]'::jsonb,
     'Kurator RuangAI',
     'AI Research Curator',
-    'Live via Zoom',
+    'YouTube Live',
     null, null, null
   )
 on conflict (slug) do nothing;
@@ -94,6 +94,5 @@ values
   ('11111111-1111-4111-8111-111111111102', 'Reguler', 145000, 80, '["Akses bootcamp praktik 4 jam", "Template workflow & PDF modul", "Rekaman penuh", "Sertifikat partisipasi digital"]'::jsonb, true, true, 1),
   ('11111111-1111-4111-8111-111111111103', 'Early Bird Offline', 249000, 30, '["Kursi workshop tatap muka di Bandung", "E-Ticket QR & coffee break", "Materi PDF & akses rekaman ringkasan", "Sertifikat partisipasi digital"]'::jsonb, true, true, 1),
   ('11111111-1111-4111-8111-111111111103', 'Reguler Offline', 299000, 30, '["Kursi workshop tatap muka di Bandung", "E-Ticket QR & coffee break", "Materi PDF & akses rekaman ringkasan", "Sertifikat partisipasi digital"]'::jsonb, true, true, 2),
-  ('11111111-1111-4111-8111-111111111104', 'Single Session', 19000, 200, '["Akses satu sesi live AI Update", "Ringkasan PDF topik pilihan", "Sesi tanya jawab"]'::jsonb, true, false, 1),
-  ('11111111-1111-4111-8111-111111111104', 'Premium Access', 79000, 100, '["Akses live AI Update", "Materi PDF & daftar tools", "Akses rekaman video penuh", "Sertifikat partisipasi digital"]'::jsonb, true, true, 2)
+  ('11111111-1111-4111-8111-111111111104', 'Akses Gratis YouTube Live', 0, 500, '["Akses siaran langsung gratis di YouTube Live", "Ringkasan PDF topik pilihan", "Tayangan ulang & sertifikat digital"]'::jsonb, true, true, 1)
 on conflict do nothing;

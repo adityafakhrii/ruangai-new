@@ -33,8 +33,8 @@ function getAudienceGuide(event: EventRecord) {
   }
   if (event.category === "ai_update") {
     return {
-      audience: "Siapa saja yang ingin mengikuti tren AI mingguan tanpa riset manual",
-      prep: "Perangkat dengan koneksi internet dan akun Zoom untuk mengikuti demo",
+      audience: "Siapa saja yang ingin mengikuti tren AI mingguan secara gratis tanpa riset manual",
+      prep: "Perangkat dengan koneksi internet untuk mengikuti siaran YouTube Live",
     };
   }
   if (event.format === "offline") {
