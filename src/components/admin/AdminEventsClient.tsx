@@ -11,7 +11,6 @@ import {
   ArrowUpDown,
   CheckCircle2,
   ExternalLink,
-  Pencil,
   Plus,
   Search,
   Trash2,
@@ -111,6 +110,27 @@ function formatTimeRange(startIso: string, endIso: string): string {
   const start = formatEventTime(startIso).replace(/\s*WIB$/i, "");
   const end = formatEventTime(endIso);
   return `${start} - ${end}`;
+}
+
+function getEventPlaceLabel(event: AdminEventExtended): {
+  primary: string;
+  secondary?: string;
+} {
+  if (event.format === "online") {
+    return {
+      primary: event.meeting_platform?.trim() || "Zoom Meeting",
+      secondary: "Online",
+    };
+  }
+  const venue = event.venue_name?.trim();
+  const city = event.venue_city?.trim();
+  if (venue && city && !venue.toLowerCase().includes(city.toLowerCase())) {
+    return { primary: venue, secondary: city };
+  }
+  return {
+    primary: venue || city || "Tatap muka",
+    secondary: venue && city ? undefined : "Offline",
+  };
 }
 
 function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
@@ -278,7 +298,12 @@ export function AdminEventsClient({
             factor
           );
         case "format":
-          return a.event.format.localeCompare(b.event.format, "id") * factor;
+          return (
+            getEventPlaceLabel(a.event).primary.localeCompare(
+              getEventPlaceLabel(b.event).primary,
+              "id",
+            ) * factor
+          );
         case "status": {
           const sa = statusOverrides[a.event.id] ?? a.event.status;
           const sb = statusOverrides[b.event.id] ?? b.event.status;
@@ -498,7 +523,7 @@ export function AdminEventsClient({
                   onClick={() => handleSort("format")}
                   className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
                 >
-                  <span>Format</span>
+                  <span>Tempat</span>
                   <SortIcon active={sortKey === "format"} dir={sortDir} />
                 </button>
               </th>
@@ -561,6 +586,7 @@ export function AdminEventsClient({
               filteredAndSorted.map(({ event, ticketsSold, totalQuota }) => {
                 const effectiveStatus = getEffectiveStatus(event);
                 const isOnline = event.format === "online";
+                const place = getEventPlaceLabel(event);
                 const needsAssets =
                   effectiveStatus === "completed" && missingIds.has(event.id);
                 const isBusy = busyEventId === event.id;
@@ -581,12 +607,8 @@ export function AdminEventsClient({
                           />
                         </div>
                         <div className="min-w-0">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-cerulean-deep underline decoration-cerulean-sky/50 underline-offset-2 transition-colors group-hover:text-charcoal-ink group-hover:decoration-charcoal-ink">
-                            <span>{event.title}</span>
-                            <Pencil
-                              className="h-3 w-3 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
-                              aria-hidden="true"
-                            />
+                          <span className="block font-semibold text-cerulean-deep underline decoration-cerulean-sky/50 underline-offset-2 transition-colors group-hover:text-charcoal-ink group-hover:decoration-charcoal-ink">
+                            {event.title}
                           </span>
                           <span className="mt-0.5 block text-xs text-slate-body">
                             {getCategoryLabel(event.category)}
@@ -602,18 +624,25 @@ export function AdminEventsClient({
                         {formatTimeRange(event.start_at, event.end_at)}
                       </span>
                     </td>
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-ink">
+                    <td className="px-5 py-4">
+                      <div className="flex items-start gap-2">
                         <span
                           aria-hidden="true"
-                          className={`h-2 w-2 rounded-full ${
+                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                             isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
                           }`}
                         />
-                        {isOnline
-                          ? "Online"
-                          : `Offline (${event.venue_city ?? "-"})`}
-                      </span>
+                        <div className="min-w-0">
+                          <span className="block max-w-[190px] truncate text-xs font-medium text-charcoal-ink" title={place.primary}>
+                            {place.primary}
+                          </span>
+                          {place.secondary ? (
+                            <span className="mt-0.5 block text-xs text-slate-body">
+                              {place.secondary}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-col items-start gap-1">
@@ -655,11 +684,11 @@ export function AdminEventsClient({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteEvent(event)}
+                          title="Hapus event"
                           aria-label={`Hapus event ${event.title}`}
-                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#f2d0cc] bg-[#fff7f6] px-3 text-xs font-semibold text-status-danger transition-colors hover:border-status-danger hover:bg-status-danger-bg"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#e3e0d8] bg-pure-white text-slate-body transition-colors hover:border-status-danger/45 hover:bg-status-danger-bg hover:text-status-danger"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Hapus</span>
                         </button>
                       </div>
                     </td>
