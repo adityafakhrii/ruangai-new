@@ -15,7 +15,6 @@ import {
   PlayCircle,
   Plus,
   RotateCcw,
-  Sparkles,
   Trash2,
   Upload,
   X,
@@ -1264,9 +1263,8 @@ export function EventEditorForm({
             <div className="mt-6 border-t border-whisper-border pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
-                    <Sparkles className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
-                    <span>Prompt Praktik Peserta</span>
+                  <h2 className="text-base font-semibold text-charcoal-ink">
+                    Prompt Praktik Peserta
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-body">
                     Prompt di sini langsung tampil pada tab Prompt di ruang event peserta agar mudah disalin.

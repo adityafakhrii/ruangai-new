@@ -369,6 +369,106 @@ export async function completeEventAction(
   }
 }
 
+const EventStatusSchema = z.enum(["draft", "published", "completed", "archived"]);
+
+export async function updateEventStatusAction(
+  eventId: string,
+  nextStatus: z.infer<typeof EventStatusSchema>,
+): Promise<{ status?: z.infer<typeof EventStatusSchema>; issuedCount?: number; error?: string }> {
+  const parsed = EventStatusSchema.safeParse(nextStatus);
+  if (!parsed.success) {
+    return { error: "Status event tidak valid." };
+  }
+
+  const targetStatus = parsed.data;
+  if (targetStatus === "completed") {
+    const res = await completeEventAction(eventId);
+    if (res.error) return { error: res.error };
+    return { status: "completed", issuedCount: res.issuedCount ?? 0 };
+  }
+
+  if (!isSupabaseConfigured()) {
+    const [allEvents, customEvents] = await Promise.all([
+      getAllAdminEvents(),
+      readDemoAdminEvents(),
+    ]);
+    const target = allEvents.find((e) => e.id === eventId);
+    if (!target) return { error: "Event tidak ditemukan." };
+
+    if (
+      targetStatus === "published" &&
+      new Date(target.end_at).getTime() <= Date.now()
+    ) {
+      return {
+        error:
+          "Jadwal event ini sudah lewat. Ubah jadwal selesai terlebih dahulu untuk mempublikasikan ulang.",
+      };
+    }
+
+    const updated: AdminEventExtended = {
+      ...target,
+      status: targetStatus,
+      completed_at: null,
+    };
+
+    await writeDemoAdminEvents([
+      updated,
+      ...customEvents.filter((e) => e.id !== eventId),
+    ]);
+
+    revalidatePath("/admin", "layout");
+    revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath("/events");
+    revalidatePath(`/events/${target.slug}`);
+    revalidatePath("/");
+    revalidatePath("/dashboard", "layout");
+    return { status: targetStatus };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { data: existing, error: fetchErr } = await supabase
+      .from("events")
+      .select("id, slug, end_at")
+      .eq("id", eventId)
+      .single();
+
+    if (fetchErr || !existing) {
+      return { error: "Event tidak ditemukan." };
+    }
+
+    if (
+      targetStatus === "published" &&
+      new Date(existing.end_at).getTime() <= Date.now()
+    ) {
+      return {
+        error:
+          "Jadwal event ini sudah lewat. Ubah jadwal selesai terlebih dahulu untuk mempublikasikan ulang.",
+      };
+    }
+
+    const { error } = await supabase
+      .from("events")
+      .update({ status: targetStatus, completed_at: null })
+      .eq("id", eventId);
+
+    if (error) return { error: error.message };
+
+    revalidatePath("/admin", "layout");
+    revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath("/events");
+    revalidatePath(`/events/${existing.slug}`);
+    revalidatePath("/");
+    revalidatePath("/dashboard", "layout");
+    return { status: targetStatus };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error ? err.message : "Gagal memperbarui status event.",
+    };
+  }
+}
+
 export async function addEventRecordingAction(input: {
   eventId: string;
   title: string;

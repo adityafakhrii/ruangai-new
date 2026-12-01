@@ -1,17 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  CheckCircle2,
+  ChevronDown,
   ExternalLink,
   Plus,
   Search,
 } from "lucide-react";
+import { updateEventStatusAction } from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import {
@@ -60,21 +64,28 @@ const STATUS_OPTIONS: Array<SelectOption<"all" | EventStatus>> = [
 const STATUS_BADGE: Record<EventStatus, { label: string; cls: string }> = {
   published: {
     label: "Published",
-    cls: "bg-status-success-bg text-status-success",
+    cls: "bg-status-success-bg text-status-success border-status-success/20",
   },
   draft: {
     label: "Draft",
-    cls: "bg-status-warning-bg text-status-warning",
+    cls: "bg-status-warning-bg text-status-warning border-status-warning/25",
   },
   completed: {
     label: "Selesai",
-    cls: "bg-[#e7f4fa] text-cerulean-deep",
+    cls: "bg-[#e7f4fa] text-cerulean-deep border-cerulean-sky/40",
   },
   archived: {
     label: "Diarsipkan",
-    cls: "bg-[#f3f4f6] text-slate-body",
+    cls: "bg-[#f3f4f6] text-slate-body border-[#d9dce2]",
   },
 };
+
+const ROW_STATUS_CHOICES: Array<{ value: EventStatus; label: string }> = [
+  { value: "published", label: "Published" },
+  { value: "draft", label: "Draft" },
+  { value: "completed", label: "Selesai" },
+  { value: "archived", label: "Diarsipkan" },
+];
 
 function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
   if (!active) {
@@ -99,12 +110,56 @@ export function AdminEventsClient({
   items: EventWithStats[];
   missingAssetAlerts?: CompletedEventMissingAssets[];
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | EventCategory>("all");
   const [format, setFormat] = useState<"all" | EventFormat>("all");
   const [status, setStatus] = useState<"all" | EventStatus>("all");
   const [sortKey, setSortKey] = useState<SortKey>("start_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [statusOverrides, setStatusOverrides] = useState<
+    Record<string, EventStatus>
+  >({});
+  const [busyEventId, setBusyEventId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  function getEffectiveStatus(event: AdminEventExtended): EventStatus {
+    return statusOverrides[event.id] ?? event.status;
+  }
+
+  function handleQuickStatusChange(
+    event: AdminEventExtended,
+    nextStatus: EventStatus,
+  ) {
+    const prevStatus = getEffectiveStatus(event);
+    if (nextStatus === prevStatus) return;
+
+    setStatusError(null);
+    setStatusMessage(null);
+    setStatusOverrides((prev) => ({ ...prev, [event.id]: nextStatus }));
+    setBusyEventId(event.id);
+
+    startTransition(async () => {
+      const res = await updateEventStatusAction(event.id, nextStatus);
+      setBusyEventId(null);
+
+      if (res.error) {
+        setStatusOverrides((prev) => ({ ...prev, [event.id]: prevStatus }));
+        setStatusError(res.error);
+        return;
+      }
+
+      const label = STATUS_BADGE[nextStatus].label;
+      setStatusMessage(
+        nextStatus === "completed" && (res.issuedCount ?? 0) > 0
+          ? `Status "${event.title}" diubah ke ${label} dan ${res.issuedCount} sertifikat diterbitkan.`
+          : `Status "${event.title}" berhasil diubah ke ${label}.`,
+      );
+      router.refresh();
+    });
+  }
 
   function handleSort(key: SortKey) {
     if (sortKey === key) {
@@ -118,9 +173,10 @@ export function AdminEventsClient({
   const filteredAndSorted = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = items.filter(({ event }) => {
+      const effectiveStatus = statusOverrides[event.id] ?? event.status;
       if (category !== "all" && event.category !== category) return false;
       if (format !== "all" && event.format !== format) return false;
-      if (status !== "all" && event.status !== status) return false;
+      if (status !== "all" && effectiveStatus !== status) return false;
       if (q) {
         const hay =
           `${event.title} ${event.slug} ${event.venue_city ?? ""} ${getCategoryLabel(event.category)}`.toLowerCase();
@@ -142,8 +198,11 @@ export function AdminEventsClient({
           );
         case "format":
           return a.event.format.localeCompare(b.event.format, "id") * factor;
-        case "status":
-          return a.event.status.localeCompare(b.event.status, "id") * factor;
+        case "status": {
+          const sa = statusOverrides[a.event.id] ?? a.event.status;
+          const sb = statusOverrides[b.event.id] ?? b.event.status;
+          return sa.localeCompare(sb, "id") * factor;
+        }
         case "ticketsSold":
           return (a.ticketsSold - b.ticketsSold) * factor;
         case "netRevenue":
@@ -152,7 +211,7 @@ export function AdminEventsClient({
           return 0;
       }
     });
-  }, [items, query, category, format, status, sortKey, sortDir]);
+  }, [items, query, category, format, status, sortKey, sortDir, statusOverrides]);
 
   const missingIds = useMemo(
     () => new Set(missingAssetAlerts.map((a) => a.eventId)),
@@ -217,6 +276,25 @@ export function AdminEventsClient({
             </div>
           </div>
         </section>
+      ) : null}
+
+      {statusError ? (
+        <p
+          role="alert"
+          className="rounded-lg bg-status-danger-bg px-4 py-3 text-sm font-medium text-status-danger"
+        >
+          {statusError}
+        </p>
+      ) : null}
+
+      {statusMessage ? (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-lg bg-status-success-bg px-4 py-3 text-sm font-medium text-status-success"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{statusMessage}</span>
+        </p>
       ) : null}
 
       {/* Filter Toolbar */}
@@ -414,9 +492,12 @@ export function AdminEventsClient({
             ) : (
               filteredAndSorted.map(
                 ({ event, ticketsSold, totalQuota, netRevenue }) => {
-                  const badge = STATUS_BADGE[event.status];
+                  const effectiveStatus = getEffectiveStatus(event);
+                  const badge = STATUS_BADGE[effectiveStatus];
                   const isOnline = event.format === "online";
-                  const needsAssets = missingIds.has(event.id);
+                  const needsAssets =
+                    effectiveStatus === "completed" && missingIds.has(event.id);
+                  const isBusy = busyEventId === event.id;
                   return (
                     <tr key={event.id} className="hover:bg-[#fcfbf9]">
                       <td className="px-5 py-4">
@@ -466,11 +547,34 @@ export function AdminEventsClient({
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex flex-col items-start gap-1">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
+                          <div className="relative inline-flex items-center">
+                            <select
+                              aria-label={`Ubah status ${event.title}`}
+                              disabled={isBusy}
+                              value={effectiveStatus}
+                              onChange={(e) =>
+                                handleQuickStatusChange(
+                                  event,
+                                  e.target.value as EventStatus,
+                                )
+                              }
+                              className={`h-8 cursor-pointer appearance-none rounded-full border pl-3 pr-7 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-cerulean-sky/40 disabled:cursor-wait disabled:opacity-60 ${badge.cls}`}
+                            >
+                              {ROW_STATUS_CHOICES.map((opt) => (
+                                <option
+                                  key={opt.value}
+                                  value={opt.value}
+                                  className="bg-pure-white font-medium text-charcoal-ink"
+                                >
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown
+                              className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 opacity-75"
+                              aria-hidden="true"
+                            />
+                          </div>
                           {needsAssets ? (
                             <span className="text-[11px] font-medium text-tangerine-deep">
                               Perlu lengkapi materi/rekaman
@@ -492,7 +596,7 @@ export function AdminEventsClient({
                           >
                             Kelola
                           </Link>
-                          {event.status === "published" ? (
+                          {effectiveStatus === "published" ? (
                             <Link
                               href={`/events/${event.slug}`}
                               target="_blank"

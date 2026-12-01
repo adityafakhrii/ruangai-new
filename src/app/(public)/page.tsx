@@ -9,8 +9,8 @@ import {
   FileSpreadsheet,
   Layers,
   Lightbulb,
+  PenTool,
   Rocket,
-  Sparkles,
   Star,
   Workflow,
 } from "lucide-react";
@@ -43,7 +43,7 @@ const JOURNEY_STEPS = [
     title: "Use AI",
     desc: "Gunakan AI untuk menulis, meriset, merangkum, dan bekerja.",
     href: "/events?category=ai_update",
-    icon: Sparkles,
+    icon: PenTool,
     tint: "bg-soft-apricot text-tangerine-deep",
   },
   {

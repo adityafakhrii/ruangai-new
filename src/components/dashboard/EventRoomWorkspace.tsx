@@ -15,7 +15,6 @@ import {
   Lock,
   MapPin,
   PlayCircle,
-  Sparkles,
   Star,
   Ticket,
   Video,
@@ -665,12 +664,8 @@ export function EventRoomWorkspace({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="flex items-center gap-2 text-base font-bold text-charcoal-ink">
-                          <Sparkles
-                            className="h-4 w-4 shrink-0 text-cerulean-deep"
-                            aria-hidden="true"
-                          />
-                          <span>{item.title}</span>
+                        <h2 className="text-base font-bold text-charcoal-ink">
+                          {item.title}
                         </h2>
                         {item.notes ? (
                           <p className="mt-1 text-xs text-slate-body">
@@ -711,7 +706,7 @@ export function EventRoomWorkspace({
             </div>
           ) : (
             <div className="rounded-xl border border-[#e6e3db] bg-pure-white p-8 text-center">
-              <Sparkles
+              <FileText
                 className="mx-auto h-6 w-6 text-cerulean-deep"
                 strokeWidth={1.75}
                 aria-hidden="true"

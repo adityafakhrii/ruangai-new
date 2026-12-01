@@ -10,7 +10,6 @@ import {
   MapPin,
   MessageCircle,
   Share2,
-  Sparkles,
   Ticket,
 } from "lucide-react";
 import { getAdminParticipantByKey } from "@/lib/admin";
@@ -193,12 +192,9 @@ export default async function AdminParticipantDetailPage({
         </section>
 
         <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6 lg:col-span-5">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-tangerine-deep" aria-hidden="true" />
-            <h2 className="text-base font-bold text-charcoal-ink">
-              Survei penggunaan AI
-            </h2>
-          </div>
+          <h2 className="text-base font-bold text-charcoal-ink">
+            Survei penggunaan AI
+          </h2>
           <p className="mt-1 text-xs text-slate-body">
             Jawaban peserta saat melengkapi profil untuk personalisasi materi belajar.
           </p>
@@ -301,10 +297,8 @@ export default async function AdminParticipantDetailPage({
                         {row.eventFormat === "online" ? "Online" : "Offline"}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex rounded-full bg-[#edf7fc] px-2.5 py-0.5 text-xs font-semibold text-cerulean-deep">
-                        {row.tierName}
-                      </span>
+                    <td className="px-6 py-4 text-sm font-medium text-charcoal-ink whitespace-nowrap">
+                      {row.tierName}
                     </td>
                     <td className="px-6 py-4 tabular-nums font-semibold text-charcoal-ink">
                       {row.registration.ticket_code}
