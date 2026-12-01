@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { readDemoProfile, writeDemoProfile } from "@/lib/demo-store";
+import { clearDemoAdminStore } from "@/lib/admin";
 
 const DEMO_SESSION_COOKIE = "ruangai_mvp_session";
 
@@ -88,6 +89,8 @@ export async function resetDemoStateAction() {
   if (isSupabaseConfigured()) {
     return;
   }
+
+  await clearDemoAdminStore();
 
   const store = await cookies();
   for (const cookieName of ALL_DEMO_COOKIES) {

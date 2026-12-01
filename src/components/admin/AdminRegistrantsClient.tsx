@@ -12,7 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
-import { formatEventDate } from "@/lib/format";
+import { formatEventDate, formatShortOccupation } from "@/lib/format";
 import type { AdminParticipantRecord } from "@/lib/admin";
 
 type SortKey =
@@ -106,7 +106,10 @@ export function AdminRegistrantsClient({
     ).sort((a, b) => a.localeCompare(b, "id"));
     return [
       { value: "all", label: "Semua profesi" },
-      ...unique.map((val) => ({ value: val, label: val })),
+      ...unique.map((val) => ({
+        value: val,
+        label: formatShortOccupation(val),
+      })),
     ];
   }, [participants]);
 
@@ -205,7 +208,9 @@ export function AdminRegistrantsClient({
     return {
       total: filteredAndSorted.length,
       uniqueCities: cityCounts.size,
-      topOccupation: topOcc ? `${topOcc[0]} (${topOcc[1]})` : "-",
+      topOccupation: topOcc
+        ? `${formatShortOccupation(topOcc[0])} (${topOcc[1]})`
+        : "-",
       topCity: topCity ? `${topCity[0]} (${topCity[1]})` : "-",
     };
   }, [filteredAndSorted]);
@@ -528,9 +533,12 @@ export function AdminRegistrantsClient({
                   <td className="px-5 py-4 tabular-nums text-xs text-charcoal-ink whitespace-nowrap">
                     {p.whatsapp}
                   </td>
-                  <td className="px-5 py-4">
-                    <span className="inline-flex rounded-full bg-[#edf7fc] px-2.5 py-0.5 text-xs font-medium text-cerulean-deep">
-                      {p.occupation}
+                  <td className="px-5 py-4 whitespace-nowrap">
+                    <span
+                      title={p.occupation}
+                      className="inline-flex max-w-[165px] items-center truncate rounded-full bg-[#edf7fc] px-2.5 py-1 text-xs font-medium text-cerulean-deep"
+                    >
+                      {formatShortOccupation(p.occupation)}
                     </span>
                   </td>
                   <td className="px-5 py-4 text-sm text-charcoal-ink whitespace-nowrap">

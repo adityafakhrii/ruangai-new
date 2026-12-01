@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { clearDemoAdminStore } from "@/lib/admin";
 
 const ALL_DEMO_COOKIES = [
   "ruangai_mvp_session",
@@ -22,6 +23,8 @@ export async function GET(request: Request) {
       { status: 403 },
     );
   }
+
+  await clearDemoAdminStore();
 
   const redirectUrl = new URL("/", request.url);
   const response = NextResponse.redirect(redirectUrl);

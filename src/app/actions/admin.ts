@@ -146,6 +146,7 @@ export async function saveEventAction(
         benefits: t.benefits,
         includes_materials: t.includes_materials,
         includes_recording: t.includes_recording,
+        is_popular: t.is_popular,
         sort_order: index + 1,
       };
     });
@@ -196,7 +197,9 @@ export async function saveEventAction(
     await writeDemoAdminEvents([nextEvent, ...filtered]);
 
     revalidatePath("/admin", "layout");
+    revalidatePath(`/admin/events/${eventId}`);
     revalidatePath("/events");
+    revalidatePath(`/events/${data.slug}`);
     revalidatePath("/");
     return { eventId };
   }
@@ -283,7 +286,9 @@ export async function saveEventAction(
     }
 
     revalidatePath("/admin", "layout");
+    revalidatePath(`/admin/events/${eventId}`);
     revalidatePath("/events");
+    revalidatePath(`/events/${data.slug}`);
     revalidatePath("/");
     return { eventId };
   } catch (err) {

@@ -30,6 +30,7 @@ import {
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { CustomDateTimeInput } from "@/components/ui/CustomDateTimeInput";
 import { getEventBannerUrl } from "@/lib/event-utils";
+import { formatThousandsId, parseThousandsId } from "@/lib/format";
 import {
   compressImageToWebp,
   formatFileSize,
@@ -101,7 +102,9 @@ interface TierDraft {
   id?: string;
   name: string;
   price: number;
+  priceInput: string;
   quota: number;
+  quotaInput: string;
   benefitsText: string;
   includes_materials: boolean;
   includes_recording: boolean;
@@ -184,7 +187,9 @@ export function EventEditorForm({
         id: t.id,
         name: t.name,
         price: t.price,
+        priceInput: formatThousandsId(t.price),
         quota: t.quota,
+        quotaInput: String(t.quota),
         benefitsText: (t.benefits ?? []).join("\n"),
         includes_materials: t.includes_materials,
         includes_recording: t.includes_recording,
@@ -195,7 +200,9 @@ export function EventEditorForm({
       {
         name: "Reguler",
         price: 79000,
+        priceInput: formatThousandsId(79000),
         quota: 100,
+        quotaInput: "100",
         benefitsText:
           "Akses sesi live interaktif\nMateri PDF lengkap\nRekaman video sesi\nSertifikat partisipasi digital",
         includes_materials: true,
@@ -383,7 +390,9 @@ export function EventEditorForm({
       {
         name: `Paket ${prev.length + 1}`,
         price: 149000,
+        priceInput: formatThousandsId(149000),
         quota: 50,
+        quotaInput: "50",
         benefitsText: "Semua manfaat paket Reguler\nAkses rekaman penuh",
         includes_materials: true,
         includes_recording: true,
@@ -429,8 +438,8 @@ export function EventEditorForm({
         tiers: tiers.map((t) => ({
           id: t.id,
           name: t.name,
-          price: Number(t.price),
-          quota: Number(t.quota),
+          price: parseThousandsId(t.priceInput),
+          quota: Math.max(1, parseThousandsId(t.quotaInput) || t.quota || 1),
           benefits: t.benefitsText
             .split("\n")
             .map((l) => l.trim())
@@ -1030,30 +1039,72 @@ export function EventEditorForm({
                     <label className="block text-xs font-medium text-slate-body">
                       Harga (IDR)
                     </label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1000}
-                      required
-                      value={tier.price}
-                      onChange={(e) =>
-                        updateTier(idx, { price: Number(e.target.value) })
-                      }
-                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                    />
+                    <div className="relative mt-1">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-body">
+                        Rp
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        value={tier.priceInput}
+                        onFocus={(e) => {
+                          if (tier.priceInput === "0") {
+                            e.currentTarget.select();
+                          }
+                        }}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\D/g, "");
+                          if (!raw) {
+                            updateTier(idx, { price: 0, priceInput: "" });
+                            return;
+                          }
+                          const num = parseThousandsId(raw);
+                          updateTier(idx, {
+                            price: num,
+                            priceInput: formatThousandsId(num),
+                          });
+                        }}
+                        onBlur={() => {
+                          if (!tier.priceInput.trim()) {
+                            updateTier(idx, { price: 0, priceInput: "0" });
+                          }
+                        }}
+                        placeholder="0"
+                        className="h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white pl-9 pr-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-body">
                       Kuota kursi
                     </label>
                     <input
-                      type="number"
-                      min={1}
+                      type="text"
+                      inputMode="numeric"
                       required
-                      value={tier.quota}
-                      onChange={(e) =>
-                        updateTier(idx, { quota: Number(e.target.value) })
-                      }
+                      value={tier.quotaInput}
+                      onFocus={(e) => {
+                        if (tier.quotaInput === "0") {
+                          e.currentTarget.select();
+                        }
+                      }}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, "");
+                        if (!raw) {
+                          updateTier(idx, { quota: 1, quotaInput: "" });
+                          return;
+                        }
+                        const num = parseThousandsId(raw);
+                        updateTier(idx, {
+                          quota: num,
+                          quotaInput: String(num),
+                        });
+                      }}
+                      onBlur={() => {
+                        const num = Math.max(1, parseThousandsId(tier.quotaInput));
+                        updateTier(idx, { quota: num, quotaInput: String(num) });
+                      }}
                       className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
                     />
                   </div>

@@ -1,3 +1,6 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -281,7 +284,48 @@ function safeJsonParse<T>(raw: string | undefined, fallback: T): T {
   }
 }
 
+const ADMIN_STORE_FILE = path.join(os.tmpdir(), "ruangai-demo-admin-store.json");
+
+interface LocalDemoAdminStore {
+  events?: AdminEventExtended[];
+  assets?: Record<string, AdminAssetOverride>;
+}
+
+async function readLocalAdminStore(): Promise<LocalDemoAdminStore> {
+  try {
+    const raw = await fs.readFile(ADMIN_STORE_FILE, "utf8");
+    return safeJsonParse<LocalDemoAdminStore>(raw, {});
+  } catch {
+    return {};
+  }
+}
+
+async function writeLocalAdminStore(
+  patch: Partial<LocalDemoAdminStore>,
+): Promise<boolean> {
+  try {
+    const current = await readLocalAdminStore();
+    const next: LocalDemoAdminStore = { ...current, ...patch };
+    await fs.writeFile(ADMIN_STORE_FILE, JSON.stringify(next), "utf8");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function clearDemoAdminStore(): Promise<void> {
+  try {
+    await fs.rm(ADMIN_STORE_FILE, { force: true });
+  } catch {
+    // ignore if file does not exist
+  }
+}
+
 export async function readDemoAdminEvents(): Promise<AdminEventExtended[]> {
+  const fileStore = await readLocalAdminStore();
+  if (Array.isArray(fileStore.events)) {
+    return fileStore.events;
+  }
   const store = await cookies();
   return safeJsonParse<AdminEventExtended[]>(
     store.get(ADMIN_EVENTS_COOKIE)?.value,
@@ -292,18 +336,26 @@ export async function readDemoAdminEvents(): Promise<AdminEventExtended[]> {
 export async function writeDemoAdminEvents(
   events: AdminEventExtended[],
 ): Promise<void> {
-  const store = await cookies();
-  store.set(ADMIN_EVENTS_COOKIE, JSON.stringify(events.slice(0, 10)), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 14,
-  });
+  const sliced = events.slice(0, 30);
+  const wroteFile = await writeLocalAdminStore({ events: sliced });
+  if (!wroteFile) {
+    const store = await cookies();
+    store.set(ADMIN_EVENTS_COOKIE, JSON.stringify(sliced.slice(0, 4)), {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 14,
+    });
+  }
 }
 
 export async function readDemoAdminAssets(): Promise<
   Record<string, AdminAssetOverride>
 > {
+  const fileStore = await readLocalAdminStore();
+  if (fileStore.assets && typeof fileStore.assets === "object") {
+    return fileStore.assets;
+  }
   const store = await cookies();
   return safeJsonParse<Record<string, AdminAssetOverride>>(
     store.get(ADMIN_ASSETS_COOKIE)?.value,
@@ -314,13 +366,16 @@ export async function readDemoAdminAssets(): Promise<
 export async function writeDemoAdminAssets(
   assets: Record<string, AdminAssetOverride>,
 ): Promise<void> {
-  const store = await cookies();
-  store.set(ADMIN_ASSETS_COOKIE, JSON.stringify(assets), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 14,
-  });
+  const wroteFile = await writeLocalAdminStore({ assets });
+  if (!wroteFile) {
+    const store = await cookies();
+    store.set(ADMIN_ASSETS_COOKIE, JSON.stringify(assets), {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 14,
+    });
+  }
 }
 
 export async function readDemoCheckins(): Promise<Record<string, string | null>> {

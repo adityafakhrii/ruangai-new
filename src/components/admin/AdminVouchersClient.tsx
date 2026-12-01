@@ -8,7 +8,11 @@ import {
   toggleVoucherAction,
 } from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
-import { formatCurrencyIdr } from "@/lib/format";
+import {
+  formatCurrencyIdr,
+  formatThousandsId,
+  parseThousandsId,
+} from "@/lib/format";
 import type { AdminVoucherRecord } from "@/lib/vouchers";
 
 const DISCOUNT_TYPE_OPTIONS: Array<SelectOption<"percent" | "fixed">> = [
@@ -43,8 +47,8 @@ export function AdminVouchersClient({
       const res = await createVoucherAction({
         code,
         discount_type: discountType,
-        discount_value: Number(discountValue),
-        max_uses: maxUses.trim() ? Number(maxUses) : null,
+        discount_value: parseThousandsId(discountValue),
+        max_uses: maxUses.trim() ? parseThousandsId(maxUses) : null,
       });
       if (res.error) {
         setError(res.error);
@@ -53,7 +57,9 @@ export function AdminVouchersClient({
       if (res.voucher) {
         setVouchers((prev) => [res.voucher!, ...prev]);
         setCode("");
-        setDiscountValue(discountType === "percent" ? "20" : "25000");
+        setDiscountValue(
+          discountType === "percent" ? "20" : formatThousandsId(25000),
+        );
         setMaxUses("");
         setMessage(`Voucher ${res.voucher.code} berhasil dibuat dan aktif.`);
       }
@@ -136,7 +142,9 @@ export function AdminVouchersClient({
             options={DISCOUNT_TYPE_OPTIONS}
             onChange={(val) => {
               setDiscountType(val);
-              setDiscountValue(val === "percent" ? "20" : "25000");
+              setDiscountValue(
+                val === "percent" ? "20" : formatThousandsId(25000),
+              );
             }}
           />
         </div>
@@ -148,16 +156,52 @@ export function AdminVouchersClient({
           >
             {discountType === "percent" ? "Persen (%) *" : "Nominal (Rp) *"}
           </label>
-          <input
-            id="vch-value"
-            type="number"
-            required
-            min={1}
-            max={discountType === "percent" ? 100 : undefined}
-            value={discountValue}
-            onChange={(e) => setDiscountValue(e.target.value)}
-            className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-          />
+          {discountType === "fixed" ? (
+            <div className="relative mt-1.5">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-body">
+                Rp
+              </span>
+              <input
+                id="vch-value"
+                type="text"
+                inputMode="numeric"
+                required
+                value={discountValue}
+                onFocus={(e) => {
+                  if (discountValue === "0") e.currentTarget.select();
+                }}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, "");
+                  if (!raw) {
+                    setDiscountValue("");
+                    return;
+                  }
+                  setDiscountValue(formatThousandsId(parseThousandsId(raw)));
+                }}
+                placeholder="25.000"
+                className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-9 pr-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+              />
+            </div>
+          ) : (
+            <input
+              id="vch-value"
+              type="text"
+              inputMode="numeric"
+              required
+              value={discountValue}
+              onChange={(e) => {
+                const raw = e.target.value.replace(/\D/g, "");
+                if (!raw) {
+                  setDiscountValue("");
+                  return;
+                }
+                const clamped = Math.min(100, parseThousandsId(raw));
+                setDiscountValue(String(clamped));
+              }}
+              placeholder="20"
+              className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+            />
+          )}
         </div>
 
         <div className="sm:col-span-2">
