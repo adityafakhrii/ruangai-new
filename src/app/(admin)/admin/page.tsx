@@ -14,7 +14,9 @@ import {
   Users,
   Video,
 } from "lucide-react";
+import { PromoBannerForm } from "@/components/admin/PromoBannerForm";
 import { getAdminAnalyticsSummary } from "@/lib/admin";
+import { getPromoBannerConfig } from "@/lib/promo-banner";
 import {
   formatCurrencyIdr,
   formatEventDate,
@@ -27,8 +29,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminOverviewPage() {
-  const { events, registrants, kpis, categorySplit } =
-    await getAdminAnalyticsSummary();
+  const [{ events, registrants, kpis, categorySplit }, promoBanner] =
+    await Promise.all([getAdminAnalyticsSummary(), getPromoBannerConfig()]);
 
   const publishedEvents = events
     .filter((ev) => ev.status === "published")
@@ -85,6 +87,8 @@ export default async function AdminOverviewPage() {
           <span>Buat event baru</span>
         </Link>
       </div>
+
+      <PromoBannerForm initialConfig={promoBanner} />
 
       {/* Top 4 KPI Cards — Event-First, Single Compact Revenue Card */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

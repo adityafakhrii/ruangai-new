@@ -23,6 +23,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HeroAmbientCanvas } from "@/components/motion/HeroAmbientCanvas";
 import { LandingMotionChoreographer } from "@/components/motion/LandingMotionChoreographer";
 import { getPublishedEvents } from "@/lib/events";
+import { getPromoBannerConfig } from "@/lib/promo-banner";
 import { getLowestTierPrice } from "@/lib/event-utils";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import { getAuthStatus } from "@/lib/auth-status";
@@ -71,9 +72,10 @@ const MENTOR_IMAGES = [
 ];
 
 export default async function HomePage() {
-  const [{ events }, auth] = await Promise.all([
+  const [{ events }, auth, promoBanner] = await Promise.all([
     getPublishedEvents(),
     getAuthStatus(),
+    getPromoBannerConfig(),
   ]);
 
   const webinarAndBootcamp = events
@@ -95,13 +97,33 @@ export default async function HomePage() {
   return (
     <SmoothScroll>
       <div className="min-h-screen bg-warm-alabaster">
-        {/* Top Announcement Strip (v7 layout in RuangAI Cerulean Deep) */}
-        <div className="bg-cerulean-deep px-4 py-2 text-center text-xs text-[#eaf6fb]">
-          Event online dan workshop tatap muka AI yang praktis —{" "}
-          <strong className="font-semibold text-[#FFE4D7]">
-            mulai dari kebutuhanmu, bukan dari rumitnya teknologi.
-          </strong>
-        </div>
+        {/* Top Admin-Managed Promo & Discount Strip */}
+        {promoBanner.enabled && promoBanner.text ? (
+          <div className="bg-cerulean-deep px-4 py-2 text-center text-xs text-[#eaf6fb] sm:text-[13px]">
+            <span>{promoBanner.text}</span>
+            {promoBanner.link_url ? (
+              promoBanner.link_url.startsWith("/") ? (
+                <Link
+                  href={promoBanner.link_url}
+                  className="ml-2 inline-flex items-center gap-1 font-semibold text-[#FFE4D7] underline hover:text-pure-white"
+                >
+                  <span>{promoBanner.link_label || "Lihat promo"}</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+              ) : (
+                <a
+                  href={promoBanner.link_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-2 inline-flex items-center gap-1 font-semibold text-[#FFE4D7] underline hover:text-pure-white"
+                >
+                  <span>{promoBanner.link_label || "Lihat promo"}</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )
+            ) : null}
+          </div>
+        ) : null}
 
         <SiteHeader
           isSignedIn={auth.isSignedIn}

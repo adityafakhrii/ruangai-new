@@ -24,6 +24,10 @@ import {
   readDemoRegistrations,
   writeDemoCertificates,
 } from "@/lib/demo-store";
+import {
+  writeDemoPromoBanner,
+  type PromoBannerConfig,
+} from "@/lib/promo-banner";
 import type { EventTier } from "@/types/database";
 
 const TierSchema = z.object({
@@ -557,6 +561,67 @@ export async function toggleCheckInAction(
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : "Gagal memperbarui check-in.",
+    };
+  }
+}
+
+const PromoBannerSchema = z.object({
+  enabled: z.boolean(),
+  text: z.string().trim().max(220, "Teks promo maksimal 220 karakter."),
+  link_label: z.string().trim().max(60, "Label link maksimal 60 karakter."),
+  link_url: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(
+      (val) =>
+        val === "" ||
+        val.startsWith("/") ||
+        val.startsWith("https://") ||
+        val.startsWith("http://"),
+      "URL harus diawali /, https://, atau http://",
+    ),
+});
+
+export async function savePromoBannerAction(
+  input: PromoBannerConfig,
+): Promise<{ ok?: true; error?: string }> {
+  const parsed = PromoBannerSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Data banner promo tidak valid.",
+    };
+  }
+
+  if (parsed.data.enabled && !parsed.data.text) {
+    return { error: "Tuliskan teks info promo atau diskon terlebih dahulu." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    await writeDemoPromoBanner(parsed.data);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin");
+    return { ok: true };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { error } = await supabase.from("site_settings").upsert(
+      {
+        key: "promo_banner",
+        value: parsed.data,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "key" },
+    );
+    if (error) return { error: error.message };
+    revalidatePath("/", "layout");
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error ? err.message : "Gagal menyimpan banner promo.",
     };
   }
 }
