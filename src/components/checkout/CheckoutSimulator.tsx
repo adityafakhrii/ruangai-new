@@ -278,35 +278,41 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 tabular-nums text-charcoal-ink">
-                <div className="text-center">
+              <div className="grid grid-cols-[auto_auto_auto_auto_auto_auto_auto] items-start gap-2 tabular-nums text-charcoal-ink">
+                <div className="min-w-[30px] text-center">
                   <span className="block text-xl font-extrabold leading-none">
                     00
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Hari
                   </span>
                 </div>
-                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
-                <div className="text-center">
+                <span className="pt-0.5 text-base font-bold leading-none text-cool-stone">
+                  :
+                </span>
+                <div className="min-w-[30px] text-center">
                   <span className="block text-xl font-extrabold leading-none">
                     00
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Jam
                   </span>
                 </div>
-                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
-                <div className="text-center">
+                <span className="pt-0.5 text-base font-bold leading-none text-cool-stone">
+                  :
+                </span>
+                <div className="min-w-[30px] text-center">
                   <span className="block text-xl font-extrabold leading-none">
                     {minsPart}
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Menit
                   </span>
                 </div>
-                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
-                <div className="text-center">
+                <span className="pt-0.5 text-base font-bold leading-none text-cool-stone">
+                  :
+                </span>
+                <div className="min-w-[30px] text-center">
                   <span
                     className={`block text-xl font-extrabold leading-none ${
                       isTimerZero ? "text-slate-body" : "text-vibrant-tangerine"
@@ -314,7 +320,7 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                   >
                     {secsPart}
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Detik
                   </span>
                 </div>

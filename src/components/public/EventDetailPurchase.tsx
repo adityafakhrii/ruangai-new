@@ -467,39 +467,45 @@ export function EventDetailPurchase({
                   ? "Diskon berakhir dalam"
                   : "Pendaftaran ditutup dalam"}
               </p>
-              <div className="mt-1 flex items-center gap-1.5 tabular-nums text-charcoal-ink">
+              <div className="mt-2 grid w-full grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-start gap-1 tabular-nums text-charcoal-ink">
                 <div className="text-center">
-                  <span className="block text-lg font-extrabold leading-none">
+                  <span className="block text-xl font-extrabold leading-none">
                     00
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Hari
                   </span>
                 </div>
-                <span className="pb-2 text-sm font-bold text-tangerine-deep">:</span>
+                <span className="pt-0.5 text-base font-bold leading-none text-tangerine-deep">
+                  :
+                </span>
                 <div className="text-center">
-                  <span className="block text-lg font-extrabold leading-none">
+                  <span className="block text-xl font-extrabold leading-none">
                     00
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Jam
                   </span>
                 </div>
-                <span className="pb-2 text-sm font-bold text-tangerine-deep">:</span>
+                <span className="pt-0.5 text-base font-bold leading-none text-tangerine-deep">
+                  :
+                </span>
                 <div className="text-center">
-                  <span className="block text-lg font-extrabold leading-none">
+                  <span className="block text-xl font-extrabold leading-none">
                     {gimmickMins}
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Menit
                   </span>
                 </div>
-                <span className="pb-2 text-sm font-bold text-tangerine-deep">:</span>
+                <span className="pt-0.5 text-base font-bold leading-none text-tangerine-deep">
+                  :
+                </span>
                 <div className="text-center">
-                  <span className="block text-lg font-extrabold leading-none text-vibrant-tangerine">
+                  <span className="block text-xl font-extrabold leading-none text-vibrant-tangerine">
                     {gimmickSecs}
                   </span>
-                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
                     Detik
                   </span>
                 </div>
