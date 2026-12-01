@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { getAuthStatus } from "@/lib/auth-status";
@@ -88,11 +88,31 @@ export default async function AboutPage() {
             </div>
             <div className="space-y-5 text-base leading-[1.8] text-slate-body lg:col-span-7">
               <p>
-                Sebelum RuangAI ada, tim CODEPOLITAN sudah lebih dulu mendampingi ratusan ribu pembelajar teknologi di Indonesia sejak 2016. Dari perjalanan itu kami melihat satu pola yang sama: orang tidak butuh istilah teknis yang rumit, mereka butuh contoh nyata yang bisa langsung dicoba.
+                Sebelum RuangAI ada, tim{" "}
+                <a
+                  href="https://codepolitan.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-cerulean-deep underline decoration-cerulean-sky underline-offset-4 transition-colors hover:text-charcoal-ink"
+                >
+                  CODEPOLITAN
+                </a>{" "}
+                sudah lebih dulu mendampingi ratusan ribu pembelajar teknologi di Indonesia sejak 2016. Dari perjalanan itu kami melihat satu pola yang sama: orang tidak butuh istilah teknis yang rumit, mereka butuh contoh nyata yang bisa langsung dicoba.
               </p>
               <p>
                 Itulah alasan setiap sesi RuangAI selalu dimulai dari masalah sehari-hari. Mulai dari merapikan pekerjaan kantor, menyiapkan bahan ajar, sampai memasarkan produk usaha, semuanya dipandu pelan-pelan langkah demi langkah.
               </p>
+              <div className="pt-1">
+                <a
+                  href="https://codepolitan.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#dce1e7] bg-warm-alabaster px-4 py-2 text-sm font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-pure-white hover:text-charcoal-ink"
+                >
+                  <span>Kunjungi codepolitan.com</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -103,13 +123,19 @@ export default async function AboutPage() {
             Empat pegangan kami di setiap sesi belajar
           </h2>
 
-          <div className="mt-10 grid gap-8 border-t border-[#e6e3db] pt-10 md:grid-cols-2">
-            {PRINCIPLES.map((item) => (
-              <div key={item.title}>
-                <h3 className="text-lg font-semibold leading-snug text-charcoal-ink">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PRINCIPLES.map((item, idx) => (
+              <div
+                key={item.title}
+                className="flex h-full flex-col rounded-2xl border border-[#e3e0d8] bg-pure-white p-6 shadow-[0_4px_16px_rgba(34,44,52,0.03)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-cerulean-sky/70 hover:shadow-[0_14px_30px_rgba(45,110,142,0.08)]"
+              >
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-soft-mist text-xs font-bold tabular-nums text-cerulean-deep">
+                  0{idx + 1}
+                </span>
+                <h3 className="mt-4 min-h-[3.25rem] text-lg font-semibold leading-snug text-charcoal-ink">
                   {item.title}
                 </h3>
-                <p className="mt-2.5 max-w-[54ch] text-[15px] leading-[1.7] text-slate-body">
+                <p className="mt-2.5 text-[15px] leading-[1.7] text-slate-body">
                   {item.body}
                 </p>
               </div>
