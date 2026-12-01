@@ -1,20 +1,75 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import {
+  Award,
+  CalendarCheck,
+  CheckCircle2,
+  Compass,
+  ShieldCheck,
+} from "lucide-react";
 import { updateProfileAction } from "@/app/actions/participant";
+import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import type { DemoProfile } from "@/lib/demo-store";
 
-export function ProfileForm({ initialProfile }: { initialProfile: DemoProfile }) {
+const POPULAR_PROFESSIONS = [
+  "Software Engineer / Developer",
+  "Product Manager",
+  "UI/UX Designer",
+  "Content Creator & Digital Marketer",
+  "Data Analyst / AI Enthusiast",
+  "Pelaku Usaha / UMKM / Founder",
+  "Mahasiswa / Pelajar",
+  "Dosen / Guru / Pendidik",
+  "Tim Operasional / HR / Admin",
+] as const;
+
+const OTHER_VALUE = "__other__";
+
+const PROFESSION_OPTIONS: Array<SelectOption<string>> = [
+  ...POPULAR_PROFESSIONS.map((label) => ({ value: label, label })),
+  { value: OTHER_VALUE, label: "Lainnya (tulis sendiri)" },
+];
+
+interface ProfileFormProps {
+  initialProfile: DemoProfile;
+  registeredCount?: number;
+  certificatesCount?: number;
+}
+
+export function ProfileForm({
+  initialProfile,
+  registeredCount = 0,
+  certificatesCount = 0,
+}: ProfileFormProps) {
+  const initialIsPreset = POPULAR_PROFESSIONS.includes(
+    initialProfile.occupation as (typeof POPULAR_PROFESSIONS)[number],
+  );
+
   const [certificateName, setCertificateName] = useState(
     initialProfile.certificate_name,
   );
   const [whatsapp, setWhatsapp] = useState(initialProfile.whatsapp_number);
-  const [occupation, setOccupation] = useState(initialProfile.occupation);
+  const [selectedProfession, setSelectedProfession] = useState<string>(
+    initialIsPreset
+      ? initialProfile.occupation
+      : initialProfile.occupation
+        ? OTHER_VALUE
+        : POPULAR_PROFESSIONS[0],
+  );
+  const [customOccupation, setCustomOccupation] = useState(
+    initialIsPreset ? "" : initialProfile.occupation,
+  );
   const [organization, setOrganization] = useState(initialProfile.organization);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  const resolvedOccupation =
+    selectedProfession === OTHER_VALUE
+      ? customOccupation.trim()
+      : selectedProfession;
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,11 +77,16 @@ export function ProfileForm({ initialProfile }: { initialProfile: DemoProfile })
     setError(null);
     setSaved(false);
 
+    if (selectedProfession === OTHER_VALUE && !customOccupation.trim()) {
+      setError("Tuliskan profesi atau peranmu terlebih dahulu.");
+      return;
+    }
+
     startTransition(async () => {
       const res = await updateProfileAction({
         certificate_name: certificateName,
         whatsapp_number: whatsapp,
-        occupation,
+        occupation: resolvedOccupation,
         organization,
       });
       if (res.error) {
@@ -38,155 +98,251 @@ export function ProfileForm({ initialProfile }: { initialProfile: DemoProfile })
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="mt-8 space-y-5 rounded-lg border border-[#e6e3db] bg-pure-white p-6"
-    >
-      <div>
-        <label
-          htmlFor="profile-email"
-          className="block text-sm font-medium text-charcoal-ink"
-        >
-          Email akun Google
-        </label>
-        <input
-          id="profile-email"
-          type="email"
-          value={initialProfile.email}
-          disabled
-          className="mt-1.5 h-11 w-full cursor-not-allowed rounded-sm border border-[#e6e3db] bg-warm-alabaster px-3.5 text-sm text-slate-body"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="certificate-name"
-          className="block text-sm font-medium text-charcoal-ink"
-        >
-          Nama lengkap tercetak di sertifikat{" "}
-          <span aria-hidden="true" className="text-status-danger">
-            *
-          </span>
-        </label>
-        <p id="cert-name-hint" className="mt-1 text-xs text-slate-body">
-          Nama ini akan otomatis tampil pada setiap sertifikat partisipasi PDF yang kamu unduh.
-        </p>
-        <input
-          id="certificate-name"
-          name="certificate_name"
-          type="text"
-          required
-          minLength={2}
-          maxLength={100}
-          autoComplete="name"
-          aria-describedby="cert-name-hint"
-          value={certificateName}
-          onChange={(e) => {
-            setCertificateName(e.target.value);
-            if (saved) setSaved(false);
-          }}
-          className="mt-1.5 h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink transition-colors focus:border-cerulean-deep focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="whatsapp-number"
-          className="block text-sm font-medium text-charcoal-ink"
-        >
-          Nomor WhatsApp aktif
-        </label>
-        <input
-          id="whatsapp-number"
-          name="whatsapp_number"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="081234567890"
-          value={whatsapp}
-          onChange={(e) => {
-            setWhatsapp(e.target.value);
-            if (saved) setSaved(false);
-          }}
-          className="mt-1.5 h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white px-3.5 text-sm tabular-nums text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
-        />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
+      {/* Left 7 Cols: Profile & Certificate Settings Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5 rounded-xl border border-[#e6e3db] bg-pure-white p-6 sm:p-7 lg:col-span-7"
+      >
         <div>
           <label
-            htmlFor="profile-occupation"
+            htmlFor="profile-email"
             className="block text-sm font-medium text-charcoal-ink"
           >
-            Profesi atau peran
+            Email akun Google
           </label>
           <input
-            id="profile-occupation"
-            name="occupation"
-            type="text"
-            maxLength={80}
-            placeholder="Contoh: Product Manager"
-            value={occupation}
-            onChange={(e) => {
-              setOccupation(e.target.value);
-              if (saved) setSaved(false);
-            }}
-            className="mt-1.5 h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
+            id="profile-email"
+            type="email"
+            value={initialProfile.email}
+            disabled
+            className="mt-1.5 h-11 w-full cursor-not-allowed rounded-[10px] border border-[#e6e3db] bg-warm-alabaster px-3.5 text-sm text-slate-body"
           />
         </div>
 
         <div>
           <label
-            htmlFor="profile-organization"
+            htmlFor="certificate-name"
             className="block text-sm font-medium text-charcoal-ink"
           >
-            Instansi atau perusahaan
+            Nama lengkap tercetak di sertifikat{" "}
+            <span aria-hidden="true" className="text-status-danger">
+              *
+            </span>
           </label>
+          <p id="cert-name-hint" className="mt-1 text-xs text-slate-body">
+            Nama ini akan otomatis tampil pada setiap sertifikat partisipasi PDF yang kamu unduh.
+          </p>
           <input
-            id="profile-organization"
-            name="organization"
+            id="certificate-name"
+            name="certificate_name"
             type="text"
+            required
+            minLength={2}
             maxLength={100}
-            autoComplete="organization"
-            placeholder="Opsional"
-            value={organization}
+            autoComplete="name"
+            aria-describedby="cert-name-hint"
+            value={certificateName}
             onChange={(e) => {
-              setOrganization(e.target.value);
+              setCertificateName(e.target.value);
               if (saved) setSaved(false);
             }}
-            className="mt-1.5 h-11 w-full rounded-sm border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
+            className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
           />
         </div>
-      </div>
 
-      {error ? (
-        <p
-          role="alert"
-          className="rounded-sm bg-status-danger-bg px-3.5 py-2.5 text-sm text-status-danger"
-        >
-          {error}
-        </p>
-      ) : null}
+        <div>
+          <label
+            htmlFor="whatsapp-number"
+            className="block text-sm font-medium text-charcoal-ink"
+          >
+            Nomor WhatsApp aktif
+          </label>
+          <input
+            id="whatsapp-number"
+            name="whatsapp_number"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="081234567890"
+            value={whatsapp}
+            onChange={(e) => {
+              setWhatsapp(e.target.value);
+              if (saved) setSaved(false);
+            }}
+            className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm tabular-nums text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+          />
+        </div>
 
-      {saved ? (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-sm bg-status-success-bg px-3.5 py-2.5 text-sm font-medium text-status-success"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Profil dan nama sertifikat berhasil disimpan.</span>
-        </p>
-      ) : null}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <CustomSelect
+              id="profile-occupation-select"
+              label="Profesi atau peran"
+              value={selectedProfession}
+              options={PROFESSION_OPTIONS}
+              onChange={(val) => {
+                setSelectedProfession(val);
+                if (saved) setSaved(false);
+              }}
+            />
 
-      <div className="pt-2">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="inline-flex h-11 items-center justify-center rounded-sm bg-cerulean-deep px-5 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
-        >
-          {isPending ? "Menyimpan..." : "Simpan perubahan"}
-        </button>
-      </div>
-    </form>
+            {selectedProfession === OTHER_VALUE ? (
+              <input
+                id="profile-occupation-custom"
+                name="occupation"
+                type="text"
+                maxLength={80}
+                required
+                placeholder="Tulis profesi atau peranmu"
+                value={customOccupation}
+                onChange={(e) => {
+                  setCustomOccupation(e.target.value);
+                  if (saved) setSaved(false);
+                }}
+                className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor="profile-organization"
+              className="block text-sm font-medium text-charcoal-ink"
+            >
+              Instansi atau perusahaan
+            </label>
+            <input
+              id="profile-organization"
+              name="organization"
+              type="text"
+              maxLength={100}
+              autoComplete="organization"
+              placeholder="Opsional"
+              value={organization}
+              onChange={(e) => {
+                setOrganization(e.target.value);
+                if (saved) setSaved(false);
+              }}
+              className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+            />
+          </div>
+        </div>
+
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-lg bg-status-danger-bg px-3.5 py-2.5 text-sm text-status-danger"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        {saved ? (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-lg bg-status-success-bg px-3.5 py-2.5 text-sm font-medium text-status-success"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Profil dan nama sertifikat berhasil disimpan.</span>
+          </p>
+        ) : null}
+
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={isPending}
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+          >
+            {isPending ? "Menyimpan..." : "Simpan perubahan"}
+          </button>
+        </div>
+      </form>
+
+      {/* Right 5 Cols: Live Certificate Preview & Account Summary */}
+      <aside className="space-y-5 lg:col-span-5">
+        <div className="rounded-xl border border-[#cde1ec] bg-pure-white p-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cerulean-deep">
+              <Award className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>Pratinjau nama sertifikat</span>
+            </span>
+            <span className="rounded-full bg-soft-mist px-2.5 py-0.5 text-[11px] font-semibold text-cerulean-deep">
+              Otomatis A4 PDF
+            </span>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-cerulean-sky/60 bg-warm-alabaster p-5">
+            <p className="text-[11px] font-semibold text-tangerine-deep">
+              Sertifikat Partisipasi · RuangAI by CODEPOLITAN
+            </p>
+            <p className="mt-3 text-xs text-slate-body">Diberikan kepada</p>
+            <p className="mt-1 break-words font-display text-xl font-bold tracking-tight text-charcoal-ink">
+              {certificateName.trim() || "Nama Lengkap Peserta"}
+            </p>
+            <p className="mt-2 text-xs text-slate-body">
+              {resolvedOccupation || "Pembelajar AI"}
+              {organization.trim() ? ` · ${organization.trim()}` : ""}
+            </p>
+          </div>
+
+          <p className="mt-3 text-xs leading-relaxed text-slate-body">
+            Periksa kembali ejaan nama beserta gelar sebelum mengunduh sertifikat event.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#e6e3db] bg-pure-white p-6">
+          <h2 className="text-base font-semibold text-charcoal-ink">
+            Ringkasan akun belajar
+          </h2>
+
+          <dl className="mt-4 space-y-3 border-y border-whisper-border py-4 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="inline-flex items-center gap-2 text-slate-body">
+                <ShieldCheck className="h-4 w-4 text-status-success" aria-hidden="true" />
+                <span>Status akun</span>
+              </dt>
+              <dd className="font-semibold text-status-success">
+                Google terhubung
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="inline-flex items-center gap-2 text-slate-body">
+                <CalendarCheck className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
+                <span>Event terdaftar</span>
+              </dt>
+              <dd className="tabular-nums font-semibold text-charcoal-ink">
+                {registeredCount} event
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="inline-flex items-center gap-2 text-slate-body">
+                <Award className="h-4 w-4 text-vibrant-tangerine" aria-hidden="true" />
+                <span>Sertifikat siap</span>
+              </dt>
+              <dd className="tabular-nums font-semibold text-charcoal-ink">
+                {certificatesCount} sertifikat
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#dce1e7] bg-pure-white px-4 py-2 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
+            >
+              Lihat event saya
+            </Link>
+            <Link
+              href="/events"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-soft-mist px-4 py-2 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
+            >
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Cari jadwal event</span>
+            </Link>
+          </div>
+        </div>
+      </aside>
+    </div>
   );
 }

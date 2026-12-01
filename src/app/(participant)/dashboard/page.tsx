@@ -69,7 +69,7 @@ export default async function ParticipantDashboardPage() {
         </div>
         <Link
           href="/events"
-          className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+          className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
         >
           Cari event lainnya
         </Link>

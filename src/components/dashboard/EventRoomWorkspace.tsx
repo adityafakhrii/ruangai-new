@@ -6,6 +6,7 @@ import {
   Award,
   CalendarPlus,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
@@ -13,12 +14,20 @@ import {
   Lock,
   MapPin,
   PlayCircle,
+  Star,
   Ticket,
   Video,
 } from "lucide-react";
-import { unlockDemoCertificateAction } from "@/app/actions/participant";
+import {
+  submitEventFeedbackAction,
+  unlockDemoCertificateAction,
+} from "@/app/actions/participant";
 import { formatEventDate, formatEventTime } from "@/lib/format";
-import type { CertificateRecord, EventRoomData } from "@/types/database";
+import type {
+  CertificateRecord,
+  EventFeedbackRecord,
+  EventRoomData,
+} from "@/types/database";
 
 type RoomTabId = "access" | "materials" | "recordings" | "certificate";
 
@@ -53,9 +62,20 @@ export function EventRoomWorkspace({
   const [certificate, setCertificate] = useState<CertificateRecord | null>(
     room.certificate,
   );
+  const [feedback, setFeedback] = useState<EventFeedbackRecord | null>(
+    room.feedback,
+  );
+  const [rating, setRating] = useState<number>(room.feedback?.rating ?? 5);
+  const [hoverRating, setHoverRating] = useState<number>(0);
+  const [takeaway, setTakeaway] = useState<string>(room.feedback?.takeaway ?? "");
+  const [improvement, setImprovement] = useState<string>(
+    room.feedback?.improvement ?? "",
+  );
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [certError, setCertError] = useState<string | null>(null);
   const [isUnlocking, startUnlock] = useTransition();
+  const [isSubmittingFeedback, startFeedback] = useTransition();
 
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const isOnline = room.event.format === "online";
@@ -102,6 +122,28 @@ export function EventRoomWorkspace({
       }
       if ("certificate" in res && res.certificate) {
         setCertificate(res.certificate);
+      }
+    });
+  }
+
+  function handleFeedbackSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isSubmittingFeedback) return;
+    setFeedbackError(null);
+
+    startFeedback(async () => {
+      const res = await submitEventFeedbackAction({
+        registrationId: room.registration.id,
+        rating,
+        takeaway,
+        improvement,
+      });
+      if ("error" in res && res.error) {
+        setFeedbackError(res.error);
+        return;
+      }
+      if ("feedback" in res && res.feedback) {
+        setFeedback(res.feedback);
       }
     });
   }
@@ -223,7 +265,7 @@ export function EventRoomWorkspace({
 
                     <a
                       href={`/api/registrations/${room.registration.id}/ics`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-sm border border-[#dcdfe4] bg-pure-white px-4 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
                     >
                       <CalendarPlus
                         className="h-4 w-4"
@@ -309,7 +351,7 @@ export function EventRoomWorkspace({
                       href={room.event.maps_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
                     >
                       <span>Buka Google Maps</span>
                       <ExternalLink
@@ -322,7 +364,7 @@ export function EventRoomWorkspace({
 
                   <a
                     href={`/api/registrations/${room.registration.id}/ics`}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-[#dcdfe4] bg-pure-white px-4 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
                   >
                     <CalendarPlus
                       className="h-4 w-4"
@@ -391,7 +433,7 @@ export function EventRoomWorkspace({
 
                   <a
                     href={`/api/materials/${material.id}/download`}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
                   >
                     <Download
                       className="h-4 w-4"
@@ -526,7 +568,7 @@ export function EventRoomWorkspace({
         </div>
       </div>
 
-      {/* Tab 4: Participation Certificate */}
+      {/* Tab 4: Participation Certificate (Gated by Short Star Feedback) */}
       <div
         role="tabpanel"
         aria-labelledby="room-tab-certificate"
@@ -534,84 +576,218 @@ export function EventRoomWorkspace({
       >
         <div className="pt-6">
           {certificate ? (
-            <div className="rounded-lg border border-[#cde1ec] bg-pure-white p-6 sm:p-8">
-              {/* Editorial Certificate Preview Sheet */}
-              <div className="rounded-md border border-cerulean-sky/60 bg-warm-alabaster p-6 sm:p-8">
-                <p className="text-xs font-semibold text-tangerine-deep">
-                  Sertifikat Partisipasi · RuangAI by CODEPOLITAN
-                </p>
-                <p className="mt-4 text-xs text-slate-body">Diberikan kepada</p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-charcoal-ink sm:text-3xl">
-                  {certificate.recipient_name}
-                </h2>
-                <p className="mt-3 text-sm text-slate-body">
-                  Atas partisipasi aktif sebagai peserta pada{" "}
-                  <span className="font-semibold text-charcoal-ink">
-                    {room.event.title}
-                  </span>
-                  .
-                </p>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e3db] pt-4 text-xs text-slate-body">
-                  <span className="tabular-nums font-semibold text-cerulean-deep">
-                    No. {certificate.certificate_code}
-                  </span>
+            !feedback ? (
+              <form
+                onSubmit={handleFeedbackSubmit}
+                className="rounded-xl border border-[#cde1ec] bg-pure-white p-6 sm:p-8"
+              >
+                <div className="max-w-[600px]">
+                  <p className="text-xs font-semibold text-cerulean-deep">
+                    Langkah terakhir sebelum unduh sertifikat
+                  </p>
+                  <h2 className="mt-1.5 text-xl font-bold tracking-tight text-charcoal-ink">
+                    Bagikan feedback singkatmu tentang sesi ini
+                  </h2>
+                  <p className="mt-1.5 text-sm text-slate-body">
+                    Penilaianmu membantu tim RuangAI meningkatkan kualitas materi dan pembicara pada event berikutnya.
+                  </p>
+
+                  {/* 1-5 Star Rating */}
+                  <div className="mt-6">
+                    <span className="block text-sm font-medium text-charcoal-ink">
+                      Seberapa bermanfaat sesi ini untukmu? *
+                    </span>
+                    <div
+                      className="mt-2.5 flex items-center gap-2"
+                      role="radiogroup"
+                      aria-label="Penilaian bintang 1 sampai 5"
+                    >
+                      {[1, 2, 3, 4, 5].map((starValue) => {
+                        const activeStar = (hoverRating || rating) >= starValue;
+                        return (
+                          <button
+                            key={starValue}
+                            type="button"
+                            role="radio"
+                            aria-checked={rating === starValue}
+                            aria-label={`${starValue} bintang`}
+                            onMouseEnter={() => setHoverRating(starValue)}
+                            onMouseLeave={() => setHoverRating(0)}
+                            onClick={() => setRating(starValue)}
+                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e6e3db] bg-warm-alabaster/70 transition-transform duration-150 hover:scale-105"
+                          >
+                            <Star
+                              className={`h-5 w-5 transition-colors ${
+                                activeStar
+                                  ? "fill-vibrant-tangerine text-vibrant-tangerine"
+                                  : "text-cool-stone"
+                              }`}
+                              strokeWidth={1.75}
+                            />
+                          </button>
+                        );
+                      })}
+                      <span className="ml-2 text-xs font-semibold text-slate-body tabular-nums">
+                        {rating}/5
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Short Required Question */}
+                  <div className="mt-5">
+                    <label
+                      htmlFor="feedback-takeaway"
+                      className="block text-sm font-medium text-charcoal-ink"
+                    >
+                      Apa hal paling bermanfaat yang kamu dapatkan dari event ini? *
+                    </label>
+                    <textarea
+                      id="feedback-takeaway"
+                      required
+                      minLength={4}
+                      maxLength={500}
+                      rows={3}
+                      value={takeaway}
+                      onChange={(e) => setTakeaway(e.target.value)}
+                      placeholder="Contoh: Jadi paham cara menyusun prompt yang rapi untuk merangkum dokumen kerja."
+                      className="mt-1.5 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                    />
+                  </div>
+
+                  {/* Optional Improvement */}
+                  <div className="mt-4">
+                    <label
+                      htmlFor="feedback-improvement"
+                      className="block text-sm font-medium text-charcoal-ink"
+                    >
+                      Saran singkat untuk event berikutnya (opsional)
+                    </label>
+                    <input
+                      id="feedback-improvement"
+                      type="text"
+                      maxLength={500}
+                      value={improvement}
+                      onChange={(e) => setImprovement(e.target.value)}
+                      placeholder="Contoh: Perbanyak sesi demo studi kasus langsung"
+                      className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                    />
+                  </div>
+
+                  {feedbackError ? (
+                    <p
+                      role="alert"
+                      className="mt-4 rounded-lg bg-status-danger-bg px-3.5 py-2.5 text-sm text-status-danger"
+                    >
+                      {feedbackError}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-6">
+                    <button
+                      type="submit"
+                      disabled={isSubmittingFeedback}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:opacity-70"
+                    >
+                      <Award className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        {isSubmittingFeedback
+                          ? "Membuka sertifikat..."
+                          : "Kirim feedback & buka sertifikat"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            ) : (
+              <div className="rounded-xl border border-[#cde1ec] bg-pure-white p-6 sm:p-8">
+                <p
+                  role="status"
+                  className="mb-5 inline-flex items-center gap-2 rounded-full bg-status-success-bg px-3.5 py-1.5 text-xs font-semibold text-status-success"
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
-                    Diterbitkan {formatEventDate(certificate.issued_at)}
+                    Terima kasih atas feedback ({feedback.rating}/5 bintang). Sertifikatmu siap diunduh.
                   </span>
+                </p>
+
+                {/* Editorial Certificate Preview Sheet */}
+                <div className="rounded-xl border border-cerulean-sky/60 bg-warm-alabaster p-6 sm:p-8">
+                  <p className="text-xs font-semibold text-tangerine-deep">
+                    Sertifikat Partisipasi · RuangAI by CODEPOLITAN
+                  </p>
+                  <p className="mt-4 text-xs text-slate-body">Diberikan kepada</p>
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-charcoal-ink sm:text-3xl">
+                    {certificate.recipient_name}
+                  </h2>
+                  <p className="mt-3 text-sm text-slate-body">
+                    Atas partisipasi aktif sebagai peserta pada{" "}
+                    <span className="font-semibold text-charcoal-ink">
+                      {room.event.title}
+                    </span>
+                    .
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e3db] pt-4 text-xs text-slate-body">
+                    <span className="tabular-nums font-semibold text-cerulean-deep">
+                      No. {certificate.certificate_code}
+                    </span>
+                    <span>
+                      Diterbitkan {formatEventDate(certificate.issued_at)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <a
+                    href={`/api/certificates/${certificate.certificate_code}/pdf`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                  >
+                    <Download
+                      className="h-4 w-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>Unduh sertifikat PDF</span>
+                  </a>
+
+                  <Link
+                    href={`/verify/${certificate.certificate_code}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2.5 text-sm font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
+                  >
+                    <Award
+                      className="h-4 w-4 text-status-success"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>Halaman verifikasi</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyToClipboard(
+                        "verify-link",
+                        `${window.location.origin}/verify/${certificate.certificate_code}`,
+                      )
+                    }
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-transparent px-4 py-2.5 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist/50 hover:text-charcoal-ink"
+                  >
+                    {copiedKey === "verify-link" ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>Link verifikasi disalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                        <span>Salin link verifikasi</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href={`/api/certificates/${certificate.certificate_code}/pdf`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vibrant-tangerine px-5 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
-                >
-                  <Download
-                    className="h-4 w-4"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span>Unduh sertifikat PDF</span>
-                </a>
-
-                <Link
-                  href={`/verify/${certificate.certificate_code}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-[#dcdfe4] bg-pure-white px-4 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
-                >
-                  <Award
-                    className="h-4 w-4 text-status-success"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span>Halaman verifikasi</span>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyToClipboard(
-                      "verify-link",
-                      `${window.location.origin}/verify/${certificate.certificate_code}`,
-                    )
-                  }
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
-                >
-                  {copiedKey === "verify-link" ? (
-                    <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Link verifikasi disalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" aria-hidden="true" />
-                      <span>Salin link verifikasi</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+            )
           ) : (
-            <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-8 text-center">
+            <div className="rounded-xl border border-[#e6e3db] bg-pure-white p-8 text-center">
               <Award
                 className="mx-auto h-7 w-7 text-cerulean-deep"
                 strokeWidth={1.75}
@@ -627,7 +803,7 @@ export function EventRoomWorkspace({
               {certError ? (
                 <p
                   role="alert"
-                  className="mx-auto mt-4 max-w-md rounded-sm bg-status-danger-bg px-3.5 py-2 text-sm text-status-danger"
+                  className="mx-auto mt-4 max-w-md rounded-lg bg-status-danger-bg px-3.5 py-2 text-sm text-status-danger"
                 >
                   {certError}
                 </p>
@@ -636,7 +812,7 @@ export function EventRoomWorkspace({
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/dashboard/profile"
-                  className="inline-flex min-h-10 items-center rounded-sm border border-[#dcdfe4] bg-pure-white px-4 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                  className="inline-flex min-h-11 items-center rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2.5 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
                 >
                   Periksa nama sertifikat
                 </Link>
@@ -646,7 +822,7 @@ export function EventRoomWorkspace({
                     type="button"
                     disabled={isUnlocking}
                     onClick={handleDemoUnlockCertificate}
-                    className="inline-flex min-h-10 items-center rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+                    className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-cerulean-deep px-5 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
                   >
                     {isUnlocking
                       ? "Menerbitkan sertifikat..."

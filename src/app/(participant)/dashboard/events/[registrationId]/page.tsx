@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -12,6 +13,7 @@ import {
   Video,
 } from "lucide-react";
 import { EventRoomWorkspace } from "@/components/dashboard/EventRoomWorkspace";
+import { getEventBannerUrl } from "@/lib/event-utils";
 import { getEventRoomData } from "@/lib/participant";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 
@@ -82,34 +84,47 @@ export default async function ParticipantEventRoomPage({
         </div>
       ) : null}
 
-      {/* Event Room Summary Header */}
-      <section className="mt-5 rounded-lg border border-[#e6e3db] bg-pure-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-whisper-border pb-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-charcoal-ink">
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 rounded-full ${
-                isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
-              }`}
+      {/* Event Room Summary Header with Visual Poster */}
+      <section className="mt-5 rounded-xl border border-[#e6e3db] bg-pure-white p-5 sm:p-6">
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-[#e3e0d8] bg-soft-mist/40 lg:col-span-4">
+            <Image
+              src={getEventBannerUrl(room.event)}
+              alt={room.event.title}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 33vw"
+              className="object-cover"
             />
-            <span>{isOnline ? "Event online" : "Workshop tatap muka"}</span>
-            <span className="text-cool-stone" aria-hidden="true">
-              ·
-            </span>
-            <span className="text-slate-body">Paket {room.tier.name}</span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success-bg px-3 py-1 text-xs font-semibold tabular-nums text-status-success">
-            <Ticket className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>{room.registration.ticket_code}</span>
-          </span>
-        </div>
+          <div className="lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-whisper-border pb-4">
+              <div className="flex items-center gap-2 text-sm font-medium text-charcoal-ink">
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${
+                    isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                  }`}
+                />
+                <span>{isOnline ? "Event online" : "Workshop tatap muka"}</span>
+                <span className="text-cool-stone" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-slate-body">Paket {room.tier.name}</span>
+              </div>
 
-        <h1 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-charcoal-ink sm:text-[28px]">
-          {room.event.title}
-        </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success-bg px-3 py-1 text-xs font-semibold tabular-nums text-status-success">
+                <Ticket className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span>{room.registration.ticket_code}</span>
+              </span>
+            </div>
 
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+            <h1 className="mt-4 text-2xl font-bold tracking-[-0.025em] text-charcoal-ink sm:text-[26px]">
+              {room.event.title}
+            </h1>
+
+            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           <div className="flex items-center gap-2.5">
             <Calendar
               className="h-4 w-4 shrink-0 text-cerulean-deep"
@@ -167,6 +182,8 @@ export default async function ParticipantEventRoomPage({
             {formatRupiah(room.order.total_amount)} · Status lunas
           </p>
         ) : null}
+          </div>
+        </div>
       </section>
 
       <EventRoomWorkspace room={room} ticketQrDataUrl={ticketQrDataUrl} />

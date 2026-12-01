@@ -130,6 +130,14 @@ export interface CertificateRecord {
   issued_at: string;
 }
 
+export interface EventFeedbackRecord {
+  registration_id: string;
+  rating: number;
+  takeaway: string;
+  improvement?: string;
+  submitted_at: string;
+}
+
 export interface EventRoomData {
   registration: RegistrationRecord;
   event: EventRecord & {
@@ -143,6 +151,7 @@ export interface EventRoomData {
   materials: EventMaterialRecord[];
   recordings: EventRecordingRecord[];
   certificate: CertificateRecord | null;
+  feedback: EventFeedbackRecord | null;
   recipientName: string;
   isDemoMode: boolean;
 }

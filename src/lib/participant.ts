@@ -7,13 +7,16 @@ import {
   generateCertificateCode,
   generateDemoId,
   readDemoCertificates,
+  readDemoFeedback,
   readDemoProfile,
   writeDemoCertificates,
+  writeDemoFeedback,
   writeDemoProfile,
   type DemoProfile,
 } from "@/lib/demo-store";
 import type {
   CertificateRecord,
+  EventFeedbackRecord,
   EventMaterialRecord,
   EventRecordingRecord,
   EventRoomData,
@@ -181,9 +184,14 @@ export async function getEventRoomData(
   if (!entry) return null;
 
   if (isDemoMode) {
-    const certs = await readDemoCertificates();
+    const [certs, feedbacks] = await Promise.all([
+      readDemoCertificates(),
+      readDemoFeedback(),
+    ]);
     const cert =
       certs.find((c) => c.registration_id === entry.registration.id) ?? null;
+    const feedback =
+      feedbacks.find((f) => f.registration_id === entry.registration.id) ?? null;
 
     return {
       registration: entry.registration,
@@ -208,6 +216,7 @@ export async function getEventRoomData(
         ? buildDemoRecordings(entry.event.id, entry.event.title)
         : [],
       certificate: cert,
+      feedback,
       recipientName: profile.certificate_name,
       isDemoMode: true,
     };
@@ -248,6 +257,10 @@ export async function getEventRoomData(
       .maybeSingle(),
   ]);
 
+  const feedbacks = await readDemoFeedback();
+  const feedback =
+    feedbacks.find((f) => f.registration_id === entry.registration.id) ?? null;
+
   return {
     registration: entry.registration,
     event: {
@@ -264,9 +277,32 @@ export async function getEventRoomData(
     materials: (materials ?? []) as EventMaterialRecord[],
     recordings: (recordings ?? []) as EventRecordingRecord[],
     certificate: (certificate ?? null) as CertificateRecord | null,
+    feedback,
     recipientName: profile.certificate_name,
     isDemoMode: false,
   };
+}
+
+export async function saveEventFeedback(input: {
+  registrationId: string;
+  rating: number;
+  takeaway: string;
+  improvement?: string;
+}): Promise<{ feedback: EventFeedbackRecord } | { error: string }> {
+  const existing = await readDemoFeedback();
+  const record: EventFeedbackRecord = {
+    registration_id: input.registrationId,
+    rating: input.rating,
+    takeaway: input.takeaway,
+    improvement: input.improvement || undefined,
+    submitted_at: new Date().toISOString(),
+  };
+
+  const filtered = existing.filter(
+    (item) => item.registration_id !== input.registrationId,
+  );
+  await writeDemoFeedback([record, ...filtered]);
+  return { feedback: record };
 }
 
 export async function unlockDemoCertificate(

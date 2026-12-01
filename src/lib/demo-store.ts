@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import crypto from "crypto";
 import type {
   CertificateRecord,
+  EventFeedbackRecord,
   OrderRecord,
   RegistrationRecord,
 } from "@/types/database";
@@ -10,6 +11,7 @@ const ORDERS_COOKIE = "ruangai_mvp_orders";
 const REGS_COOKIE = "ruangai_mvp_regs";
 const PROFILE_COOKIE = "ruangai_mvp_profile";
 const CERTS_COOKIE = "ruangai_mvp_certs";
+const FEEDBACK_COOKIE = "ruangai_mvp_feedback";
 
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 
@@ -134,6 +136,25 @@ export async function writeDemoCertificates(
 ): Promise<void> {
   const store = await cookies();
   store.set(CERTS_COOKIE, JSON.stringify(certs.slice(0, 15)), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+}
+
+export async function readDemoFeedback(): Promise<EventFeedbackRecord[]> {
+  const store = await cookies();
+  return parseCookieArray<EventFeedbackRecord>(
+    store.get(FEEDBACK_COOKIE)?.value,
+  );
+}
+
+export async function writeDemoFeedback(
+  items: EventFeedbackRecord[],
+): Promise<void> {
+  const store = await cookies();
+  store.set(FEEDBACK_COOKIE, JSON.stringify(items.slice(0, 15)), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",

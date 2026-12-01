@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readDemoFeedback } from "@/lib/demo-store";
 import { verifyCertificateByCode } from "@/lib/participant";
 import { generateCertificatePdf } from "@/lib/pdf/generators";
 
@@ -13,6 +14,20 @@ export async function GET(
     return NextResponse.json(
       { error: "Sertifikat tidak ditemukan." },
       { status: 404 },
+    );
+  }
+
+  const feedbacks = await readDemoFeedback();
+  const hasFeedback = feedbacks.some(
+    (item) => item.registration_id === verified.certificate.registration_id,
+  );
+  if (!hasFeedback) {
+    return NextResponse.json(
+      {
+        error:
+          "Silakan isi feedback event terlebih dahulu di ruang event sebelum mengunduh sertifikat.",
+      },
+      { status: 403 },
     );
   }
 

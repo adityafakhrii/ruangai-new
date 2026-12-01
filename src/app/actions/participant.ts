@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  saveEventFeedback,
   saveParticipantProfile,
   unlockDemoCertificate,
 } from "@/lib/participant";
@@ -57,4 +58,41 @@ export async function unlockDemoCertificateAction(registrationId: string) {
   revalidatePath(`/dashboard/events/${registrationId}`);
   revalidatePath("/dashboard");
   return { certificate: res.certificate };
+}
+
+const FeedbackSchema = z.object({
+  registrationId: z.string().min(1),
+  rating: z.coerce
+    .number()
+    .int()
+    .min(1, "Pilih rating bintang 1 sampai 5.")
+    .max(5),
+  takeaway: z
+    .string()
+    .trim()
+    .min(4, "Tuliskan singkat hal paling bermanfaat dari event ini.")
+    .max(500),
+  improvement: z.string().trim().max(500).optional(),
+});
+
+export async function submitEventFeedbackAction(input: {
+  registrationId: string;
+  rating: number;
+  takeaway: string;
+  improvement?: string;
+}) {
+  const parsed = FeedbackSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Isian feedback belum lengkap.",
+    };
+  }
+
+  const res = await saveEventFeedback(parsed.data);
+  if ("error" in res) {
+    return { error: res.error };
+  }
+
+  revalidatePath(`/dashboard/events/${parsed.data.registrationId}`);
+  return { feedback: res.feedback };
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Award, Clock } from "lucide-react";
+import { getEventBannerUrl } from "@/lib/event-utils";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import type {
   EventRecord,
@@ -111,26 +113,42 @@ export function ParticipantEventsBoard({
                 key={order.id}
                 className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
               >
-                <div>
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-warning">
-                    <Clock
-                      className="h-3.5 w-3.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
+                <div className="flex min-w-0 flex-1 items-start gap-4">
+                  <Link
+                    href={`/checkout/${order.id}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="relative hidden aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-lg border border-[#e3e0d8] bg-soft-mist/40 sm:block"
+                  >
+                    <Image
+                      src={getEventBannerUrl(event)}
+                      alt={event.title}
+                      fill
+                      sizes="112px"
+                      className="object-cover"
                     />
-                    <span>Menunggu pembayaran · {order.invoice_number}</span>
-                  </p>
-                  <h2 className="mt-1 text-base font-semibold text-charcoal-ink">
-                    {event.title}
-                  </h2>
-                  <p className="mt-0.5 tabular-nums text-sm text-slate-body">
-                    Paket {tier.name} · {formatRupiah(order.total_amount)}
-                  </p>
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-warning">
+                      <Clock
+                        className="h-3.5 w-3.5"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span>Menunggu pembayaran · {order.invoice_number}</span>
+                    </p>
+                    <h2 className="mt-1 text-base font-semibold text-charcoal-ink">
+                      {event.title}
+                    </h2>
+                    <p className="mt-0.5 tabular-nums text-sm text-slate-body">
+                      Paket {tier.name} · {formatRupiah(order.total_amount)}
+                    </p>
+                  </div>
                 </div>
 
                 <Link
                   href={`/checkout/${order.id}`}
-                  className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                  className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
                 >
                   <span>Lanjutkan bayar</span>
                   <ArrowRight
@@ -153,43 +171,65 @@ export function ParticipantEventsBoard({
                   key={registration.id}
                   className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-body">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-charcoal-ink">
-                        <span
-                          aria-hidden="true"
-                          className={`h-2 w-2 rounded-full ${
-                            isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
-                          }`}
-                        />
-                        {isOnline ? "Online" : "Offline"}
-                      </span>
-                      <span className="rounded-full bg-status-success-bg px-2 py-0.5 tabular-nums font-medium text-status-success">
-                        Tiket {registration.ticket_code}
-                      </span>
-                      <span className="rounded-full bg-warm-alabaster px-2 py-0.5 text-slate-body">
-                        Paket {tier.name}
-                      </span>
-                      {hasCertificate ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-cerulean-deep">
-                          <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                          Sertifikat siap
-                        </span>
-                      ) : null}
-                    </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4">
+                    <Link
+                      href={`/dashboard/events/${registration.id}`}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-[#e3e0d8] bg-soft-mist/40 sm:w-36"
+                    >
+                      <Image
+                        src={getEventBannerUrl(event)}
+                        alt={event.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 144px"
+                        className="object-cover"
+                      />
+                    </Link>
 
-                    <h2 className="mt-1 text-base font-semibold text-charcoal-ink">
-                      {event.title}
-                    </h2>
-                    <p className="mt-0.5 tabular-nums text-sm text-slate-body">
-                      {formatEventDate(event.start_at)} ·{" "}
-                      {formatEventTime(event.start_at)}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-body">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-charcoal-ink">
+                          <span
+                            aria-hidden="true"
+                            className={`h-2 w-2 rounded-full ${
+                              isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                            }`}
+                          />
+                          {isOnline ? "Online" : "Offline"}
+                        </span>
+                        <span className="rounded-full bg-status-success-bg px-2 py-0.5 tabular-nums font-medium text-status-success">
+                          Tiket {registration.ticket_code}
+                        </span>
+                        <span className="rounded-full bg-warm-alabaster px-2 py-0.5 text-slate-body">
+                          Paket {tier.name}
+                        </span>
+                        {hasCertificate ? (
+                          <span className="inline-flex items-center gap-1 font-semibold text-cerulean-deep">
+                            <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                            Sertifikat siap
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <h2 className="mt-1.5 text-base font-semibold text-charcoal-ink">
+                        <Link
+                          href={`/dashboard/events/${registration.id}`}
+                          className="transition-colors hover:text-cerulean-deep"
+                        >
+                          {event.title}
+                        </Link>
+                      </h2>
+                      <p className="mt-0.5 tabular-nums text-sm text-slate-body">
+                        {formatEventDate(event.start_at)} ·{" "}
+                        {formatEventTime(event.start_at)}
+                      </p>
+                    </div>
                   </div>
 
                   <Link
                     href={`/dashboard/events/${registration.id}`}
-                    className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-sm bg-cerulean-deep px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+                    className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
                   >
                     <span>Buka ruang event</span>
                     <ArrowRight
