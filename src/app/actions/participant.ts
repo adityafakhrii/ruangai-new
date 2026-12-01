@@ -158,6 +158,11 @@ const FeedbackSchema = z.object({
     .trim()
     .min(25, "Ulasan minimal 25 karakter agar feedback bermanfaat.")
     .max(500),
+  requested_topic: z
+    .string()
+    .trim()
+    .min(2, "Pilih topik apa lagi yang ingin kamu pelajari.")
+    .max(160),
   improvement: z.string().trim().max(500).optional(),
 });
 
@@ -165,6 +170,7 @@ export async function submitEventFeedbackAction(input: {
   registrationId: string;
   rating: number;
   takeaway: string;
+  requested_topic: string;
   improvement?: string;
 }) {
   const parsed = FeedbackSchema.safeParse(input);

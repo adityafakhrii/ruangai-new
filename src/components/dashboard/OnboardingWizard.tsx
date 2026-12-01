@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { completeOnboardingAction } from "@/app/actions/participant";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import type { DemoProfile } from "@/lib/demo-store";
@@ -37,12 +36,14 @@ interface OnboardingWizardProps {
   contextLabel?: string;
 }
 
+type WizardStep = 1 | 2 | 3 | 4;
+
 export function OnboardingWizard({
   initialProfile,
-  contextLabel = "Setelah selesai, Anda dapat langsung mengakses kelas dan sertifikat.",
+  contextLabel = "Biar kami makin kenal dan bisa menyiapkan materi belajar yang paling pas untuk Anda.",
 }: OnboardingWizardProps) {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<WizardStep>(1);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -94,7 +95,19 @@ export function OnboardingWizard({
   const resolvedRef =
     refSelect === OTHER_OPTION_VALUE ? refCustom.trim() : refSelect.trim();
 
-  function handleNextStep(e: React.FormEvent<HTMLFormElement>) {
+  const displayName =
+    initialProfile.certificate_name || initialProfile.full_name || "Teman Belajar";
+
+  const activeQuestion =
+    step >= 2 ? AI_SURVEY_QUESTIONS[step - 2] : undefined;
+
+  const progressPercent = step * 25;
+  const progressCopy =
+    step === 1
+      ? "Kenalan singkat dulu ya"
+      : activeQuestion?.progressText ?? "";
+
+  function handleNextFromProfile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
 
@@ -108,7 +121,7 @@ export function OnboardingWizard({
       return;
     }
     if (!resolvedProf) {
-      setError("Pilih atau ketik profesi / pekerjaan Anda.");
+      setError("Pilih atau ketik profesi atau pekerjaan Anda.");
       return;
     }
     if (!organization.trim()) {
@@ -132,27 +145,26 @@ export function OnboardingWizard({
     return choice.trim();
   }
 
-  function handleCompleteSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleQuestionNext(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (isPending) return;
+    if (isPending || !activeQuestion) return;
     setError(null);
+
+    const currentAnswer = resolveSurveyAnswer(activeQuestion.id);
+    if (!currentAnswer) {
+      setError("Pilih salah satu jawaban atau ketik jawaban Anda sendiri ya.");
+      return;
+    }
+
+    if (step < 4) {
+      setStep((step + 1) as WizardStep);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
 
     const frequency = resolveSurveyAnswer("frequency");
     const goal = resolveSurveyAnswer("goal");
     const priority_topic = resolveSurveyAnswer("priority_topic");
-
-    if (!frequency) {
-      setError("Silakan jawab pertanyaan 1 terlebih dahulu.");
-      return;
-    }
-    if (!goal) {
-      setError("Silakan jawab pertanyaan 2 terlebih dahulu.");
-      return;
-    }
-    if (!priority_topic) {
-      setError("Silakan jawab pertanyaan 3 terlebih dahulu.");
-      return;
-    }
 
     startTransition(async () => {
       const res = await completeOnboardingAction({
@@ -176,67 +188,44 @@ export function OnboardingWizard({
   }
 
   return (
-    <div className="mx-auto max-w-[760px] py-4 sm:py-6">
+    <div className="mx-auto max-w-[680px] py-4 sm:py-8">
       <div className="rounded-[24px] border border-[#e3e0d8] bg-pure-white p-6 shadow-[0_18px_50px_rgba(34,44,52,0.08)] sm:p-9">
-        {/* Top Brand + Step Indicator */}
-        <div className="flex flex-col justify-between gap-4 border-b border-whisper-border pb-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#e3edf3] bg-warm-alabaster">
-              <Image
-                src="/images/ruangai-mark.png"
-                alt="RuangAI"
-                width={28}
-                height={28}
-                className="h-7 w-7 object-contain"
+        {/* Friendly Greeting + Progress Bar */}
+        <div className="border-b border-whisper-border pb-5">
+          <p className="text-base font-bold text-cerulean-deep">
+            Halo, {displayName}!
+          </p>
+
+          <div className="mt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span className="font-semibold text-charcoal-ink">
+                {progressCopy}
+              </span>
+              <span className="font-semibold tabular-nums text-slate-body">
+                Langkah {step} dari 4
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={progressPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Progres pengisian langkah ${step} dari 4`}
+              className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-soft-mist"
+            >
+              <div
+                className="h-full rounded-full bg-vibrant-tangerine transition-[width] duration-300 ease-out"
+                style={{ width: `${progressPercent}%` }}
               />
             </div>
-            <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-cerulean-deep">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Pendaftaran Akun Baru</span>
-              </p>
-              <p className="text-sm font-semibold text-charcoal-ink">
-                Halo, {initialProfile.certificate_name || initialProfile.full_name}
-              </p>
-            </div>
-          </div>
-
-          <div
-            aria-label="Tahap pengisian data"
-            className="flex items-center gap-2"
-          >
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                step === 1
-                  ? "bg-cerulean-deep text-pure-white"
-                  : "bg-status-success-bg text-status-success"
-              }`}
-            >
-              {step === 2 ? (
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-              ) : (
-                <span>1.</span>
-              )}
-              <span>Data Peserta</span>
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                step === 2
-                  ? "bg-cerulean-deep text-pure-white"
-                  : "border border-[#e3e0d8] bg-warm-alabaster text-slate-body"
-              }`}
-            >
-              <span>2.</span>
-              <span>Survei AI</span>
-            </span>
           </div>
         </div>
 
         {step === 1 ? (
-          <form onSubmit={handleNextStep} className="mt-6 space-y-5">
+          <form onSubmit={handleNextFromProfile} className="mt-6 space-y-5">
             <div>
               <h1 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[26px]">
-                Lengkapi data peserta terlebih dahulu
+                Yuk, kenalan dulu sebentar
               </h1>
               <p className="mt-1.5 text-[15px] leading-relaxed text-slate-body">
                 {contextLabel}
@@ -251,9 +240,6 @@ export function OnboardingWizard({
                 >
                   Nomor WhatsApp aktif *
                 </label>
-                <p className="mt-0.5 text-xs text-slate-body">
-                  Untuk pengingat jadwal & informasi sertifikat.
-                </p>
                 <input
                   id="onb-whatsapp"
                   type="tel"
@@ -265,7 +251,7 @@ export function OnboardingWizard({
                     setWhatsapp(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="mt-1.5 h-12 w-full rounded-[12px] border border-[#dcdfe4] bg-pure-white px-4 text-[15px] tabular-nums text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                  className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] tabular-nums text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
                 />
               </div>
 
@@ -293,7 +279,7 @@ export function OnboardingWizard({
                       setCityCustom(e.target.value);
                       if (error) setError(null);
                     }}
-                    className="mt-2.5 h-11 w-full rounded-[12px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                    className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
                   />
                 ) : null}
               </div>
@@ -324,7 +310,7 @@ export function OnboardingWizard({
                       setProfCustom(e.target.value);
                       if (error) setError(null);
                     }}
-                    className="mt-2.5 h-11 w-full rounded-[12px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                    className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
                   />
                 ) : null}
               </div>
@@ -376,7 +362,7 @@ export function OnboardingWizard({
                     setRefCustom(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="mt-2.5 h-11 w-full rounded-[12px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                  className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
                 />
               ) : null}
             </div>
@@ -395,117 +381,114 @@ export function OnboardingWizard({
                 type="submit"
                 className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-vibrant-tangerine px-7 py-2.5 text-[15px] font-bold text-pure-white transition-colors hover:bg-tangerine-deep"
               >
-                <span>Lanjut ke Survei AI</span>
+                <span>Lanjut</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           </form>
-        ) : (
-          <form onSubmit={handleCompleteSubmit} className="mt-6 space-y-6">
+        ) : activeQuestion ? (
+          <form onSubmit={handleQuestionNext} className="mt-6 space-y-6">
             <div>
-              <h1 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[26px]">
-                Survei singkat penggunaan AI
+              <h1
+                id={`survey-q-${activeQuestion.id}`}
+                className="break-words text-xl font-bold leading-snug tracking-[-0.015em] text-charcoal-ink sm:text-[24px]"
+              >
+                {activeQuestion.question}
               </h1>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-slate-body">
-                Cukup 3 pertanyaan agar kami dapat menyesuaikan level dan topik belajar AI untuk Anda.
+              <p className="mt-1.5 text-sm text-slate-body">
+                Pilih satu jawaban yang paling menggambarkan Anda.
               </p>
             </div>
 
-            <div className="space-y-6">
-              {AI_SURVEY_QUESTIONS.map((q, qIdx) => {
-                const chosen = surveyChoice[q.id];
+            <div
+              role="radiogroup"
+              aria-labelledby={`survey-q-${activeQuestion.id}`}
+              className="space-y-3"
+            >
+              {activeQuestion.options.map((opt) => {
+                const checked = surveyChoice[activeQuestion.id] === opt;
                 return (
-                  <fieldset
-                    key={q.id}
-                    className="rounded-2xl border border-[#e6e3db] bg-warm-alabaster/55 p-5"
+                  <label
+                    key={opt}
+                    className={`flex min-h-13 cursor-pointer items-center gap-3.5 rounded-2xl border px-4 py-3.5 text-[15px] leading-snug transition-colors sm:px-5 sm:text-base ${
+                      checked
+                        ? "border-2 border-cerulean-deep bg-[#eef7fb] font-semibold text-charcoal-ink"
+                        : "border-[#e3e0d8] bg-pure-white text-charcoal-ink hover:border-cerulean-sky hover:bg-warm-alabaster/40"
+                    }`}
                   >
-                    <legend className="text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
-                      {qIdx + 1}. {q.question}
-                    </legend>
-
-                    <div className="mt-3.5 space-y-2.5">
-                      {q.options.map((opt) => {
-                        const checked = chosen === opt;
-                        return (
-                          <label
-                            key={opt}
-                            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-[15px] transition-colors ${
-                              checked
-                                ? "border-cerulean-deep bg-[#eef7fb] font-semibold text-charcoal-ink"
-                                : "border-[#e3e0d8] bg-pure-white text-charcoal-ink hover:border-cerulean-sky"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name={`survey-${q.id}`}
-                              value={opt}
-                              checked={checked}
-                              onChange={() => {
-                                setSurveyChoice((prev) => ({
-                                  ...prev,
-                                  [q.id]: opt,
-                                }));
-                                if (error) setError(null);
-                              }}
-                              className="h-4 w-4 shrink-0 accent-cerulean-deep"
-                            />
-                            <span>{opt}</span>
-                          </label>
-                        );
-                      })}
-
-                      {/* Other option with free text input */}
-                      <div
-                        className={`rounded-xl border px-4 py-2.5 transition-colors ${
-                          chosen === OTHER_OPTION_VALUE
-                            ? "border-cerulean-deep bg-[#eef7fb]"
-                            : "border-[#e3e0d8] bg-pure-white hover:border-cerulean-sky"
-                        }`}
-                      >
-                        <label className="flex cursor-pointer items-center gap-3 text-[15px] text-charcoal-ink">
-                          <input
-                            type="radio"
-                            name={`survey-${q.id}`}
-                            value={OTHER_OPTION_VALUE}
-                            checked={chosen === OTHER_OPTION_VALUE}
-                            onChange={() => {
-                              setSurveyChoice((prev) => ({
-                                ...prev,
-                                [q.id]: OTHER_OPTION_VALUE,
-                              }));
-                              if (error) setError(null);
-                            }}
-                            className="h-4 w-4 shrink-0 accent-cerulean-deep"
-                          />
-                          <span
-                            className={
-                              chosen === OTHER_OPTION_VALUE ? "font-semibold" : ""
-                            }
-                          >
-                            Lainnya (ketik jawaban sendiri)
-                          </span>
-                        </label>
-                        {chosen === OTHER_OPTION_VALUE ? (
-                          <input
-                            type="text"
-                            maxLength={240}
-                            placeholder="Ketik jawaban Anda di sini..."
-                            value={surveyCustom[q.id]}
-                            onChange={(e) => {
-                              setSurveyCustom((prev) => ({
-                                ...prev,
-                                [q.id]: e.target.value,
-                              }));
-                              if (error) setError(null);
-                            }}
-                            className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
-                          />
-                        ) : null}
-                      </div>
-                    </div>
-                  </fieldset>
+                    <input
+                      type="radio"
+                      name={`survey-${activeQuestion.id}`}
+                      value={opt}
+                      checked={checked}
+                      onChange={() => {
+                        setSurveyChoice((prev) => ({
+                          ...prev,
+                          [activeQuestion.id]: opt,
+                        }));
+                        if (error) setError(null);
+                      }}
+                      className="h-4 w-4 shrink-0 accent-cerulean-deep"
+                    />
+                    <span className="min-w-0 break-words">{opt}</span>
+                  </label>
                 );
               })}
+
+              {/* 3rd Option: Other (free text input) */}
+              <div
+                className={`rounded-2xl border px-4 py-3.5 transition-colors sm:px-5 ${
+                  surveyChoice[activeQuestion.id] === OTHER_OPTION_VALUE
+                    ? "border-2 border-cerulean-deep bg-[#eef7fb]"
+                    : "border-[#e3e0d8] bg-pure-white hover:border-cerulean-sky hover:bg-warm-alabaster/40"
+                }`}
+              >
+                <label className="flex cursor-pointer items-center gap-3.5 text-[15px] leading-snug text-charcoal-ink sm:text-base">
+                  <input
+                    type="radio"
+                    name={`survey-${activeQuestion.id}`}
+                    value={OTHER_OPTION_VALUE}
+                    checked={
+                      surveyChoice[activeQuestion.id] === OTHER_OPTION_VALUE
+                    }
+                    onChange={() => {
+                      setSurveyChoice((prev) => ({
+                        ...prev,
+                        [activeQuestion.id]: OTHER_OPTION_VALUE,
+                      }));
+                      if (error) setError(null);
+                    }}
+                    className="h-4 w-4 shrink-0 accent-cerulean-deep"
+                  />
+                  <span
+                    className={
+                      surveyChoice[activeQuestion.id] === OTHER_OPTION_VALUE
+                        ? "font-semibold"
+                        : ""
+                    }
+                  >
+                    Lainnya (ketik jawaban sendiri)
+                  </span>
+                </label>
+
+                {surveyChoice[activeQuestion.id] === OTHER_OPTION_VALUE ? (
+                  <input
+                    type="text"
+                    maxLength={240}
+                    autoFocus
+                    placeholder="Ketik jawaban singkat Anda di sini..."
+                    value={surveyCustom[activeQuestion.id]}
+                    onChange={(e) => {
+                      setSurveyCustom((prev) => ({
+                        ...prev,
+                        [activeQuestion.id]: e.target.value,
+                      }));
+                      if (error) setError(null);
+                    }}
+                    className="mt-3 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-[15px] text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                  />
+                ) : null}
+              </div>
             </div>
 
             {error ? (
@@ -523,12 +506,12 @@ export function OnboardingWizard({
                 disabled={isPending}
                 onClick={() => {
                   setError(null);
-                  setStep(1);
+                  setStep((step - 1) as WizardStep);
                 }}
                 className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#dcdfe4] bg-pure-white px-6 py-2.5 text-[15px] font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster disabled:opacity-60"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                <span>Kembali ke Data Diri</span>
+                <span>Sebelumnya</span>
               </button>
 
               <button
@@ -538,8 +521,10 @@ export function OnboardingWizard({
               >
                 <span>
                   {isPending
-                    ? "Menyimpan data..."
-                    : "Simpan & Lanjutkan"}
+                    ? "Menyimpan..."
+                    : step === 4
+                      ? "Selesai & Masuk"
+                      : "Lanjut"}
                 </span>
                 {!isPending ? (
                   <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -547,7 +532,7 @@ export function OnboardingWizard({
               </button>
             </div>
           </form>
-        )}
+        ) : null}
       </div>
     </div>
   );

@@ -73,7 +73,7 @@ export function ParticipantEventsBoard({
       <div
         role="tablist"
         aria-label="Filter status event saya"
-        className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)]"
+        className="inline-flex flex-wrap gap-1.5 rounded-3xl border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)] sm:rounded-full"
       >
         {tabs.map((item) => {
           const selected = tab === item.id;

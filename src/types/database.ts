@@ -134,6 +134,7 @@ export interface EventFeedbackRecord {
   registration_id: string;
   rating: number;
   takeaway: string;
+  requested_topic?: string;
   improvement?: string;
   submitted_at: string;
 }

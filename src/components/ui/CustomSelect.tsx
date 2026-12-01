@@ -35,6 +35,7 @@ export function CustomSelect<T extends string = string>({
   const listboxId = `${triggerId}-listbox`;
 
   const [open, setOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(() =>
     Math.max(
       0,
@@ -46,6 +47,14 @@ export function CustomSelect<T extends string = string>({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const selectedOption = options.find((o) => o.value === value) ?? null;
+
+  function computeOpenUpward(): boolean {
+    if (!triggerRef.current || typeof window === "undefined") return false;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    return spaceBelow < 270 && spaceAbove > spaceBelow;
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -63,11 +72,19 @@ export function CustomSelect<T extends string = string>({
       }
     }
 
+    function handleViewportUpdate() {
+      setOpenUpward(computeOpenUpward());
+    }
+
     document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleViewportUpdate, true);
+    window.addEventListener("resize", handleViewportUpdate);
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleViewportUpdate, true);
+      window.removeEventListener("resize", handleViewportUpdate);
     };
   }, [open]);
 
@@ -76,6 +93,7 @@ export function CustomSelect<T extends string = string>({
     setOpen((prev) => {
       const next = !prev;
       if (next) {
+        setOpenUpward(computeOpenUpward());
         const idx = options.findIndex((o) => o.value === value);
         setHighlightedIndex(idx >= 0 ? idx : 0);
       }
@@ -89,6 +107,7 @@ export function CustomSelect<T extends string = string>({
     if (e.key === "ArrowDown") {
       e.preventDefault();
       if (!open) {
+        setOpenUpward(computeOpenUpward());
         setOpen(true);
         const idx = options.findIndex((o) => o.value === value);
         setHighlightedIndex(idx >= 0 ? idx : 0);
@@ -98,6 +117,7 @@ export function CustomSelect<T extends string = string>({
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (!open) {
+        setOpenUpward(computeOpenUpward());
         setOpen(true);
         const idx = options.findIndex((o) => o.value === value);
         setHighlightedIndex(idx >= 0 ? idx : options.length - 1);
@@ -167,7 +187,9 @@ export function CustomSelect<T extends string = string>({
           id={listboxId}
           role="listbox"
           aria-label={label ?? placeholder}
-          className="absolute right-0 z-50 mt-1.5 max-h-64 min-w-full w-max max-w-[280px] overflow-auto rounded-[12px] border border-[#dce6ec] bg-pure-white p-1.5 shadow-[0_14px_34px_rgba(45,110,142,0.14)]"
+          className={`absolute left-0 z-50 max-h-64 min-w-full w-max max-w-[min(360px,calc(100vw-2rem))] overflow-auto rounded-[12px] border border-[#dce6ec] bg-pure-white p-1.5 shadow-[0_14px_34px_rgba(45,110,142,0.16)] ${
+            openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
+          }`}
         >
           {options.map((option, idx) => {
             const isSelected = option.value === value;

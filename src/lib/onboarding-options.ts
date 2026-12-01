@@ -51,8 +51,23 @@ export const REFERRAL_OPTIONS: Array<SelectOption<string>> = [
   { value: OTHER_OPTION_VALUE, label: "Lainnya (tulis sendiri)" },
 ];
 
+export const NEXT_TOPIC_PRESETS = [
+  "Vibe Coding (Bikin Aplikasi & Website dengan AI)",
+  "Creative AI (Desain, Video & Konten Visual)",
+  "Prompt Engineering & Produktivitas Harian",
+  "Otomasi Workflow & AI Agent Bisnis",
+  "Analisis Data & Pengolahan Dokumen Kerja",
+  "AI untuk Pengajar, Riset & Penulisan Akademik",
+] as const;
+
+export const NEXT_TOPIC_OPTIONS: Array<SelectOption<string>> = [
+  ...NEXT_TOPIC_PRESETS.map((label) => ({ value: label, label })),
+  { value: OTHER_OPTION_VALUE, label: "Lainnya (tulis topik sendiri)" },
+];
+
 export interface SurveyQuestionConfig {
   id: "frequency" | "goal" | "priority_topic";
+  progressText: string;
   question: string;
   options: string[];
 }
@@ -60,33 +75,30 @@ export interface SurveyQuestionConfig {
 export const AI_SURVEY_QUESTIONS: SurveyQuestionConfig[] = [
   {
     id: "frequency",
+    progressText: "Ceritakan sedikit pengalamanmu pakai AI",
     question:
-      "Seberapa sering Anda menggunakan AI seperti ChatGPT atau Gemini saat ini?",
+      "Seberapa sering Anda memakai AI seperti ChatGPT atau Gemini saat ini?",
     options: [
-      "Belum pernah mencoba sama sekali",
-      "Baru sesekali mencoba untuk tanya jawab ringan",
-      "Sudah rutin memakai untuk kerja atau belajar harian",
-      "Sudah membuat alur kerja otomatis atau aplikasi dengan AI",
+      "Masih baru atau baru sesekali mencoba",
+      "Sudah rutin memakai untuk kerja atau belajar",
     ],
   },
   {
     id: "goal",
-    question: "Apa tujuan utama Anda belajar AI di RuangAI?",
+    progressText: "Sedikit lagi nih, pilih tujuan utamamu",
+    question: "Apa tujuan utama Anda ikut belajar di RuangAI?",
     options: [
-      "Mengenal AI dari nol agar tidak tertinggal perkembangan teknologi",
-      "Membantu pekerjaan kantor, administrasi, atau penulisan",
-      "Mengembangkan usaha, UMKM, atau konten digital",
-      "Mendukung kegiatan belajar, mengajar, atau riset akademik",
+      "Kenal AI dari dasar biar makin paham teknologi",
+      "Membantu kerja, usaha, atau aktivitas mengajar",
     ],
   },
   {
     id: "priority_topic",
-    question: "Topik praktik AI mana yang paling ingin Anda pelajari lebih dulu?",
+    progressText: "Satu langkah terakhir, setelah ini langsung selesai!",
+    question: "Topik AI mana yang paling ingin Anda pelajari duluan?",
     options: [
-      "Panduan dasar membuat perintah AI yang tepat untuk pemula",
-      "Membuat tulisan, materi presentasi, dan gambar dengan AI",
-      "Merangkum dokumen, rapat, dan olah data kerja harian",
-      "Otomasi kerja tim dan pengembangan produk digital",
+      "Tulis prompt, konten, dan rapikan dokumen harian",
+      "Buat aplikasi (vibe coding) atau otomasi kerja",
     ],
   },
 ];

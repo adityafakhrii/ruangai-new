@@ -24,7 +24,13 @@ import {
   submitEventFeedbackAction,
   unlockDemoCertificateAction,
 } from "@/app/actions/participant";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { formatEventDate, formatEventTime } from "@/lib/format";
+import {
+  NEXT_TOPIC_OPTIONS,
+  NEXT_TOPIC_PRESETS,
+  OTHER_OPTION_VALUE,
+} from "@/lib/onboarding-options";
 import type {
   CertificateRecord,
   EventFeedbackRecord,
@@ -70,6 +76,20 @@ export function EventRoomWorkspace({
   const [rating, setRating] = useState<number>(room.feedback?.rating ?? 5);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [takeaway, setTakeaway] = useState<string>(room.feedback?.takeaway ?? "");
+  const initialTopic = room.feedback?.requested_topic?.trim() ?? "";
+  const isPresetTopic = (NEXT_TOPIC_PRESETS as readonly string[]).includes(
+    initialTopic,
+  );
+  const [topicSelect, setTopicSelect] = useState<string>(
+    !initialTopic
+      ? ""
+      : isPresetTopic
+        ? initialTopic
+        : OTHER_OPTION_VALUE,
+  );
+  const [customTopic, setCustomTopic] = useState<string>(
+    initialTopic && !isPresetTopic ? initialTopic : "",
+  );
   const [improvement, setImprovement] = useState<string>(
     room.feedback?.improvement ?? "",
   );
@@ -143,6 +163,9 @@ export function EventRoomWorkspace({
     });
   }
 
+  const resolvedTopic =
+    topicSelect === OTHER_OPTION_VALUE ? customTopic.trim() : topicSelect.trim();
+
   function executeSubmitFeedback() {
     if (isSubmittingFeedback) return;
     setFeedbackError(null);
@@ -152,6 +175,7 @@ export function EventRoomWorkspace({
         registrationId: room.registration.id,
         rating,
         takeaway,
+        requested_topic: resolvedTopic,
         improvement,
       });
       if ("error" in res && res.error) {
@@ -183,6 +207,13 @@ export function EventRoomWorkspace({
       return;
     }
 
+    if (!resolvedTopic) {
+      setFeedbackError(
+        "Pilih atau tuliskan topik apa lagi yang ingin kamu pelajari.",
+      );
+      return;
+    }
+
     if (!nameLocked) {
       setConfirmNameOpen(true);
       return;
@@ -193,11 +224,11 @@ export function EventRoomWorkspace({
 
   return (
     <div className="mt-6">
-      {/* Single-row scrollable tablist with non-color bottom border indicator (modern-web-guidance: tabs) */}
+      {/* Pill tablist matching dashboard status filter */}
       <div
         role="tablist"
         aria-label="Menu ruang event"
-        className="flex overflow-x-auto border-b border-[#e6e3db]"
+        className="inline-flex flex-wrap gap-1.5 rounded-3xl border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)] sm:rounded-full"
       >
         {ROOM_TABS.map((tab, idx) => {
           const selected = activeTab === tab.id;
@@ -214,10 +245,10 @@ export function EventRoomWorkspace({
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`relative flex-none whitespace-nowrap px-5 py-3.5 text-sm font-medium transition-colors duration-150 ${
+              className={`inline-flex flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-150 ${
                 selected
-                  ? "text-cerulean-deep after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-cerulean-deep"
-                  : "text-slate-body hover:text-charcoal-ink"
+                  ? "bg-cerulean-deep font-semibold text-pure-white shadow-sm"
+                  : "font-medium text-charcoal-ink hover:bg-warm-alabaster"
               }`}
             >
               {tab.label}
@@ -716,6 +747,36 @@ export function EventRoomWorkspace({
                     </div>
                   </div>
 
+                  {/* Next Topic to Learn Dropdown + Custom Option */}
+                  <div className="mt-4">
+                    <CustomSelect
+                      id="feedback-next-topic"
+                      label="Topik apa lagi yang ingin kamu pelajari? *"
+                      placeholder="Pilih topik yang kamu minati"
+                      value={topicSelect}
+                      options={NEXT_TOPIC_OPTIONS}
+                      onChange={(val) => {
+                        setTopicSelect(val);
+                        if (feedbackError) setFeedbackError(null);
+                      }}
+                    />
+                    {topicSelect === OTHER_OPTION_VALUE ? (
+                      <input
+                        id="feedback-next-topic-custom"
+                        type="text"
+                        required
+                        maxLength={160}
+                        placeholder="Tuliskan topik AI yang ingin kamu pelajari..."
+                        value={customTopic}
+                        onChange={(e) => {
+                          setCustomTopic(e.target.value);
+                          if (feedbackError) setFeedbackError(null);
+                        }}
+                        className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                      />
+                    ) : null}
+                  </div>
+
                   {/* Optional Improvement */}
                   <div className="mt-4">
                     <label
@@ -747,7 +808,11 @@ export function EventRoomWorkspace({
                   <div className="mt-6">
                     <button
                       type="submit"
-                      disabled={isSubmittingFeedback || takeaway.trim().length < 25}
+                      disabled={
+                        isSubmittingFeedback ||
+                        takeaway.trim().length < 25 ||
+                        !resolvedTopic
+                      }
                       className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       <Award className="h-4 w-4" aria-hidden="true" />

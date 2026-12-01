@@ -455,6 +455,7 @@ export async function saveEventFeedback(input: {
   registrationId: string;
   rating: number;
   takeaway: string;
+  requested_topic?: string;
   improvement?: string;
 }): Promise<{
   feedback: EventFeedbackRecord;
@@ -465,6 +466,7 @@ export async function saveEventFeedback(input: {
     registration_id: input.registrationId,
     rating: input.rating,
     takeaway: input.takeaway,
+    requested_topic: input.requested_topic?.trim() || undefined,
     improvement: input.improvement || undefined,
     submitted_at: new Date().toISOString(),
   };
