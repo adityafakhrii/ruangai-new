@@ -144,60 +144,83 @@ export default async function EventDetailPage({
               </div>
             </div>
 
-            {/* Schedule & Location strip */}
-            <dl className="mt-8 grid gap-4 border-t border-charcoal-ink/10 pt-6 text-sm sm:grid-cols-3">
-              <div className="flex items-start gap-3">
-                <Calendar
-                  className="mt-0.5 h-4 w-4 shrink-0 text-cerulean-deep"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <div>
-                  <dt className="text-xs text-slate-body">Tanggal</dt>
-                  <dd className="mt-0.5 font-semibold text-charcoal-ink">
+            {/* Highlighted Schedule & Location Cards */}
+            <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+              <div className="flex items-start gap-4 rounded-2xl border border-charcoal-ink/10 bg-pure-white p-4 shadow-[0_8px_24px_rgba(45,110,142,0.07)] sm:p-5">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-soft-mist text-cerulean-deep">
+                  <Calendar
+                    className="h-5 w-5"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-xs font-semibold text-cerulean-deep">
+                    Tanggal pelaksanaan
+                  </dt>
+                  <dd className="mt-1 text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
                     {formatEventDate(event.start_at)}
                   </dd>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Clock
-                  className="mt-0.5 h-4 w-4 shrink-0 text-cerulean-deep"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <div>
-                  <dt className="text-xs text-slate-body">Waktu pelaksanaan</dt>
-                  <dd className="mt-0.5 tabular-nums font-semibold text-charcoal-ink">
-                    {formatEventTime(event.start_at)} sampai{" "}
-                    {formatEventTime(event.end_at)}
+              <div className="flex items-start gap-4 rounded-2xl border border-charcoal-ink/10 bg-pure-white p-4 shadow-[0_8px_24px_rgba(45,110,142,0.07)] sm:p-5">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-soft-apricot text-tangerine-deep">
+                  <Clock
+                    className="h-5 w-5"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-xs font-semibold text-tangerine-deep">
+                    Waktu sesi
+                  </dt>
+                  <dd className="mt-1 tabular-nums text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
+                    {formatEventTime(event.start_at)}{" "}
+                    <span className="font-medium text-slate-body">sampai</span>{" "}
+                    <span className="whitespace-nowrap">
+                      {formatEventTime(event.end_at)}
+                    </span>
                   </dd>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                {isOnline ? (
-                  <Video
-                    className="mt-0.5 h-4 w-4 shrink-0 text-cerulean-deep"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <MapPin
-                    className="mt-0.5 h-4 w-4 shrink-0 text-tangerine-deep"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                )}
-                <div>
-                  <dt className="text-xs text-slate-body">
+              <div className="flex items-start gap-4 rounded-2xl border border-charcoal-ink/10 bg-pure-white p-4 shadow-[0_8px_24px_rgba(45,110,142,0.07)] sm:p-5">
+                <span
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${
+                    isOnline
+                      ? "bg-soft-mist text-cerulean-deep"
+                      : "bg-soft-apricot text-tangerine-deep"
+                  }`}
+                >
+                  {isOnline ? (
+                    <Video
+                      className="h-5 w-5"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <MapPin
+                      className="h-5 w-5"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <dt
+                    className={`text-xs font-semibold ${
+                      isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
+                    }`}
+                  >
                     {isOnline ? "Platform sesi" : "Lokasi venue"}
                   </dt>
-                  <dd className="mt-0.5 font-semibold text-charcoal-ink">
+                  <dd className="mt-1 text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
                     {isOnline ? (
                       <>
                         {event.meeting_platform ?? "Zoom Meeting"}
-                        <span className="block text-xs font-normal text-slate-body">
+                        <span className="mt-0.5 block text-xs font-normal text-slate-body">
                           Tautan kelas terbuka di dashboard setelah lunas
                         </span>
                       </>
@@ -205,7 +228,7 @@ export default async function EventDetailPage({
                       <>
                         {event.venue_name}, {event.venue_city}
                         {event.venue_address ? (
-                          <span className="block text-xs font-normal text-slate-body">
+                          <span className="mt-0.5 block text-xs font-normal text-slate-body">
                             {event.venue_address}
                           </span>
                         ) : null}
@@ -214,7 +237,7 @@ export default async function EventDetailPage({
                             href={event.maps_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep hover:text-charcoal-ink"
+                            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep hover:text-charcoal-ink"
                           >
                             <span>Buka di Google Maps</span>
                             <ExternalLink
