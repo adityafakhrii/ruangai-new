@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Briefcase,
   Calendar,
-  Check,
   Clock,
   FileSpreadsheet,
   Layers,
