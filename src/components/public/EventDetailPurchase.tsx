@@ -209,7 +209,7 @@ export function EventDetailPurchase({
           {/* 2x2 Key Benefits Grid (inspired by v5, clean & concise) */}
           <section className="border-t border-[#e8e5dd] pt-9">
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
-              Yang Anda dapatkan
+              Manfaat untuk Anda
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
