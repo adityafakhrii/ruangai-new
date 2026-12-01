@@ -31,6 +31,7 @@ export interface EventTier {
   benefits: string[];
   includes_materials: boolean;
   includes_recording: boolean;
+  is_popular?: boolean;
   sort_order: number;
 }
 

@@ -34,6 +34,7 @@ const TierSchema = z.object({
   benefits: z.array(z.string()).default([]),
   includes_materials: z.boolean().default(true),
   includes_recording: z.boolean().default(true),
+  is_popular: z.boolean().default(false),
 });
 
 const SaveEventSchema = z.object({

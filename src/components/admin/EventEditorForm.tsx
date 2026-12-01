@@ -954,6 +954,25 @@ export function EventEditorForm({
                       />
                       <span>Termasuk rekaman video</span>
                     </label>
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={Boolean((tier as { is_popular?: boolean }).is_popular)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setTiers((prev) =>
+                            prev.map((item, i) => ({
+                              ...item,
+                              is_popular: i === idx ? checked : false,
+                            })),
+                          );
+                        }}
+                        className="h-4 w-4 rounded accent-vibrant-tangerine"
+                      />
+                      <span className="text-tangerine-deep">
+                        Tandai Paling Diminati
+                      </span>
+                    </label>
                   </div>
 
                   {tiers.length > 1 ? (

@@ -346,7 +346,11 @@ export function EventDetailPurchase({
             <div
               role="radiogroup"
               aria-labelledby="pilih-paket-heading"
-              className="mt-6 space-y-4"
+              className={`mt-5 ${
+                tiers.length > 1
+                  ? "grid gap-4 sm:grid-cols-2"
+                  : "space-y-3"
+              }`}
             >
               {tiers.map((tier) => {
                 const remaining = Math.max(0, tier.quota - tier.seats_reserved);
@@ -364,76 +368,85 @@ export function EventDetailPurchase({
                       setSelectedTierId(tier.id);
                       setErrorMessage(null);
                     }}
-                    className={`w-full rounded-xl border p-5 sm:p-6 text-left transition-[border-color,background-color] duration-150 ${
+                    className={`flex w-full flex-col justify-between rounded-xl border p-4 text-left transition-[border-color,background-color] duration-150 sm:p-5 ${
                       selected
                         ? "border-2 border-cerulean-deep bg-[#f4fafd]"
                         : "border-[#e3e0d8] bg-pure-white hover:border-cerulean-sky"
                     } ${soldOut ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3 pt-0.5">
-                        <span
-                          aria-hidden="true"
-                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
-                            selected
-                              ? "border-cerulean-deep bg-cerulean-deep"
-                              : "border-[#c7ccd1] bg-pure-white"
-                          }`}
-                        >
-                          {selected ? (
-                            <span className="h-2 w-2 rounded-full bg-pure-white" />
+                    <div>
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0">
+                          {tier.is_popular ? (
+                            <span className="mb-1.5 inline-flex items-center rounded-full bg-vibrant-tangerine px-2.5 py-0.5 text-[11px] font-bold text-pure-white">
+                              Paling diminati
+                            </span>
                           ) : null}
-                        </span>
-                        <span className="text-lg font-bold leading-snug text-charcoal-ink">
-                          {tier.name}
-                        </span>
-                      </div>
-
-                      <div className="shrink-0 text-right">
-                        {tier.price > 0 ? (
-                          <span className="block tabular-nums text-xs text-cool-stone line-through">
-                            {formatRupiah(
-                              getGimmickOriginalPrice(tier.price)?.original ??
-                                tier.price,
-                            )}
-                          </span>
-                        ) : null}
-                        <span
-                          className={`whitespace-nowrap tabular-nums text-xl font-bold sm:text-[22px] ${
-                            tier.price === 0
-                              ? "text-status-success"
-                              : "text-charcoal-ink"
-                          }`}
-                        >
-                          {tier.price === 0
-                            ? "Gratis"
-                            : formatRupiah(tier.price)}
-                        </span>
-                        <span className="block whitespace-nowrap tabular-nums text-sm font-medium text-slate-body">
-                          {soldOut
-                            ? "Kuota penuh"
-                            : `Sisa ${remaining} kursi`}
-                        </span>
-                      </div>
-                    </div>
-
-                    {tier.benefits.length > 0 ? (
-                      <ul className="mt-4 space-y-2.5 border-t border-[#e8e5dd] pt-4">
-                        {tier.benefits.map((benefit) => (
-                          <li
-                            key={benefit}
-                            className="flex items-start gap-2.5 text-[15px] sm:text-base text-slate-body"
-                          >
-                            <Check
-                              className="mt-1 h-4 w-4 shrink-0 text-cerulean-deep"
-                              strokeWidth={2}
+                          <div className="flex items-center gap-2.5">
+                            <span
                               aria-hidden="true"
-                            />
-                            <span>{benefit}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
+                              className={`grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full border ${
+                                selected
+                                  ? "border-cerulean-deep bg-cerulean-deep"
+                                  : "border-[#c7ccd1] bg-pure-white"
+                              }`}
+                            >
+                              {selected ? (
+                                <span className="h-1.5 w-1.5 rounded-full bg-pure-white" />
+                              ) : null}
+                            </span>
+                            <span className="text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
+                              {tier.name}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0 text-right">
+                          {tier.price > 0 ? (
+                            <span className="block tabular-nums text-xs text-cool-stone line-through">
+                              {formatRupiah(
+                                getGimmickOriginalPrice(tier.price)?.original ??
+                                  tier.price,
+                              )}
+                            </span>
+                          ) : null}
+                          <span
+                            className={`whitespace-nowrap tabular-nums text-lg font-bold sm:text-xl ${
+                              tier.price === 0
+                                ? "text-status-success"
+                                : "text-charcoal-ink"
+                            }`}
+                          >
+                            {tier.price === 0
+                              ? "Gratis"
+                              : formatRupiah(tier.price)}
+                          </span>
+                          <span className="block whitespace-nowrap tabular-nums text-xs font-medium text-slate-body">
+                            {soldOut
+                              ? "Kuota penuh"
+                              : `Sisa ${remaining} kursi`}
+                          </span>
+                        </div>
+                      </div>
+
+                      {tier.benefits.length > 0 ? (
+                        <ul className="mt-3 space-y-1.5 border-t border-[#e8e5dd] pt-3">
+                          {tier.benefits.map((benefit) => (
+                            <li
+                              key={benefit}
+                              className="flex items-start gap-2 text-sm text-slate-body"
+                            >
+                              <Check
+                                className="mt-0.5 h-4 w-4 shrink-0 text-cerulean-deep"
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                              <span>{benefit}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
                   </button>
                 );
               })}
@@ -454,21 +467,39 @@ export function EventDetailPurchase({
                   ? "Diskon berakhir dalam"
                   : "Pendaftaran ditutup dalam"}
               </p>
-              <div className="mt-1 flex items-center gap-2 tabular-nums text-charcoal-ink">
+              <div className="mt-1 flex items-center gap-1.5 tabular-nums text-charcoal-ink">
                 <div className="text-center">
-                  <span className="block text-xl font-extrabold leading-none">
+                  <span className="block text-lg font-extrabold leading-none">
+                    00
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Hari
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-tangerine-deep">:</span>
+                <div className="text-center">
+                  <span className="block text-lg font-extrabold leading-none">
+                    00
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Jam
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-tangerine-deep">:</span>
+                <div className="text-center">
+                  <span className="block text-lg font-extrabold leading-none">
                     {gimmickMins}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase text-slate-body">
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
                     Menit
                   </span>
                 </div>
-                <span className="pb-2.5 text-base font-bold text-tangerine-deep">:</span>
+                <span className="pb-2 text-sm font-bold text-tangerine-deep">:</span>
                 <div className="text-center">
-                  <span className="block text-xl font-extrabold leading-none text-vibrant-tangerine">
+                  <span className="block text-lg font-extrabold leading-none text-vibrant-tangerine">
                     {gimmickSecs}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase text-slate-body">
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
                     Detik
                   </span>
                 </div>
