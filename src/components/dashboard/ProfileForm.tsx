@@ -11,27 +11,32 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { updateProfileAction } from "@/app/actions/participant";
-import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import type { DemoProfile } from "@/lib/demo-store";
+import {
+  CITY_OPTIONS,
+  CITY_PRESETS,
+  OTHER_OPTION_VALUE,
+  PROFESSION_OPTIONS,
+  PROFESSION_PRESETS,
+  REFERRAL_OPTIONS,
+  REFERRAL_PRESETS,
+} from "@/lib/onboarding-options";
 
-const POPULAR_PROFESSIONS = [
-  "Software Engineer / Developer",
-  "Product Manager",
-  "UI/UX Designer",
-  "Content Creator & Digital Marketer",
-  "Data Analyst / AI Enthusiast",
-  "Pelaku Usaha / UMKM / Founder",
-  "Mahasiswa / Pelajar",
-  "Dosen / Guru / Pendidik",
-  "Tim Operasional / HR / Admin",
-] as const;
-
-const OTHER_VALUE = "__other__";
-
-const PROFESSION_OPTIONS: Array<SelectOption<string>> = [
-  ...POPULAR_PROFESSIONS.map((label) => ({ value: label, label })),
-  { value: OTHER_VALUE, label: "Lainnya (tulis sendiri)" },
-];
+function initSelectField(
+  value: string | undefined,
+  presets: readonly string[],
+  fallbackPreset = "",
+) {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) {
+    return { select: fallbackPreset, custom: "" };
+  }
+  if (presets.includes(trimmed)) {
+    return { select: trimmed, custom: "" };
+  }
+  return { select: OTHER_OPTION_VALUE, custom: trimmed };
+}
 
 interface ProfileFormProps {
   initialProfile: DemoProfile;
@@ -46,33 +51,44 @@ export function ProfileForm({
   certificatesCount = 0,
   certificateNameLocked = false,
 }: ProfileFormProps) {
-  const initialIsPreset = POPULAR_PROFESSIONS.includes(
-    initialProfile.occupation as (typeof POPULAR_PROFESSIONS)[number],
+  const initCity = initSelectField(initialProfile.city, CITY_PRESETS);
+  const initProf = initSelectField(
+    initialProfile.occupation,
+    PROFESSION_PRESETS,
+    PROFESSION_PRESETS[0],
+  );
+  const initRef = initSelectField(
+    initialProfile.referral_source,
+    REFERRAL_PRESETS,
   );
 
   const [certificateName, setCertificateName] = useState(
     initialProfile.certificate_name,
   );
   const [whatsapp, setWhatsapp] = useState(initialProfile.whatsapp_number);
+  const [citySelect, setCitySelect] = useState<string>(initCity.select);
+  const [customCity, setCustomCity] = useState(initCity.custom);
   const [selectedProfession, setSelectedProfession] = useState<string>(
-    initialIsPreset
-      ? initialProfile.occupation
-      : initialProfile.occupation
-        ? OTHER_VALUE
-        : POPULAR_PROFESSIONS[0],
+    initProf.select,
   );
-  const [customOccupation, setCustomOccupation] = useState(
-    initialIsPreset ? "" : initialProfile.occupation,
-  );
+  const [customOccupation, setCustomOccupation] = useState(initProf.custom);
   const [organization, setOrganization] = useState(initialProfile.organization);
+  const [referralSelect, setReferralSelect] = useState<string>(initRef.select);
+  const [customReferral, setCustomReferral] = useState(initRef.custom);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  const resolvedCity =
+    citySelect === OTHER_OPTION_VALUE ? customCity.trim() : citySelect;
   const resolvedOccupation =
-    selectedProfession === OTHER_VALUE
+    selectedProfession === OTHER_OPTION_VALUE
       ? customOccupation.trim()
       : selectedProfession;
+  const resolvedReferral =
+    referralSelect === OTHER_OPTION_VALUE
+      ? customReferral.trim()
+      : referralSelect;
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,8 +96,16 @@ export function ProfileForm({
     setError(null);
     setSaved(false);
 
-    if (selectedProfession === OTHER_VALUE && !customOccupation.trim()) {
-      setError("Tuliskan profesi atau peranmu terlebih dahulu.");
+    if (selectedProfession === OTHER_OPTION_VALUE && !customOccupation.trim()) {
+      setError("Tuliskan profesi atau pekerjaanmu terlebih dahulu.");
+      return;
+    }
+    if (citySelect === OTHER_OPTION_VALUE && !customCity.trim()) {
+      setError("Tuliskan kota domisilimu terlebih dahulu.");
+      return;
+    }
+    if (referralSelect === OTHER_OPTION_VALUE && !customReferral.trim()) {
+      setError("Tuliskan dari mana kamu tahu RuangAI terlebih dahulu.");
       return;
     }
 
@@ -91,8 +115,10 @@ export function ProfileForm({
           ? initialProfile.certificate_name
           : certificateName,
         whatsapp_number: whatsapp,
+        city: resolvedCity,
         occupation: resolvedOccupation,
         organization,
+        referral_source: resolvedReferral,
       });
       if (res.error) {
         setError(res.error);
@@ -172,34 +198,66 @@ export function ProfileForm({
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="whatsapp-number"
-            className="block text-sm font-medium text-charcoal-ink"
-          >
-            Nomor WhatsApp aktif
-          </label>
-          <input
-            id="whatsapp-number"
-            name="whatsapp_number"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="081234567890"
-            value={whatsapp}
-            onChange={(e) => {
-              setWhatsapp(e.target.value);
-              if (saved) setSaved(false);
-            }}
-            className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm tabular-nums text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="whatsapp-number"
+              className="block text-sm font-medium text-charcoal-ink"
+            >
+              Nomor WhatsApp aktif
+            </label>
+            <input
+              id="whatsapp-number"
+              name="whatsapp_number"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="081234567890"
+              value={whatsapp}
+              onChange={(e) => {
+                setWhatsapp(e.target.value);
+                if (saved) setSaved(false);
+              }}
+              className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm tabular-nums text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+            />
+          </div>
+
+          <div>
+            <CustomSelect
+              id="profile-city-select"
+              label="Domisili kota"
+              placeholder="Pilih kota domisili"
+              value={citySelect}
+              options={CITY_OPTIONS}
+              onChange={(val) => {
+                setCitySelect(val);
+                if (saved) setSaved(false);
+              }}
+            />
+            {citySelect === OTHER_OPTION_VALUE ? (
+              <input
+                id="profile-city-custom"
+                name="city"
+                type="text"
+                maxLength={80}
+                required
+                placeholder="Ketik kota domisili"
+                value={customCity}
+                onChange={(e) => {
+                  setCustomCity(e.target.value);
+                  if (saved) setSaved(false);
+                }}
+                className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              />
+            ) : null}
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <CustomSelect
               id="profile-occupation-select"
-              label="Profesi atau peran"
+              label="Profesi atau pekerjaan"
               value={selectedProfession}
               options={PROFESSION_OPTIONS}
               onChange={(val) => {
@@ -208,14 +266,14 @@ export function ProfileForm({
               }}
             />
 
-            {selectedProfession === OTHER_VALUE ? (
+            {selectedProfession === OTHER_OPTION_VALUE ? (
               <input
                 id="profile-occupation-custom"
                 name="occupation"
                 type="text"
                 maxLength={80}
                 required
-                placeholder="Tulis profesi atau peranmu"
+                placeholder="Tulis profesi atau pekerjaanmu"
                 value={customOccupation}
                 onChange={(e) => {
                   setCustomOccupation(e.target.value);
@@ -248,6 +306,36 @@ export function ProfileForm({
               className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
             />
           </div>
+        </div>
+
+        <div>
+          <CustomSelect
+            id="profile-referral-select"
+            label="Tahu RuangAI dari mana?"
+            placeholder="Pilih sumber informasi"
+            value={referralSelect}
+            options={REFERRAL_OPTIONS}
+            onChange={(val) => {
+              setReferralSelect(val);
+              if (saved) setSaved(false);
+            }}
+          />
+          {referralSelect === OTHER_OPTION_VALUE ? (
+            <input
+              id="profile-referral-custom"
+              name="referral_source"
+              type="text"
+              maxLength={120}
+              required
+              placeholder="Tulis sumber informasi RuangAI"
+              value={customReferral}
+              onChange={(e) => {
+                setCustomReferral(e.target.value);
+                if (saved) setSaved(false);
+              }}
+              className="mt-2.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+            />
+          ) : null}
         </div>
 
         {error ? (
@@ -363,6 +451,34 @@ export function ProfileForm({
             </Link>
           </div>
         </div>
+
+        {initialProfile.ai_survey ? (
+          <div className="rounded-xl border border-[#e6e3db] bg-pure-white p-6">
+            <h2 className="text-base font-semibold text-charcoal-ink">
+              Profil belajar AI Anda
+            </h2>
+            <dl className="mt-3.5 space-y-3 text-xs">
+              <div>
+                <dt className="font-medium text-slate-body">Pengalaman AI</dt>
+                <dd className="mt-0.5 font-semibold text-charcoal-ink">
+                  {initialProfile.ai_survey.frequency}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-slate-body">Tujuan belajar</dt>
+                <dd className="mt-0.5 font-semibold text-charcoal-ink">
+                  {initialProfile.ai_survey.goal}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-slate-body">Topik prioritas</dt>
+                <dd className="mt-0.5 font-semibold text-charcoal-ink">
+                  {initialProfile.ai_survey.priority_topic}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        ) : null}
       </aside>
     </div>
   );

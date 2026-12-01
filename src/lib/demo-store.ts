@@ -15,23 +15,37 @@ const FEEDBACK_COOKIE = "ruangai_mvp_feedback";
 
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 
+export interface DemoAiSurvey {
+  frequency: string;
+  goal: string;
+  priority_topic: string;
+  submitted_at: string;
+}
+
 export interface DemoProfile {
   full_name: string;
   certificate_name: string;
   certificate_name_locked?: boolean;
   email: string;
   whatsapp_number: string;
+  city?: string;
   occupation: string;
   organization: string;
+  referral_source?: string;
+  ai_survey?: DemoAiSurvey;
+  onboarding_completed?: boolean;
 }
 
 const DEFAULT_DEMO_PROFILE: DemoProfile = {
   full_name: "Peserta Demo",
   certificate_name: "Aditya Fakhri",
   email: "peserta@ruangai.id",
-  whatsapp_number: "081234567890",
-  occupation: "Product & AI Learner",
-  organization: "RuangAI Community",
+  whatsapp_number: "",
+  city: "",
+  occupation: "",
+  organization: "",
+  referral_source: "",
+  onboarding_completed: false,
 };
 
 const DEMO_VOUCHERS: Record<

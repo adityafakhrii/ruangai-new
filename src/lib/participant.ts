@@ -12,6 +12,7 @@ import {
   writeDemoCertificates,
   writeDemoFeedback,
   writeDemoProfile,
+  type DemoAiSurvey,
   type DemoProfile,
 } from "@/lib/demo-store";
 import type {
@@ -132,16 +133,42 @@ export async function getParticipantProfile(): Promise<{
     };
   }
 
-  const [{ data }, certificateNameLocked] = await Promise.all([
+  const [profileRes, certificateNameLocked] = await Promise.all([
     supabase
       .from("profiles")
       .select(
-        "full_name, certificate_name, email, whatsapp_number, occupation, organization",
+        "full_name, certificate_name, email, whatsapp_number, occupation, organization, city, referral_source, ai_survey, onboarding_completed",
       )
       .eq("id", user.id)
       .single(),
     isCertificateNameLocked(),
   ]);
+
+  let data = profileRes.data as
+    | {
+        full_name?: string | null;
+        certificate_name?: string | null;
+        email?: string | null;
+        whatsapp_number?: string | null;
+        occupation?: string | null;
+        organization?: string | null;
+        city?: string | null;
+        referral_source?: string | null;
+        ai_survey?: DemoAiSurvey | null;
+        onboarding_completed?: boolean | null;
+      }
+    | null;
+
+  if (profileRes.error) {
+    const fallbackRes = await supabase
+      .from("profiles")
+      .select(
+        "full_name, certificate_name, email, whatsapp_number, occupation, organization",
+      )
+      .eq("id", user.id)
+      .single();
+    data = fallbackRes.data;
+  }
 
   return {
     profile: {
@@ -150,8 +177,12 @@ export async function getParticipantProfile(): Promise<{
         data?.certificate_name ?? data?.full_name ?? "Peserta RuangAI",
       email: data?.email ?? user.email ?? "",
       whatsapp_number: data?.whatsapp_number ?? "",
+      city: data?.city ?? "",
       occupation: data?.occupation ?? "",
       organization: data?.organization ?? "",
+      referral_source: data?.referral_source ?? "",
+      ai_survey: data?.ai_survey ?? undefined,
+      onboarding_completed: Boolean(data?.onboarding_completed),
     },
     isDemoMode: false,
     certificateNameLocked,
@@ -161,8 +192,10 @@ export async function getParticipantProfile(): Promise<{
 export async function saveParticipantProfile(input: {
   certificate_name: string;
   whatsapp_number: string;
+  city?: string;
   occupation: string;
   organization: string;
+  referral_source?: string;
 }): Promise<{ ok: true } | { error: string }> {
   const locked = await isCertificateNameLocked();
 
@@ -183,8 +216,10 @@ export async function saveParticipantProfile(input: {
       ...current,
       certificate_name: nextCertName,
       whatsapp_number: input.whatsapp_number,
+      city: input.city ?? current.city ?? "",
       occupation: input.occupation,
       organization: input.organization,
+      referral_source: input.referral_source ?? current.referral_source ?? "",
     });
 
     if (!locked) {
@@ -226,8 +261,70 @@ export async function saveParticipantProfile(input: {
     .update({
       ...(locked ? {} : { certificate_name: input.certificate_name.trim() }),
       whatsapp_number: input.whatsapp_number || null,
+      city: input.city || null,
       occupation: input.occupation || null,
       organization: input.organization || null,
+      referral_source: input.referral_source || null,
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return { ok: true };
+}
+
+export async function completeOnboarding(input: {
+  whatsapp_number: string;
+  city: string;
+  occupation: string;
+  organization: string;
+  referral_source: string;
+  ai_survey: {
+    frequency: string;
+    goal: string;
+    priority_topic: string;
+  };
+}): Promise<{ ok: true } | { error: string }> {
+  const surveyPayload: DemoAiSurvey = {
+    frequency: input.ai_survey.frequency.trim(),
+    goal: input.ai_survey.goal.trim(),
+    priority_topic: input.ai_survey.priority_topic.trim(),
+    submitted_at: new Date().toISOString(),
+  };
+
+  if (!isSupabaseConfigured()) {
+    const current = await readDemoProfile();
+    await writeDemoProfile({
+      ...current,
+      whatsapp_number: input.whatsapp_number.trim(),
+      city: input.city.trim(),
+      occupation: input.occupation.trim(),
+      organization: input.organization.trim(),
+      referral_source: input.referral_source.trim(),
+      ai_survey: surveyPayload,
+      onboarding_completed: true,
+    });
+    return { ok: true };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sesi login tidak ditemukan." };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      whatsapp_number: input.whatsapp_number.trim(),
+      city: input.city.trim(),
+      occupation: input.occupation.trim(),
+      organization: input.organization.trim(),
+      referral_source: input.referral_source.trim(),
+      ai_survey: surveyPayload,
+      onboarding_completed: true,
     })
     .eq("id", user.id);
 
