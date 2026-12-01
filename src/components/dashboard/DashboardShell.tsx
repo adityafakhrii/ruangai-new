@@ -10,11 +10,12 @@ import {
   LogOut,
   Menu,
   Receipt,
+  RotateCcw,
   ShieldCheck,
   UserCircle,
   X,
 } from "lucide-react";
-import { signOutAction } from "@/app/actions/auth";
+import { resetDemoStateAction, signOutAction } from "@/app/actions/auth";
 
 const PARTICIPANT_NAV = [
   { href: "/dashboard", label: "Event saya", icon: CalendarCheck, exact: true },
@@ -135,17 +136,33 @@ export function DashboardShell({
         </Link>
 
         {showAdminShortcut ? (
-          <Link
-            href="/admin"
-            className="flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-[#e7f4fa]"
-          >
-            <ShieldCheck
-              className="h-[18px] w-[18px] shrink-0"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <span>Buka Panel Admin</span>
-          </Link>
+          <>
+            <Link
+              href="/admin"
+              className="flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-[#e7f4fa]"
+            >
+              <ShieldCheck
+                className="h-[18px] w-[18px] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>Buka Panel Admin</span>
+            </Link>
+
+            <form action={resetDemoStateAction}>
+              <button
+                type="submit"
+                className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-left text-sm font-medium text-status-danger transition-colors hover:bg-status-danger-bg"
+              >
+                <RotateCcw
+                  className="h-[18px] w-[18px] shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>Reset akun simulasi</span>
+              </button>
+            </form>
+          </>
         ) : null}
 
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-warm-alabaster px-3 py-2.5">

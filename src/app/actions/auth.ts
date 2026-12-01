@@ -9,6 +9,18 @@ import { readDemoProfile, writeDemoProfile } from "@/lib/demo-store";
 
 const DEMO_SESSION_COOKIE = "ruangai_mvp_session";
 
+const ALL_DEMO_COOKIES = [
+  "ruangai_mvp_session",
+  "ruangai_mvp_orders",
+  "ruangai_mvp_regs",
+  "ruangai_mvp_profile",
+  "ruangai_mvp_certs",
+  "ruangai_mvp_feedback",
+  "ruangai_mvp_admin_events",
+  "ruangai_mvp_admin_assets",
+  "ruangai_mvp_admin_checkins",
+] as const;
+
 function sanitizeNextPath(next: string | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//")) {
     return "/dashboard";
@@ -67,5 +79,21 @@ export async function signOutAction() {
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard", "layout");
+  redirect("/");
+}
+
+export async function resetDemoStateAction() {
+  if (isSupabaseConfigured()) {
+    return;
+  }
+
+  const store = await cookies();
+  for (const cookieName of ALL_DEMO_COOKIES) {
+    store.delete(cookieName);
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/admin", "layout");
   redirect("/");
 }
