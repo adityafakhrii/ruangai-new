@@ -742,7 +742,7 @@ export default async function HomePage() {
                         initials: "HW",
                         tint: "bg-soft-mist text-cerulean-deep",
                         quote:
-                          "Awalnya saya gaptek soal AI, tapi penjelasannya pelan dan gampang diikuti. Sekarang bikin promo dan balasan pelanggan jauh lebih cepat.",
+                          "Awalnya saya sama sekali belum paham soal AI, tapi penjelasannya pelan dan gampang diikuti. Sekarang bikin promo dan balasan pelanggan jauh lebih cepat.",
                       },
                       {
                         name: "Ibu Ratna Sari",

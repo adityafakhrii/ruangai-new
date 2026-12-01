@@ -67,22 +67,22 @@ const OnboardingSchema = z.object({
   city: z
     .string()
     .trim()
-    .min(2, "Pilih atau tuliskan domisili kota Anda.")
+    .min(2, "Pilih atau tuliskan domisili kotamu.")
     .max(80),
   occupation: z
     .string()
     .trim()
-    .min(2, "Pilih atau tuliskan profesi atau pekerjaan Anda.")
+    .min(2, "Pilih atau tuliskan profesi atau pekerjaanmu.")
     .max(80),
   organization: z
     .string()
     .trim()
-    .min(2, "Tuliskan instansi, usaha, kampus, atau komunitas Anda.")
+    .min(2, "Tuliskan instansi, usaha, kampus, atau komunitasmu.")
     .max(100),
   referral_source: z
     .string()
     .trim()
-    .min(2, "Pilih atau tuliskan dari mana Anda tahu RuangAI.")
+    .min(2, "Pilih atau tuliskan dari mana kamu tahu RuangAI.")
     .max(120),
   ai_survey: z.object({
     frequency: z

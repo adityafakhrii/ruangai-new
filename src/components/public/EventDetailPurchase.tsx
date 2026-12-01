@@ -209,7 +209,7 @@ export function EventDetailPurchase({
           {/* 2x2 Key Benefits Grid (inspired by v5, clean & concise) */}
           <section className="border-t border-[#e8e5dd] pt-9">
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
-              Manfaat untuk Anda
+              Manfaat untuk kamu
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
@@ -340,7 +340,7 @@ export function EventDetailPurchase({
               Pilih paket tiket
             </h2>
             <p className="mt-2 text-base text-slate-body">
-              Pilih paket yang sesuai kebutuhan Anda.
+              Pilih paket yang sesuai kebutuhanmu.
             </p>
 
             <div
@@ -776,7 +776,7 @@ export function EventDetailPurchase({
         nextPath={`/events/${event.slug}?tier=${encodeURIComponent(selectedTier?.id ?? "")}&autoCheckout=1`}
         supabaseReady={supabaseReady}
         title="Masuk dulu untuk lanjut daftar"
-        subtitle={`Paket "${selectedTier?.name ?? "Tiket"}" Anda tetap tersimpan dan langsung diproses setelah masuk Google.`}
+        subtitle={`Paket "${selectedTier?.name ?? "Tiket"}" kamu tetap tersimpan dan langsung diproses setelah masuk Google.`}
         onSuccess={() => {
           setSignedIn(true);
           if (selectedTier) {

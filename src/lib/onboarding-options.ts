@@ -77,7 +77,7 @@ export const AI_SURVEY_QUESTIONS: SurveyQuestionConfig[] = [
     id: "frequency",
     progressText: "Ceritakan sedikit pengalamanmu pakai AI",
     question:
-      "Seberapa sering Anda memakai AI seperti ChatGPT atau Gemini saat ini?",
+      "Seberapa sering kamu memakai AI seperti ChatGPT atau Gemini saat ini?",
     options: [
       "Masih baru atau baru sesekali mencoba",
       "Sudah rutin memakai untuk kerja atau belajar",
@@ -86,7 +86,7 @@ export const AI_SURVEY_QUESTIONS: SurveyQuestionConfig[] = [
   {
     id: "goal",
     progressText: "Sedikit lagi nih, pilih tujuan utamamu",
-    question: "Apa tujuan utama Anda ikut belajar di RuangAI?",
+    question: "Apa tujuan utama kamu ikut belajar di RuangAI?",
     options: [
       "Kenal AI dari dasar biar makin paham teknologi",
       "Membantu kerja, usaha, atau aktivitas mengajar",
@@ -95,7 +95,7 @@ export const AI_SURVEY_QUESTIONS: SurveyQuestionConfig[] = [
   {
     id: "priority_topic",
     progressText: "Satu langkah terakhir, setelah ini langsung selesai!",
-    question: "Topik AI mana yang paling ingin Anda pelajari duluan?",
+    question: "Topik AI mana yang paling ingin kamu pelajari duluan?",
     options: [
       "Tulis prompt, konten, dan rapikan dokumen harian",
       "Buat aplikasi (vibe coding) atau otomasi kerja",

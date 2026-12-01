@@ -204,7 +204,7 @@ export async function saveParticipantProfile(input: {
     if (locked && input.certificate_name.trim() !== current.certificate_name.trim()) {
       return {
         error:
-          "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat.",
+          "Nama sertifikat sudah dikunci permanen karena kamu sudah pernah menerbitkan sertifikat.",
       };
     }
 
@@ -252,7 +252,7 @@ export async function saveParticipantProfile(input: {
   if (locked && input.certificate_name.trim() !== currentCertName.trim()) {
     return {
       error:
-        "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat.",
+        "Nama sertifikat sudah dikunci permanen karena kamu sudah pernah menerbitkan sertifikat.",
     };
   }
 

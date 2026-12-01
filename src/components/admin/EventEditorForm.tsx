@@ -1106,7 +1106,7 @@ export function EventEditorForm({
                           onChange={(e) =>
                             updatePrompt(idx, { notes: e.target.value })
                           }
-                          placeholder="Contoh: Ganti teks dalam kurung sesuai produk Anda"
+                          placeholder="Contoh: Ganti teks dalam kurung sesuai produkmu"
                           className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
                         />
                       </div>

@@ -171,8 +171,8 @@ export function ProfileForm({
           </div>
           <p id="cert-name-hint" className="mt-1 text-xs text-slate-body">
             {certificateNameLocked
-              ? "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat pertama. Informasi kontak dan profesi di bawah tetap dapat diperbarui."
-              : "Nama sertifikat hanya dapat diubah satu kali sebelum Anda mengklaim sertifikat pertama."}
+              ? "Nama sertifikat sudah dikunci permanen karena kamu sudah pernah menerbitkan sertifikat pertama. Informasi kontak dan profesi di bawah tetap dapat diperbarui."
+              : "Nama sertifikat hanya dapat diubah satu kali sebelum kamu mengklaim sertifikat pertama."}
           </p>
           <input
             id="certificate-name"
@@ -455,7 +455,7 @@ export function ProfileForm({
         {initialProfile.ai_survey ? (
           <div className="rounded-xl border border-[#e6e3db] bg-pure-white p-6">
             <h2 className="text-base font-semibold text-charcoal-ink">
-              Profil belajar AI Anda
+              Profil belajar AI kamu
             </h2>
             <dl className="mt-3.5 space-y-3 text-xs">
               <div>

@@ -40,7 +40,7 @@ type WizardStep = 1 | 2 | 3 | 4;
 
 export function OnboardingWizard({
   initialProfile,
-  contextLabel = "Biar kami makin kenal dan bisa menyiapkan materi belajar yang paling pas untuk Anda.",
+  contextLabel = "Biar kami makin kenal dan bisa menyiapkan materi belajar yang paling pas untuk kamu.",
 }: OnboardingWizardProps) {
   const router = useRouter();
   const [step, setStep] = useState<WizardStep>(1);
@@ -117,19 +117,19 @@ export function OnboardingWizard({
       return;
     }
     if (!resolvedCity) {
-      setError("Pilih atau ketik domisili kota Anda.");
+      setError("Pilih atau ketik domisili kotamu.");
       return;
     }
     if (!resolvedProf) {
-      setError("Pilih atau ketik profesi atau pekerjaan Anda.");
+      setError("Pilih atau ketik profesi atau pekerjaanmu.");
       return;
     }
     if (!organization.trim()) {
-      setError("Tuliskan nama instansi, usaha, kampus, atau komunitas Anda.");
+      setError("Tuliskan nama instansi, usaha, kampus, atau komunitasmu.");
       return;
     }
     if (!resolvedRef) {
-      setError("Pilih atau ketik dari mana Anda mengetahui RuangAI.");
+      setError("Pilih atau ketik dari mana kamu mengetahui RuangAI.");
       return;
     }
 
@@ -152,7 +152,7 @@ export function OnboardingWizard({
 
     const currentAnswer = resolveSurveyAnswer(activeQuestion.id);
     if (!currentAnswer) {
-      setError("Pilih salah satu jawaban atau ketik jawaban Anda sendiri ya.");
+      setError("Pilih salah satu jawaban atau ketik jawabanmu sendiri ya.");
       return;
     }
 
@@ -273,7 +273,7 @@ export function OnboardingWizard({
                     type="text"
                     required
                     maxLength={80}
-                    placeholder="Ketik kota atau kabupaten Anda"
+                    placeholder="Ketik kota atau kabupatenmu"
                     value={cityCustom}
                     onChange={(e) => {
                       setCityCustom(e.target.value);
@@ -304,7 +304,7 @@ export function OnboardingWizard({
                     type="text"
                     required
                     maxLength={80}
-                    placeholder="Ketik profesi atau pekerjaan Anda"
+                    placeholder="Ketik profesi atau pekerjaanmu"
                     value={profCustom}
                     onChange={(e) => {
                       setProfCustom(e.target.value);
@@ -356,7 +356,7 @@ export function OnboardingWizard({
                   type="text"
                   required
                   maxLength={120}
-                  placeholder="Ketik dari mana Anda mengetahui RuangAI"
+                  placeholder="Ketik dari mana kamu mengetahui RuangAI"
                   value={refCustom}
                   onChange={(e) => {
                     setRefCustom(e.target.value);
@@ -396,7 +396,7 @@ export function OnboardingWizard({
                 {activeQuestion.question}
               </h1>
               <p className="mt-1.5 text-sm text-slate-body">
-                Pilih satu jawaban yang paling menggambarkan Anda.
+                Pilih satu jawaban yang paling menggambarkan kamu.
               </p>
             </div>
 
@@ -476,7 +476,7 @@ export function OnboardingWizard({
                     type="text"
                     maxLength={240}
                     autoFocus
-                    placeholder="Ketik jawaban singkat Anda di sini..."
+                    placeholder="Ketik jawaban singkatmu di sini..."
                     value={surveyCustom[activeQuestion.id]}
                     onChange={(e) => {
                       setSurveyCustom((prev) => ({

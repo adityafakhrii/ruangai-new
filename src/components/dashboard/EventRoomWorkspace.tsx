@@ -1080,7 +1080,7 @@ export function EventRoomWorkspace({
             id="cert-name-confirm-title"
             className="mt-4 text-center text-xl font-bold tracking-tight text-charcoal-ink"
           >
-            Cek nama sertifikat Anda dulu
+            Cek nama sertifikat kamu dulu
           </h2>
 
           <div className="mt-4 rounded-xl border border-[#e6e3db] bg-warm-alabaster px-4 py-3.5 text-center">

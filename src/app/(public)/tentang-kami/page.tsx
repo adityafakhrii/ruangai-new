@@ -145,7 +145,7 @@ const FORMATS = [
   {
     name: "AI Update mingguan",
     href: "/events?category=ai_update",
-    desc: "Rangkuman santai kabar dan tools AI terbaru tiap pekan agar Anda selalu up to date.",
+    desc: "Rangkuman santai kabar dan tools AI terbaru tiap pekan agar kamu selalu update.",
   },
 ];
 
@@ -166,7 +166,7 @@ export default async function AboutPage() {
             Cerita RuangAI
           </p>
           <h1 className="mt-3 max-w-[820px] text-3xl font-bold leading-[1.24] tracking-[-0.015em] text-charcoal-ink sm:text-[42px] lg:text-[46px]">
-            Teknologi AI terus melaju. Kami hadir agar Anda tidak tertinggal.
+            Teknologi AI terus melaju. Yuk, belajar bareng agar kamu makin siap.
           </h1>
           <p className="mt-6 max-w-[62ch] text-base leading-[1.78] text-slate-body sm:text-lg">
             RuangAI lahir dari pertanyaan sederhana: kenapa belajar AI terasa rumit bagi orang awam? Bersama CODEPOLITAN, kami merangkum cara pakai AI yang membumi agar siapa pun, dari pemula hingga pemilik usaha, bisa langsung mempraktikkannya.
@@ -245,7 +245,7 @@ export default async function AboutPage() {
         <section className="border-y border-[#ebe8e0] bg-pure-white py-16 lg:py-24">
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <h2 className="text-2xl font-bold leading-[1.3] tracking-[-0.015em] text-charcoal-ink sm:text-[30px]">
-              Pilih gaya belajar yang paling nyaman untuk Anda
+              Pilih gaya belajar yang paling nyaman untuk kamu
             </h2>
 
             <div className="mt-10 divide-y divide-whisper-border border-y border-whisper-border">
@@ -285,7 +285,7 @@ export default async function AboutPage() {
               Kolaborasi pelatihan AI untuk perusahaan, kampus, dan komunitas
             </h2>
             <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-slate-body">
-              Tim RuangAI siap menyusun sesi in-house training baik secara online maupun workshop tatap muka dengan silabus yang disesuaikan dengan departemen, peran kerja, dan kebijakan data organisasi Anda.
+              Tim RuangAI siap menyusun sesi in-house training baik secara online maupun workshop tatap muka dengan silabus yang disesuaikan dengan departemen, peran kerja, dan kebijakan data organisasimu.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
               <Link
