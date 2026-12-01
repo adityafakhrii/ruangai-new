@@ -667,7 +667,7 @@ export default async function HomePage() {
                   <article
                     key={card.title}
                     data-stagger-item
-                    className="rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)] sm:p-7"
+                    className="rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-1 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)] sm:p-7"
                   >
                     <span
                       className={`grid h-11 w-11 place-items-center rounded-[12px] ${card.tint}`}

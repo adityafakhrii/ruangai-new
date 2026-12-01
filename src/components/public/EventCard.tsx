@@ -26,7 +26,7 @@ export function EventCard({ event }: EventCardProps) {
   const posterSrc = getEventBannerUrl(event);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e9e6de] bg-pure-white shadow-[0_4px_18px_rgba(45,110,142,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#d5e5ee] hover:shadow-[var(--shadow-card-hover)]">
+    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e9e6de] bg-pure-white shadow-[0_4px_18px_rgba(45,110,142,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#d5e5ee] hover:shadow-[var(--shadow-card-hover)]">
       {/* Clean 16:9 Event Poster — Zero overlays */}
       <Link
         href={`/events/${event.slug}`}
