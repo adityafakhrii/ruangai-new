@@ -24,9 +24,10 @@ export function EventCard({ event }: EventCardProps) {
   const remainingSeats = getTotalRemainingSeats(event);
   const isSoldOut = remainingSeats === 0;
   const posterSrc = getEventBannerUrl(event);
+  const summaryText = event.subtitle?.trim() || event.description?.trim() || "";
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e9e6de] bg-pure-white shadow-[0_4px_18px_rgba(45,110,142,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#d5e5ee] hover:shadow-[var(--shadow-card-hover)]">
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-[#e9e6de] bg-pure-white shadow-[0_4px_18px_rgba(45,110,142,0.04)] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#d5e5ee] hover:shadow-[var(--shadow-card-hover)]">
       {/* Clean 16:9 Event Poster — Zero overlays */}
       <Link
         href={`/events/${event.slug}`}
@@ -44,7 +45,7 @@ export function EventCard({ event }: EventCardProps) {
       </Link>
 
       {/* Card Body */}
-      <div className="flex flex-1 flex-col justify-between p-5">
+      <div className="flex flex-1 flex-col p-5">
         <div>
           {/* Format / Location & Remaining Seats below poster */}
           <div className="flex items-center justify-between gap-3 text-xs">
@@ -84,13 +85,16 @@ export function EventCard({ event }: EventCardProps) {
             </Link>
           </h3>
 
-          {event.subtitle ? (
+          {summaryText ? (
             <p className="mt-2 line-clamp-2 text-sm leading-[1.6] text-slate-body">
-              {event.subtitle}
+              {summaryText}
             </p>
           ) : null}
+        </div>
 
-          <dl className="mt-4 space-y-1.5 text-[13px] font-medium text-slate-body">
+        {/* Unified bottom block so schedule, price, and CTA align cleanly across cards */}
+        <div className="mt-auto pt-4">
+          <dl className="space-y-1.5 text-[13px] font-medium text-slate-body">
             <div className="flex items-center gap-2">
               <Calendar
                 className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
@@ -124,34 +128,34 @@ export function EventCard({ event }: EventCardProps) {
               </div>
             ) : null}
           </dl>
-        </div>
 
-        <div className="mt-5 flex items-center justify-between gap-4 border-t border-whisper-border pt-4">
-          <div>
-            <span className="block text-[11px] font-medium text-slate-body">
-              {lowestPrice === 0 ? "Biaya kelas" : "Mulai dari"}
-            </span>
-            <span
-              className={`tabular-nums text-[17px] font-bold ${
-                lowestPrice === 0 ? "text-status-success" : "text-charcoal-ink"
-              }`}
+          <div className="mt-5 flex items-center justify-between gap-4 border-t border-whisper-border pt-4">
+            <div>
+              <span className="block text-[11px] font-medium text-slate-body">
+                {lowestPrice === 0 ? "Biaya kelas" : "Mulai dari"}
+              </span>
+              <span
+                className={`tabular-nums text-[17px] font-bold ${
+                  lowestPrice === 0 ? "text-status-success" : "text-charcoal-ink"
+                }`}
+              >
+                {lowestPrice === 0 ? "Gratis" : formatRupiah(lowestPrice)}
+              </span>
+            </div>
+
+            <Link
+              href={`/events/${event.slug}`}
+              aria-label={`Daftar ${event.title}`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
             >
-              {lowestPrice === 0 ? "Gratis" : formatRupiah(lowestPrice)}
-            </span>
+              <span>Daftar</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </Link>
           </div>
-
-          <Link
-            href={`/events/${event.slug}`}
-            aria-label={`Daftar ${event.title}`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-vibrant-tangerine px-4 py-2 text-xs font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep"
-          >
-            <span>Daftar</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          </Link>
         </div>
       </div>
     </article>

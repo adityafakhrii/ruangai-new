@@ -59,9 +59,10 @@ export function LandingEventCard({
   const isOnline = event.format === "online";
   const isWide = variant === "wide";
   const posterSrc = getEventBannerUrl(event);
+  const summaryText = event.subtitle?.trim() || event.description?.trim() || "";
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_6px_22px_rgba(45,110,142,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#d4e3ec] hover:shadow-[0_18px_42px_rgba(45,110,142,0.11)]">
+    <article className="group flex h-full w-full flex-1 flex-col overflow-hidden rounded-[20px] border border-[#e7e5de] bg-pure-white shadow-[0_6px_22px_rgba(45,110,142,0.05)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#d4e3ec] hover:shadow-[0_18px_42px_rgba(45,110,142,0.11)]">
       {/* Clean Poster Image — Zero overlays */}
       <Link
         href={`/events/${event.slug}`}
@@ -130,68 +131,69 @@ export function LandingEventCard({
           </Link>
         </h3>
 
-        {event.subtitle ? (
+        {summaryText ? (
           <p className="mt-2 line-clamp-2 text-sm leading-[1.6] text-slate-body">
-            {event.subtitle}
+            {summaryText}
           </p>
         ) : null}
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-medium text-slate-body">
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar
-              className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <span>{formatEventDate(event.start_at)}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Clock
-              className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <span>{formatEventTime(event.start_at)}</span>
-          </span>
-          {!isOnline && event.venue_name ? (
+        {/* Unified bottom block so schedule, countdown, price, and CTA always align horizontally */}
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-medium text-slate-body">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin
-                className="h-3.5 w-3.5 shrink-0 text-tangerine-deep"
+              <Calendar
+                className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="truncate">{event.venue_name}</span>
+              <span>{formatEventDate(event.start_at)}</span>
             </span>
-          ) : null}
-        </div>
-
-        {/* Clean single-row Countdown strip */}
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#ece9e1] bg-warm-alabaster/80 px-3.5 py-2.5 text-xs">
-          <span className="font-medium text-slate-body">Mulai dalam</span>
-          <div className="flex items-center gap-2 tabular-nums font-semibold text-charcoal-ink">
-            <span>
-              {countdown?.days ?? "--"}
-              <span className="ml-0.5 font-normal text-slate-body">h</span>
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Clock
+                className="h-3.5 w-3.5 shrink-0 text-cerulean-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{formatEventTime(event.start_at)}</span>
             </span>
-            <span className="text-cool-stone" aria-hidden="true">
-              ·
-            </span>
-            <span>
-              {countdown?.hours ?? "--"}
-              <span className="ml-0.5 font-normal text-slate-body">j</span>
-            </span>
-            <span className="text-cool-stone" aria-hidden="true">
-              ·
-            </span>
-            <span>
-              {countdown?.minutes ?? "--"}
-              <span className="ml-0.5 font-normal text-slate-body">m</span>
-            </span>
+            {!isOnline && event.venue_name ? (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin
+                  className="h-3.5 w-3.5 shrink-0 text-tangerine-deep"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{event.venue_name}</span>
+              </span>
+            ) : null}
           </div>
-        </div>
 
-        <div className="mt-auto pt-5">
-          <div className="flex items-center justify-between gap-3 border-t border-whisper-border pt-4">
+          {/* Clean single-row Countdown strip */}
+          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-[#ece9e1] bg-warm-alabaster/80 px-3.5 py-2.5 text-xs">
+            <span className="font-medium text-slate-body">Mulai dalam</span>
+            <div className="flex items-center gap-2 tabular-nums font-semibold text-charcoal-ink">
+              <span>
+                {countdown?.days ?? "--"}
+                <span className="ml-0.5 font-normal text-slate-body">h</span>
+              </span>
+              <span className="text-cool-stone" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                {countdown?.hours ?? "--"}
+                <span className="ml-0.5 font-normal text-slate-body">j</span>
+              </span>
+              <span className="text-cool-stone" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                {countdown?.minutes ?? "--"}
+                <span className="ml-0.5 font-normal text-slate-body">m</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-whisper-border pt-4">
             <div>
               <span className="block text-[11px] font-medium text-slate-body">
                 {lowestPrice === 0 ? "Biaya kelas" : "Mulai dari"}
