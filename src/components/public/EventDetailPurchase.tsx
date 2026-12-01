@@ -13,6 +13,7 @@ import {
   MessageSquare,
   PlayCircle,
   ShieldCheck,
+  Timer,
   Users,
 } from "lucide-react";
 import { startCheckoutAction } from "@/app/actions/checkout";
@@ -78,6 +79,26 @@ export function EventDetailPurchase({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const autoCheckoutRanRef = useRef(false);
+  const [gimmickSeconds, setGimmickSeconds] = useState<number>(2 * 86400 + 11 * 3600 + 42 * 60 + 18);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setGimmickSeconds((prev) => (prev > 0 ? prev - 1 : 2 * 86400 + 11 * 3600 + 42 * 60 + 18));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const gimmickDays = String(Math.floor(gimmickSeconds / 86400)).padStart(2, "0");
+  const gimmickHours = String(Math.floor((gimmickSeconds % 86400) / 3600)).padStart(2, "0");
+  const gimmickMins = String(Math.floor((gimmickSeconds % 3600) / 60)).padStart(2, "0");
+  const gimmickSecs = String(gimmickSeconds % 60).padStart(2, "0");
+
+  function getGimmickOriginalPrice(price: number) {
+    if (price <= 0) return null;
+    const original = Math.round(price / 0.65 / 1000) * 1000;
+    const offPercent = Math.round(((original - price) / original) * 100);
+    return { original, offPercent };
+  }
 
   const selectedTier: EventTier | null =
     tiers.find((t) => t.id === selectedTierId) ?? defaultTier;
@@ -144,15 +165,15 @@ export function EventDetailPurchase({
 
   return (
     <>
-      <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Event Content + Benefits + Learning Points + Package Selection */}
-        <div className="space-y-11 lg:col-span-7">
+        <div className="space-y-11 lg:col-span-8">
           {/* About & Quick Participant Guide */}
           <section>
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
               Tentang acara ini
             </h2>
-            <p className="mt-3.5 max-w-[60ch] text-[17px] leading-[1.75] text-charcoal-ink/85 sm:text-lg">
+            <p className="mt-3.5 text-[17px] leading-[1.75] text-charcoal-ink/85 sm:text-lg">
               {event.description}
             </p>
 
@@ -371,6 +392,14 @@ export function EventDetailPurchase({
                       </div>
 
                       <div className="shrink-0 text-right">
+                        {tier.price > 0 ? (
+                          <span className="block tabular-nums text-xs text-cool-stone line-through">
+                            {formatRupiah(
+                              getGimmickOriginalPrice(tier.price)?.original ??
+                                tier.price,
+                            )}
+                          </span>
+                        ) : null}
                         <span
                           className={`whitespace-nowrap tabular-nums text-xl font-bold sm:text-[22px] ${
                             tier.price === 0
@@ -415,20 +444,75 @@ export function EventDetailPurchase({
         </div>
 
         {/* Right Sticky Summary Column (Desktop) */}
-        <aside className="space-y-4 lg:sticky lg:top-[104px] lg:col-span-5">
-          <div className="rounded-2xl border border-[#e3e0d8] bg-pure-white p-6 shadow-[var(--shadow-card)]">
-            <h2 className="text-xl font-bold text-charcoal-ink">
+        <aside className="space-y-4 lg:sticky lg:top-[104px] lg:col-span-4">
+          {/* Gimmick Promo Countdown Card */}
+          <div className="flex items-center gap-3.5 rounded-2xl border border-[#e3e0d8] bg-pure-white px-4 py-3.5 shadow-[var(--shadow-card)]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fde047] text-charcoal-ink">
+              <Timer className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-body">
+                {(selectedTier?.price ?? 0) > 0
+                  ? "Diskon berakhir dalam"
+                  : "Pendaftaran ditutup dalam"}
+              </p>
+              <div className="mt-1 flex items-center gap-1.5 tabular-nums text-charcoal-ink">
+                <div className="text-center">
+                  <span className="block text-lg font-extrabold leading-none">
+                    {gimmickDays}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Hari
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
+                <div className="text-center">
+                  <span className="block text-lg font-extrabold leading-none">
+                    {gimmickHours}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Jam
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
+                <div className="text-center">
+                  <span className="block text-lg font-extrabold leading-none">
+                    {gimmickMins}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Mnt
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
+                <div className="text-center">
+                  <span className="block text-lg font-extrabold leading-none text-vibrant-tangerine">
+                    {gimmickSecs}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Dtk
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl border border-[#e3e0d8] bg-pure-white p-5 shadow-[var(--shadow-card)]">
+            <span className="absolute right-0 top-0 rounded-bl-xl bg-[#ef4444] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-pure-white">
+              Limited seats
+            </span>
+
+            <h2 className="text-lg font-bold text-charcoal-ink">
               Ringkasan pendaftaran
             </h2>
 
-            <dl className="mt-5 space-y-3.5 border-y border-whisper-border py-5 text-[15px] sm:text-base">
-              <div className="flex justify-between gap-4">
+            <dl className="mt-4 space-y-3 border-y border-whisper-border py-4 text-[15px]">
+              <div className="flex justify-between gap-3">
                 <dt className="text-slate-body">Paket</dt>
                 <dd className="text-right font-semibold text-charcoal-ink">
                   {selectedTier?.name ?? "Reguler"}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex justify-between gap-3">
                 <dt className="shrink-0 text-slate-body">Jadwal</dt>
                 <dd className="text-right tabular-nums text-charcoal-ink">
                   <span>{formatEventDate(event.start_at)}</span>{" "}
@@ -440,7 +524,7 @@ export function EventDetailPurchase({
                   </span>
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex justify-between gap-3">
                 <dt className="text-slate-body">Format</dt>
                 <dd className="text-right font-medium text-charcoal-ink">
                   {isOnline
@@ -448,19 +532,36 @@ export function EventDetailPurchase({
                     : `Offline · ${event.venue_city ?? "Tatap muka"}`}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pt-2">
-                <dt className="font-semibold text-charcoal-ink">Total biaya</dt>
-                <dd
-                  className={`tabular-nums text-2xl font-bold ${
-                    (selectedTier?.price ?? 0) === 0
-                      ? "text-status-success"
-                      : "text-charcoal-ink"
-                  }`}
-                >
-                  {(selectedTier?.price ?? 0) === 0
-                    ? "Gratis"
-                    : formatRupiah(selectedTier?.price ?? 0)}
-                </dd>
+              <div className="pt-1.5">
+                <dt className="text-sm font-semibold text-charcoal-ink">
+                  Total biaya
+                </dt>
+                {(selectedTier?.price ?? 0) > 0 ? (
+                  <dd className="mt-1">
+                    <span className="block tabular-nums text-sm text-cool-stone line-through">
+                      {formatRupiah(
+                        getGimmickOriginalPrice(selectedTier?.price ?? 0)
+                          ?.original ?? 0,
+                      )}
+                    </span>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                      <span className="tabular-nums text-2xl font-extrabold text-charcoal-ink">
+                        {formatRupiah(selectedTier?.price ?? 0)}
+                      </span>
+                      <span className="rounded-md bg-[#fde047] px-2 py-0.5 text-xs font-extrabold text-charcoal-ink">
+                        {
+                          getGimmickOriginalPrice(selectedTier?.price ?? 0)
+                            ?.offPercent
+                        }
+                        % OFF
+                      </span>
+                    </div>
+                  </dd>
+                ) : (
+                  <dd className="mt-0.5 tabular-nums text-2xl font-bold text-status-success">
+                    Gratis
+                  </dd>
+                )}
               </div>
             </dl>
 

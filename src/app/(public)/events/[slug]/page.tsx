@@ -218,12 +218,7 @@ export default async function EventDetailPage({
                   </dt>
                   <dd className="mt-1 text-lg font-bold leading-snug text-charcoal-ink sm:text-xl">
                     {isOnline ? (
-                      <>
-                        {event.meeting_platform ?? "Zoom Meeting"}
-                        <span className="mt-0.5 block text-sm font-normal text-slate-body">
-                          Tautan kelas ada di dashboard Anda
-                        </span>
-                      </>
+                      <>{event.meeting_platform ?? "Zoom Meeting"}</>
                     ) : (
                       <>
                         {event.venue_name}, {event.venue_city}
