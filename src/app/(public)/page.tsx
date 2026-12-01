@@ -3,11 +3,15 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
   Calendar,
   Check,
   Clock,
   FileSpreadsheet,
   Layers,
+  Lightbulb,
+  Rocket,
+  Sparkles,
   Workflow,
 } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
@@ -30,24 +34,32 @@ const JOURNEY_STEPS = [
     title: "Understand AI",
     desc: "Kenali AI, cara kerjanya, manfaat, dan batasannya.",
     href: "/events?category=webinar",
+    icon: Lightbulb,
+    tint: "bg-soft-mist text-cerulean-deep",
   },
   {
     num: "02",
     title: "Use AI",
     desc: "Gunakan AI untuk menulis, meriset, merangkum, dan bekerja.",
     href: "/events?category=ai_update",
+    icon: Sparkles,
+    tint: "bg-soft-apricot text-tangerine-deep",
   },
   {
     num: "03",
     title: "Apply AI",
     desc: "Terapkan AI pada pekerjaan, pendidikan, dan bisnis.",
     href: "/events?category=bootcamp",
+    icon: Briefcase,
+    tint: "bg-[#e7f4fa] text-cerulean-deep",
   },
   {
     num: "04",
     title: "Create with AI",
     desc: "Buat konten, workflow, aplikasi, dan solusi dengan AI.",
     href: "/events?format=offline",
+    icon: Rocket,
+    tint: "bg-[#fff1ea] text-tangerine-deep",
   },
 ];
 
@@ -288,15 +300,15 @@ export default async function HomePage() {
                 >
                   <div
                     data-stagger-item
-                    className="flex flex-col justify-center rounded-[18px] border border-[#ece5d8] bg-warm-alabaster/75 px-4 py-5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:px-2 sm:py-2"
+                    className="flex flex-col justify-center rounded-[18px] bg-vibrant-tangerine px-4 py-5 text-center text-pure-white shadow-[0_14px_34px_rgba(249,110,43,0.22)] sm:rounded-[20px] sm:px-7 sm:py-6"
                   >
-                    <p className="font-display text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-vibrant-tangerine sm:text-[48px] lg:text-[52px]">
-                      <span data-count-to="35319" data-count-suffix="">
-                        35.319
+                    <p className="font-display text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[48px] lg:text-[52px]">
+                      <span data-count-to="35319" data-count-suffix="+">
+                        35.319+
                       </span>
                     </p>
-                    <p className="mt-2 text-xs font-semibold text-charcoal-ink sm:mt-2.5 sm:text-sm">
-                      Peserta telah bergabung
+                    <p className="mt-2 text-xs font-semibold text-pure-white/95 sm:mt-2.5 sm:text-sm">
+                      Peserta telah belajar
                     </p>
                   </div>
 
@@ -307,15 +319,15 @@ export default async function HomePage() {
 
                   <div
                     data-stagger-item
-                    className="flex flex-col justify-center rounded-[18px] bg-vibrant-tangerine px-4 py-5 text-center text-pure-white shadow-[0_14px_34px_rgba(249,110,43,0.22)] sm:rounded-[20px] sm:px-7 sm:py-6"
+                    className="flex flex-col justify-center rounded-[18px] border border-[#ece5d8] bg-warm-alabaster/75 px-4 py-5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:px-2 sm:py-2"
                   >
-                    <p className="font-display text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[48px] lg:text-[52px]">
-                      <span data-count-to="11231" data-count-suffix="">
-                        11.231
+                    <p className="font-display text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-vibrant-tangerine sm:text-[48px] lg:text-[52px]">
+                      <span data-count-to="100" data-count-suffix="+">
+                        100+
                       </span>
                     </p>
-                    <p className="mt-2 text-xs font-semibold text-pure-white/95 sm:mt-2.5 sm:text-sm">
-                      Peserta lulus
+                    <p className="mt-2 text-xs font-semibold text-charcoal-ink sm:mt-2.5 sm:text-sm">
+                      Materi belajar AI
                     </p>
                   </div>
                 </div>
@@ -347,30 +359,45 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div data-stagger-group className="grid gap-3">
-              {JOURNEY_STEPS.map((step) => (
-                <Link
-                  key={step.num}
-                  data-stagger-item
-                  href={step.href}
-                  className="group flex items-center gap-5 rounded-[18px] border border-[#e7e5de] bg-pure-white p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_10px_28px_rgba(45,110,142,0.08)]"
-                >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[13px] bg-soft-mist font-display text-base font-extrabold tabular-nums text-cerulean-deep transition-transform duration-200 group-hover:scale-105">
-                    {step.num}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-[17px] font-bold text-charcoal-ink">
-                      {step.title}
-                    </h3>
-                    <p className="mt-0.5 text-sm text-slate-body">{step.desc}</p>
-                  </div>
-                  <ArrowUpRight
-                    className="h-5 w-5 shrink-0 text-slate-body transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cerulean-deep"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </Link>
-              ))}
+            <div data-stagger-group className="grid gap-4 sm:grid-cols-2">
+              {JOURNEY_STEPS.map((step) => {
+                const Icon = step.icon;
+                return (
+                  <Link
+                    key={step.num}
+                    data-stagger-item
+                    href={step.href}
+                    className="group flex flex-col justify-between rounded-[20px] border border-[#e7e5de] bg-pure-white p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-cerulean-sky hover:shadow-[0_12px_30px_rgba(45,110,142,0.08)]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span
+                        className={`grid h-12 w-12 shrink-0 place-items-center rounded-[13px] transition-transform duration-200 group-hover:scale-105 ${step.tint}`}
+                      >
+                        <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold tabular-nums text-cool-stone">
+                          {step.num}
+                        </span>
+                        <ArrowUpRight
+                          className="h-4 w-4 text-slate-body transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cerulean-deep"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <h3 className="text-[18px] font-bold text-charcoal-ink">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-[1.6] text-slate-body">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
