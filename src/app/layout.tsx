@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -36,6 +38,9 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${inter.variable}`}
     >
       <body className="min-h-screen bg-warm-alabaster text-charcoal-ink antialiased">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <a href="#main-content" className="skip-link">
           Lewati ke konten utama
         </a>

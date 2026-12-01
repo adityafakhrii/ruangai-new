@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,12 +47,19 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  const effectivePath = pendingHref ?? pathname;
 
   function isActive(href: string, exact: boolean) {
     if (exact) {
-      return pathname === href || pathname.startsWith("/dashboard/events/");
+      return effectivePath === href || effectivePath.startsWith("/dashboard/events/");
     }
-    return pathname === href || pathname.startsWith(`${href}/`);
+    return effectivePath === href || effectivePath.startsWith(`${href}/`);
   }
 
   const sidebarContent = (
@@ -88,8 +95,12 @@ export function DashboardShell({
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={true}
                     aria-current={active ? "page" : undefined}
-                    onClick={() => setDrawerOpen(false)}
+                    onClick={() => {
+                      setPendingHref(item.href);
+                      setDrawerOpen(false);
+                    }}
                     className={`flex min-h-10 items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors duration-150 ${
                       active
                         ? "bg-[#e7f4fa] font-semibold text-cerulean-deep"
@@ -213,9 +224,10 @@ export function DashboardShell({
         </header>
 
         <main
+          key={pathname}
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1380px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
+          className="animate-page-enter mx-auto w-full max-w-[1380px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
         >
           {children}
         </main>
