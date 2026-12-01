@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, Search } from "lucide-react";
 import { EventCard } from "@/components/public/EventCard";
 import {
   CustomSelect,
@@ -17,6 +17,8 @@ interface EventCatalogClientProps {
 }
 
 type SortOption = "soonest" | "lowest_price" | "fewest_seats";
+
+const EVENTS_PER_PAGE = 20;
 
 const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
   { value: "all", label: "Semua kategori" },
@@ -43,6 +45,7 @@ export function EventCatalogClient({
     initialCategory,
   );
   const [sortBy, setSortBy] = useState<SortOption>("soonest");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filteredEvents = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -82,11 +85,29 @@ export function EventCatalogClient({
   const hasActiveFilter =
     query.trim() !== "" || format !== "all" || category !== "all";
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredEvents.length / EVENTS_PER_PAGE),
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedEvents = useMemo(() => {
+    const start = (safePage - 1) * EVENTS_PER_PAGE;
+    return filteredEvents.slice(start, start + EVENTS_PER_PAGE);
+  }, [filteredEvents, safePage]);
+
   function handleReset() {
     setQuery("");
     setFormat("all");
     setCategory("all");
     setSortBy("soonest");
+    setCurrentPage(1);
+  }
+
+  function handlePageChange(nextPage: number) {
+    setCurrentPage(nextPage);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   return (
@@ -111,7 +132,10 @@ export function EventCatalogClient({
                 id="catalog-search"
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Topik, kota, atau pemateri"
                 className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-10 pr-4 text-sm text-charcoal-ink placeholder:text-cool-stone transition-[border-color,box-shadow] duration-150 hover:border-cerulean-sky focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
@@ -144,7 +168,10 @@ export function EventCatalogClient({
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    onClick={() => setFormat(opt.value)}
+                    onClick={() => {
+                      setFormat(opt.value);
+                      setCurrentPage(1);
+                    }}
                     className={`min-h-11 cursor-pointer rounded-[8px] text-sm font-medium transition-colors duration-150 ${
                       selected
                         ? "bg-pure-white font-semibold text-cerulean-deep shadow-xs"
@@ -164,7 +191,10 @@ export function EventCatalogClient({
               label="Kategori"
               value={category}
               options={CATEGORY_OPTIONS}
-              onChange={setCategory}
+              onChange={(val) => {
+                setCategory(val);
+                setCurrentPage(1);
+              }}
             />
 
             <CustomSelect
@@ -172,7 +202,10 @@ export function EventCatalogClient({
               label="Urutkan"
               value={sortBy}
               options={SORT_OPTIONS}
-              onChange={setSortBy}
+              onChange={(val) => {
+                setSortBy(val);
+                setCurrentPage(1);
+              }}
             />
           </div>
         </div>
@@ -196,12 +229,67 @@ export function EventCatalogClient({
         ) : null}
       </div>
 
-      {filteredEvents.length > 0 ? (
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
+      {paginatedEvents.length > 0 ? (
+        <>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {paginatedEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+
+          {totalPages > 1 ? (
+            <nav
+              aria-label="Navigasi halaman jadwal event"
+              className="mt-10 flex flex-wrap items-center justify-between gap-3"
+            >
+              <p className="tabular-nums text-xs text-slate-body">
+                Halaman {safePage} dari {totalPages} ({filteredEvents.length}{" "}
+                event)
+              </p>
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => handlePageChange(Math.max(1, safePage - 1))}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-4 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sebelumnya</span>
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (pageNum) => (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => handlePageChange(pageNum)}
+                      aria-current={pageNum === safePage ? "page" : undefined}
+                      className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors ${
+                        pageNum === safePage
+                          ? "bg-cerulean-deep text-pure-white"
+                          : "border border-[#dce1e7] bg-pure-white text-charcoal-ink hover:border-cerulean-sky hover:text-cerulean-deep"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  ),
+                )}
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() =>
+                    handlePageChange(Math.min(totalPages, safePage + 1))
+                  }
+                  className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-4 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </nav>
+          ) : null}
+        </>
       ) : (
         <div className="mt-6 rounded-lg border border-[#e6e3db] bg-pure-white px-6 py-14 text-center">
           <h2 className="text-lg font-semibold text-charcoal-ink">

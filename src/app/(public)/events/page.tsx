@@ -54,7 +54,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         tabIndex={-1}
         className="mx-auto max-w-[1380px] px-6 py-12 lg:px-8 lg:py-16"
       >
-        <div className="max-w-[660px]">
+        <div>
           <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
             Jadwal & Pendaftaran
           </p>
