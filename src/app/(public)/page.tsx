@@ -52,11 +52,10 @@ const JOURNEY_STEPS = [
 ];
 
 const MENTOR_IMAGES = [
-  { src: "/images/landing/mentor-1.jpg", alt: "Mentor RuangAI 1" },
-  { src: "/images/landing/mentor-2.jpg", alt: "Mentor RuangAI 2" },
-  { src: "/images/landing/mentor-3.jpg", alt: "Mentor RuangAI 3" },
-  { src: "/images/landing/mentor-4.jpg", alt: "Mentor RuangAI 4" },
-  { src: "/images/landing/mentor-5.jpg", alt: "Mentor RuangAI 5" },
+  { src: "/images/landing/mentor-1.jpg", alt: "Mentor RuangAI Aditya Fakhri Riansyah" },
+  { src: "/images/landing/mentor-2.jpg", alt: "Mentor RuangAI Aji Raga Pamungkas" },
+  { src: "/images/landing/mentor-3.jpg", alt: "Mentor RuangAI Bahrul Rozak" },
+  { src: "/images/landing/mentor-5.jpg", alt: "Mentor RuangAI Vira Indah Amelia" },
 ];
 
 export default async function HomePage() {
@@ -567,21 +566,19 @@ export default async function HomePage() {
 
               <div
                 data-stagger-group
-                className="grid grid-cols-2 gap-3 sm:grid-cols-5"
+                className="grid grid-cols-2 gap-3.5 sm:grid-cols-4"
               >
-                {MENTOR_IMAGES.map((mentor, idx) => (
+                {MENTOR_IMAGES.map((mentor) => (
                   <div
                     key={mentor.src}
                     data-stagger-item
-                    className={`group overflow-hidden rounded-[16px] bg-charcoal-ink shadow-[0_8px_22px_rgba(45,110,142,0.1)] ${
-                      idx === 4 ? "hidden sm:block" : ""
-                    }`}
+                    className="group overflow-hidden rounded-[16px] bg-charcoal-ink shadow-[0_8px_22px_rgba(45,110,142,0.1)]"
                   >
                     <Image
                       src={mentor.src}
                       alt={mentor.alt}
-                      width={220}
-                      height={320}
+                      width={240}
+                      height={340}
                       className="aspect-[0.68] h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                     />
                   </div>
