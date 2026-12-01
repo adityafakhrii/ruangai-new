@@ -11,6 +11,7 @@ import {
   Lightbulb,
   Rocket,
   Sparkles,
+  Star,
   Workflow,
 } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
@@ -682,6 +683,97 @@ export default async function HomePage() {
                   </article>
                 );
               })}
+            </div>
+
+            {/* Testimoni Peserta */}
+            <div className="mt-14 border-t border-[#ece9e1] pt-12">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-tangerine-deep">
+                    Testimoni Peserta
+                  </p>
+                  <h3 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[26px]">
+                    Cerita nyata dari peserta RuangAI
+                  </h3>
+                </div>
+                <p className="text-sm text-slate-body">
+                  Dari pemula hingga pelaku usaha yang sudah mempraktikkan AI.
+                </p>
+              </div>
+
+              <div
+                data-stagger-group
+                className="mt-7 grid gap-6 md:grid-cols-3"
+              >
+                {[
+                  {
+                    name: "Hendra Wijaya",
+                    role: "Pemilik Usaha Kuliner · Bandung",
+                    avatar: "/images/landing/alumni-1.webp",
+                    quote:
+                      "Awalnya saya gaptek soal AI, tapi penjelasannya pelan dan gampang diikuti. Sekarang bikin promo dan balasan pelanggan jauh lebih cepat.",
+                    rating: 5,
+                  },
+                  {
+                    name: "Ibu Ratna Sari",
+                    role: "Guru SMA · Yogyakarta",
+                    avatar: "/images/landing/alumni-2.webp",
+                    quote:
+                      "Materinya sangat membantu untuk menyusun modul ajar dan ringkasan materi kelas. Tidak bertele-tele dan langsung bisa dipraktikkan.",
+                    rating: 5,
+                  },
+                  {
+                    name: "Nadia Kusuma",
+                    role: "Product & Marketing · Jakarta",
+                    avatar: "/images/landing/alumni-3.webp",
+                    quote:
+                      "Workflow AI yang diajarkan langsung kepakai untuk laporan mingguan tim dan kalender konten. Sertifikatnya juga terbit otomatis.",
+                    rating: 5,
+                  },
+                ].map((item) => (
+                  <article
+                    key={item.name}
+                    data-stagger-item
+                    className="flex flex-col justify-between rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/55 p-6 transition-[transform,border-color,box-shadow,background-color] duration-300 hover:-translate-y-1 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)]"
+                  >
+                    <div>
+                      <div
+                        className="flex items-center gap-1 text-vibrant-tangerine"
+                        aria-label={`${item.rating} dari 5 bintang`}
+                      >
+                        {Array.from({ length: item.rating }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className="h-4 w-4 fill-vibrant-tangerine text-vibrant-tangerine"
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </div>
+                      <p className="mt-4 text-[15px] leading-[1.7] text-charcoal-ink/90">
+                        &ldquo;{item.quote}&rdquo;
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center gap-3.5 border-t border-[#e7e5de] pt-4">
+                      <Image
+                        src={item.avatar}
+                        alt={item.name}
+                        width={44}
+                        height={44}
+                        className="h-11 w-11 shrink-0 rounded-full border border-[#e3e0d8] object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-charcoal-ink">
+                          {item.name}
+                        </p>
+                        <p className="truncate text-xs text-slate-body">
+                          {item.role}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>

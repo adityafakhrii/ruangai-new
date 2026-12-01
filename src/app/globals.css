@@ -95,6 +95,25 @@ html {
     opacity: 1;
     background-color: #c9e5f0;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button,
+    summary,
+    label,
+    input,
+    select,
+    textarea,
+    article,
+    [role="button"],
+    [role="tab"],
+    [role="radio"],
+    [role="option"] {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+      transition-duration: 240ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
 }
 
 /* Native <dialog> modal backdrop styling */
