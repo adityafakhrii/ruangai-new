@@ -611,29 +611,6 @@ export default async function HomePage() {
                   </div>
                 ))}
               </div>
-
-              <div
-                data-reveal="banner"
-                className="mt-5 flex items-center gap-3.5 rounded-[16px] border border-[#e7e5de] bg-pure-white px-5 py-4 shadow-[0_5px_18px_rgba(45,110,142,0.04)]"
-              >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-mist text-cerulean-deep">
-                  <Check className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
-                </span>
-                <p className="text-sm leading-relaxed text-slate-body">
-                  Didukung{" "}
-                  <strong className="font-bold text-charcoal-ink">
-                    <span
-                      data-count-to="100"
-                      data-count-suffix="+"
-                      className="tabular-nums"
-                    >
-                      100+
-                    </span>{" "}
-                    materi dan topik pembelajaran AI praktis
-                  </strong>{" "}
-                  bersama praktisi aktif dari ekosistem CODEPOLITAN.
-                </p>
-              </div>
             </div>
           </div>
         </section>
