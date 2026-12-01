@@ -34,6 +34,9 @@ interface LoginModalProps {
   onClose: () => void;
   nextPath?: string;
   supabaseReady?: boolean;
+  title?: string;
+  subtitle?: string;
+  onSuccess?: () => void;
 }
 
 export function LoginModal({
@@ -41,6 +44,9 @@ export function LoginModal({
   onClose,
   nextPath = "/dashboard",
   supabaseReady = false,
+  title = "Masuk ke RuangAI",
+  subtitle = "Masuk gratis pakai Akun Google untuk daftar event online & offline, unduh materi PDF, dan ambil sertifikat.",
+  onSuccess,
 }: LoginModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [oauthLoading, setOauthLoading] = useState(false);
@@ -65,9 +71,17 @@ export function LoginModal({
 
     if (!supabaseReady) {
       startSimTransition(async () => {
-        const res = await simulateGoogleSignInAction(nextPath);
-        if (res?.error) {
+        const res = await simulateGoogleSignInAction(
+          nextPath,
+          onSuccess ? { noRedirect: true } : undefined,
+        );
+        if (res && "error" in res && res.error) {
           setErrorMessage(res.error);
+          return;
+        }
+        if (onSuccess) {
+          onClose();
+          onSuccess();
         }
       });
       return;
@@ -138,18 +152,18 @@ export function LoginModal({
           id="login-modal-title"
           className="mt-5 text-center font-display text-[26px] font-extrabold tracking-tight text-charcoal-ink"
         >
-          Masuk ke RuangAI
+          {title}
         </h2>
 
         <p className="mx-auto mt-2.5 max-w-[36ch] text-center text-[15px] leading-relaxed text-slate-body">
-          Masuk gratis pakai Akun Google untuk daftar event online & offline, unduh materi PDF, dan ambil sertifikat.
+          {subtitle}
         </p>
 
         <button
           type="button"
           disabled={loading}
           onClick={handleContinueWithGoogle}
-          className="mt-7 flex h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-[14px] border border-[#dce1e7] bg-pure-white px-5 text-[15px] font-semibold text-charcoal-ink shadow-[0_1px_3px_rgba(0,0,0,0.03)] transition-[border-color,background-color] duration-150 hover:border-cerulean-sky hover:bg-[#f6fbfe] disabled:cursor-wait disabled:opacity-65"
+          className="mt-7 flex h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#dce1e7] bg-pure-white px-5 text-[15px] font-semibold text-charcoal-ink shadow-[0_1px_3px_rgba(0,0,0,0.03)] transition-[border-color,background-color] duration-150 hover:border-cerulean-sky hover:bg-[#f6fbfe] disabled:cursor-wait disabled:opacity-65"
         >
           <GoogleGIcon className="h-5 w-5" />
           <span>

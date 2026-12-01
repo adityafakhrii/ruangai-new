@@ -27,7 +27,7 @@ import {
 
 interface EventDetailPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tier?: string }>;
+  searchParams: Promise<{ tier?: string; autoCheckout?: string }>;
 }
 
 export async function generateMetadata({
@@ -89,7 +89,7 @@ export default async function EventDetailPage({
           <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
             <Link
               href="/events"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
+              className="inline-flex items-center gap-2 text-base font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Kembali ke jadwal event</span>
@@ -97,11 +97,11 @@ export default async function EventDetailPage({
 
             <div className="mt-6 grid items-center gap-8 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
                   <span className="inline-flex items-center gap-2 font-semibold text-charcoal-ink">
                     <span
                       aria-hidden="true"
-                      className={`h-2 w-2 rounded-full ${
+                      className={`h-2.5 w-2.5 rounded-full ${
                         isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
                       }`}
                     />
@@ -119,12 +119,12 @@ export default async function EventDetailPage({
                   <EventCountdown targetIso={event.start_at} />
                 </div>
 
-                <h1 className="mt-3 max-w-[780px] text-3xl font-bold leading-[1.18] tracking-[-0.02em] text-charcoal-ink sm:text-4xl lg:text-[42px]">
+                <h1 className="mt-3 max-w-[780px] text-3xl font-bold leading-[1.18] tracking-[-0.02em] text-charcoal-ink sm:text-4xl lg:text-[44px]">
                   {event.title}
                 </h1>
 
                 {event.subtitle ? (
-                  <p className="mt-4 max-w-[62ch] text-base leading-[1.68] text-slate-body sm:text-lg">
+                  <p className="mt-4 max-w-[58ch] text-lg leading-[1.6] text-slate-body sm:text-[21px]">
                     {event.subtitle}
                   </p>
                 ) : null}
@@ -155,10 +155,10 @@ export default async function EventDetailPage({
                   />
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-xs font-semibold text-cerulean-deep">
-                    Tanggal pelaksanaan
+                  <dt className="text-sm font-semibold text-cerulean-deep">
+                    Tanggal
                   </dt>
-                  <dd className="mt-1 text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
+                  <dd className="mt-1 text-lg font-bold leading-snug text-charcoal-ink sm:text-xl">
                     {formatEventDate(event.start_at)}
                   </dd>
                 </div>
@@ -173,12 +173,12 @@ export default async function EventDetailPage({
                   />
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-xs font-semibold text-tangerine-deep">
-                    Waktu sesi
+                  <dt className="text-sm font-semibold text-tangerine-deep">
+                    Waktu
                   </dt>
-                  <dd className="mt-1 tabular-nums text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
+                  <dd className="mt-1 tabular-nums text-lg font-bold leading-snug text-charcoal-ink sm:text-xl">
                     {formatEventTime(event.start_at)}{" "}
-                    <span className="font-medium text-slate-body">sampai</span>{" "}
+                    <span className="font-medium text-slate-body">-</span>{" "}
                     <span className="whitespace-nowrap">
                       {formatEventTime(event.end_at)}
                     </span>
@@ -210,25 +210,25 @@ export default async function EventDetailPage({
                 </span>
                 <div className="min-w-0">
                   <dt
-                    className={`text-xs font-semibold ${
+                    className={`text-sm font-semibold ${
                       isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
                     }`}
                   >
-                    {isOnline ? "Platform sesi" : "Lokasi venue"}
+                    {isOnline ? "Platform" : "Lokasi"}
                   </dt>
-                  <dd className="mt-1 text-base font-bold leading-snug text-charcoal-ink sm:text-[17px]">
+                  <dd className="mt-1 text-lg font-bold leading-snug text-charcoal-ink sm:text-xl">
                     {isOnline ? (
                       <>
                         {event.meeting_platform ?? "Zoom Meeting"}
-                        <span className="mt-0.5 block text-xs font-normal text-slate-body">
-                          Tautan kelas terbuka di dashboard setelah lunas
+                        <span className="mt-0.5 block text-sm font-normal text-slate-body">
+                          Tautan kelas ada di dashboard Anda
                         </span>
                       </>
                     ) : (
                       <>
                         {event.venue_name}, {event.venue_city}
                         {event.venue_address ? (
-                          <span className="mt-0.5 block text-xs font-normal text-slate-body">
+                          <span className="mt-0.5 block text-sm font-normal text-slate-body">
                             {event.venue_address}
                           </span>
                         ) : null}
@@ -237,11 +237,11 @@ export default async function EventDetailPage({
                             href={event.maps_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep hover:text-charcoal-ink"
+                            className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
                           >
                             <span>Buka di Google Maps</span>
                             <ExternalLink
-                              className="h-3 w-3"
+                              className="h-3.5 w-3.5"
                               strokeWidth={1.75}
                               aria-hidden="true"
                             />
@@ -258,7 +258,13 @@ export default async function EventDetailPage({
 
         {/* Main Content & Sticky Checkout */}
         <section className="mx-auto max-w-[1380px] px-6 py-12 lg:px-8 lg:py-16">
-          <EventDetailPurchase event={event} initialTierId={query.tier} />
+          <EventDetailPurchase
+            event={event}
+            initialTierId={query.tier}
+            isSignedIn={auth.isSignedIn}
+            supabaseReady={isSupabaseConfigured()}
+            autoCheckout={query.autoCheckout === "1"}
+          />
         </section>
 
         {/* Related Upcoming Events */}

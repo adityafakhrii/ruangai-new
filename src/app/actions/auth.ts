@@ -16,7 +16,10 @@ function sanitizeNextPath(next: string | undefined): string {
   return next;
 }
 
-export async function simulateGoogleSignInAction(nextPath?: string) {
+export async function simulateGoogleSignInAction(
+  nextPath?: string,
+  options?: { noRedirect?: boolean },
+) {
   const safeNext = sanitizeNextPath(nextPath);
 
   if (isSupabaseConfigured()) {
@@ -45,6 +48,11 @@ export async function simulateGoogleSignInAction(nextPath?: string) {
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard", "layout");
+
+  if (options?.noRedirect) {
+    return { ok: true as const };
+  }
+
   redirect(safeNext);
 }
 

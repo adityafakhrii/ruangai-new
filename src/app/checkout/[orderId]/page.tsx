@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { CheckoutSimulator } from "@/components/checkout/CheckoutSimulator";
+import { getAuthStatus } from "@/lib/auth-status";
 import { getCheckoutOrder } from "@/lib/checkout";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Checkout Pembayaran",
@@ -18,7 +20,10 @@ interface CheckoutPageProps {
 
 export default async function CheckoutPage({ params }: CheckoutPageProps) {
   const { orderId } = await params;
-  const orderView = await getCheckoutOrder(orderId);
+  const [orderView, auth] = await Promise.all([
+    getCheckoutOrder(orderId),
+    getAuthStatus(),
+  ]);
 
   if (!orderView) {
     notFound();
@@ -26,7 +31,10 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
 
   return (
     <div className="min-h-screen bg-warm-alabaster">
-      <SiteHeader />
+      <SiteHeader
+        isSignedIn={auth.isSignedIn}
+        supabaseReady={isSupabaseConfigured()}
+      />
 
       <main
         id="main-content"

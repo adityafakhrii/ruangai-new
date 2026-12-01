@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Clock,
@@ -235,8 +236,124 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Left: Payment Method + Voucher */}
+        {/* Left: Voucher -> Urgent Payment Timer -> Payment Methods */}
         <div className="space-y-6 lg:col-span-7">
+          {/* Separate Voucher Form ABOVE Batas Waktu Bayar */}
+          <form
+            aria-labelledby="voucher-heading"
+            onSubmit={handleVoucherSubmit}
+            className="rounded-2xl border border-[#e6e3db] bg-pure-white p-6"
+          >
+            <h2
+              id="voucher-heading"
+              className="flex items-center gap-2 text-lg font-semibold text-charcoal-ink"
+            >
+              <Tag
+                className="h-5 w-5 text-cerulean-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>Kode voucher diskon</span>
+            </h2>
+
+            <div className="mt-3">
+              <label
+                htmlFor="voucher-code"
+                className="block text-sm text-slate-body"
+              >
+                Masukkan kode promo sebelum membayar jika tersedia
+              </label>
+              <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
+                <input
+                  id="voucher-code"
+                  name="voucher_code"
+                  type="text"
+                  value={voucherInput}
+                  onChange={(e) => {
+                    setVoucherInput(e.target.value);
+                    if (voucherError) setVoucherError(null);
+                  }}
+                  placeholder="Contoh: RUANGAI20"
+                  autoCorrect="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  aria-invalid={voucherError ? "true" : undefined}
+                  aria-describedby={
+                    voucherError
+                      ? "voucher-error"
+                      : voucherMessage
+                        ? "voucher-status"
+                        : undefined
+                  }
+                  className="h-12 flex-1 rounded-full border border-[#dcdfe4] bg-pure-white px-5 text-sm uppercase text-charcoal-ink placeholder:normal-case placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={isVoucherPending}
+                  className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+                >
+                  {isVoucherPending ? "Memeriksa..." : "Terapkan"}
+                </button>
+              </div>
+
+              {voucherError ? (
+                <p
+                  id="voucher-error"
+                  role="alert"
+                  className="mt-2 text-sm text-status-danger"
+                >
+                  {voucherError}
+                </p>
+              ) : null}
+
+              {voucherMessage ? (
+                <p
+                  id="voucher-status"
+                  role="status"
+                  className="mt-2 text-sm font-medium text-status-success"
+                >
+                  {voucherMessage}
+                </p>
+              ) : null}
+            </div>
+          </form>
+
+          {/* Urgent High-Visibility Countdown Box BELOW Voucher */}
+          <div
+            role="timer"
+            aria-live="polite"
+            className="rounded-2xl border-2 border-[#dc2626] bg-gradient-to-br from-[#fef2f2] via-[#fff5f5] to-[#fff1e6] p-5 shadow-[0_12px_30px_rgba(220,38,38,0.14)] sm:p-6"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#fee2e2] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#b91c1c]">
+                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#dc2626] opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#dc2626]" />
+                  </span>
+                  <AlertTriangle className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+                  <span>Batas waktu bayar</span>
+                </div>
+                <p className="text-lg font-extrabold leading-snug text-[#7f1d1d] sm:text-xl">
+                  Segera selesaikan pembayaran sekarang!
+                </p>
+                <p className="text-sm leading-relaxed text-[#991b1b]">
+                  Pesanan otomatis dibatalkan dan kursi Anda dilepas ke peserta lain jika waktu habis.
+                </p>
+              </div>
+
+              <div className="shrink-0 rounded-2xl bg-[#991b1b] px-6 py-3.5 text-center text-pure-white shadow-[0_8px_22px_rgba(153,27,27,0.3)]">
+                <span className="flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#fecaca]">
+                  <Clock className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+                  <span>Sisa waktu</span>
+                </span>
+                <span className="mt-1 block tabular-nums text-4xl font-black leading-none tracking-tight sm:text-[42px]">
+                  {secondsLeft !== null ? formatClock(secondsLeft) : "15:00"}
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Payment Methods Fieldset (modern-web-guidance: forms -> visible radio group for 5 options) */}
           <form
             aria-labelledby="payment-method-heading"
@@ -244,7 +361,7 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
               e.preventDefault();
               handleSimulateOutcome("paid");
             }}
-            className="rounded-lg border border-[#e6e3db] bg-pure-white p-6"
+            className="rounded-2xl border border-[#e6e3db] bg-pure-white p-6"
           >
             <fieldset>
               <legend
@@ -267,7 +384,7 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                     <label
                       key={item.id}
                       htmlFor={`pay-${item.id}`}
-                      className={`flex min-h-14 cursor-pointer items-start gap-3.5 rounded-md border px-4 py-3 transition-[border-color,background-color] duration-150 ${
+                      className={`flex min-h-14 cursor-pointer items-start gap-3.5 rounded-xl border px-4 py-3 transition-[border-color,background-color] duration-150 ${
                         checked
                           ? "border-cerulean-deep bg-[#f4fafd]"
                           : "border-[#e6e3db] bg-pure-white hover:border-cerulean-sky"
@@ -299,7 +416,7 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
             {actionError ? (
               <p
                 role="alert"
-                className="mt-5 flex items-center gap-2 rounded-sm bg-status-danger-bg px-3.5 py-2.5 text-sm text-status-danger"
+                className="mt-5 flex items-center gap-2 rounded-xl bg-status-danger-bg px-3.5 py-2.5 text-sm text-status-danger"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{actionError}</span>
@@ -311,7 +428,7 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
               <button
                 type="submit"
                 disabled={isSettlePending}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-vibrant-tangerine px-6 text-[15px] font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"
+                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-vibrant-tangerine px-6 text-[15px] font-semibold text-pure-white transition-colors duration-150 hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-75"
               >
                 <span>
                   {isSettlePending
@@ -338,7 +455,7 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                   type="button"
                   disabled={isSettlePending}
                   onClick={() => handleSimulateOutcome("failed")}
-                  className="inline-flex min-h-9 items-center rounded-sm border border-[#e3e0d8] bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-status-danger transition-colors hover:bg-status-danger-bg disabled:opacity-60"
+                  className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[#e3e0d8] bg-pure-white px-4 py-1.5 text-xs font-semibold text-status-danger transition-colors hover:bg-status-danger-bg disabled:opacity-60"
                 >
                   Simulasi gagal
                 </button>
@@ -346,107 +463,21 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                   type="button"
                   disabled={isSettlePending}
                   onClick={() => handleSimulateOutcome("expired")}
-                  className="inline-flex min-h-9 items-center rounded-sm border border-[#e3e0d8] bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-status-warning transition-colors hover:bg-status-warning-bg disabled:opacity-60"
+                  className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[#e3e0d8] bg-pure-white px-4 py-1.5 text-xs font-semibold text-status-warning transition-colors hover:bg-status-warning-bg disabled:opacity-60"
                 >
                   Simulasi kedaluwarsa
                 </button>
               </div>
             </div>
           </form>
-
-          {/* Separate Voucher Form (no nested forms) */}
-          <form
-            aria-labelledby="voucher-heading"
-            onSubmit={handleVoucherSubmit}
-            className="rounded-lg border border-[#e6e3db] bg-pure-white p-6"
-          >
-            <h2
-              id="voucher-heading"
-              className="flex items-center gap-2 text-base font-semibold text-charcoal-ink"
-            >
-              <Tag
-                className="h-4 w-4 text-cerulean-deep"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>Kode voucher diskon</span>
-            </h2>
-
-            <div className="mt-3">
-              <label
-                htmlFor="voucher-code"
-                className="block text-sm text-slate-body"
-              >
-                Masukkan kode promo jika tersedia
-              </label>
-              <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
-                <input
-                  id="voucher-code"
-                  name="voucher_code"
-                  type="text"
-                  value={voucherInput}
-                  onChange={(e) => {
-                    setVoucherInput(e.target.value);
-                    if (voucherError) setVoucherError(null);
-                  }}
-                  placeholder="Contoh: RUANGAI20"
-                  autoCorrect="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  aria-invalid={voucherError ? "true" : undefined}
-                  aria-describedby={
-                    voucherError
-                      ? "voucher-error"
-                      : voucherMessage
-                        ? "voucher-status"
-                        : undefined
-                  }
-                  className="h-11 flex-1 rounded-sm border border-[#dcdfe4] bg-pure-white px-3.5 text-sm uppercase text-charcoal-ink placeholder:normal-case placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={isVoucherPending}
-                  className="inline-flex h-11 items-center justify-center rounded-sm bg-cerulean-deep px-5 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
-                >
-                  {isVoucherPending ? "Memeriksa..." : "Terapkan"}
-                </button>
-              </div>
-
-              {voucherError ? (
-                <p
-                  id="voucher-error"
-                  role="alert"
-                  className="mt-2 text-sm text-status-danger"
-                >
-                  {voucherError}
-                </p>
-              ) : null}
-
-              {voucherMessage ? (
-                <p
-                  id="voucher-status"
-                  role="status"
-                  className="mt-2 text-sm font-medium text-status-success"
-                >
-                  {voucherMessage}
-                </p>
-              ) : null}
-            </div>
-          </form>
         </div>
 
-        {/* Right: Order Breakdown & Seat Hold Timer */}
-        <aside className="lg:col-span-5">
-          <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
-            <div className="flex items-center justify-between gap-3 border-b border-whisper-border pb-4">
-              <span className="text-sm font-semibold text-charcoal-ink">
-                Batas waktu bayar
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-status-warning-bg px-3 py-1 text-xs font-semibold tabular-nums text-status-warning">
-                <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  {secondsLeft !== null ? formatClock(secondsLeft) : "15:00"}
-                </span>
+        {/* Right: Order Breakdown */}
+        <aside className="lg:sticky lg:top-24 lg:col-span-5">
+          <div className="rounded-2xl border border-[#e6e3db] bg-pure-white p-6">
+            <div className="border-b border-whisper-border pb-4">
+              <span className="text-base font-semibold text-charcoal-ink">
+                Ringkasan pesanan
               </span>
             </div>
 
