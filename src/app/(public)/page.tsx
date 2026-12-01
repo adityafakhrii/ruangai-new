@@ -702,77 +702,165 @@ export default async function HomePage() {
               </div>
 
               <div
-                data-stagger-group
-                className="mt-7 grid gap-6 md:grid-cols-3"
+                className="relative mt-7 overflow-hidden py-2"
+                style={{
+                  maskImage:
+                    "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",
+                }}
               >
-                {[
-                  {
-                    name: "Hendra Wijaya",
-                    role: "Pemilik Usaha Kuliner · Bandung",
-                    avatar: "/images/landing/alumni-1.webp",
-                    quote:
-                      "Awalnya saya gaptek soal AI, tapi penjelasannya pelan dan gampang diikuti. Sekarang bikin promo dan balasan pelanggan jauh lebih cepat.",
-                    rating: 5,
-                  },
-                  {
-                    name: "Ibu Ratna Sari",
-                    role: "Guru SMA · Yogyakarta",
-                    avatar: "/images/landing/alumni-2.webp",
-                    quote:
-                      "Materinya sangat membantu untuk menyusun modul ajar dan ringkasan materi kelas. Tidak bertele-tele dan langsung bisa dipraktikkan.",
-                    rating: 5,
-                  },
-                  {
-                    name: "Nadia Kusuma",
-                    role: "Product & Marketing · Jakarta",
-                    avatar: "/images/landing/alumni-3.webp",
-                    quote:
-                      "Workflow AI yang diajarkan langsung kepakai untuk laporan mingguan tim dan kalender konten. Sertifikatnya juga terbit otomatis.",
-                    rating: 5,
-                  },
-                ].map((item) => (
-                  <article
-                    key={item.name}
-                    data-stagger-item
-                    className="flex flex-col justify-between rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/55 p-6 transition-[transform,border-color,box-shadow,background-color] duration-300 hover:-translate-y-1 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)]"
-                  >
-                    <div>
-                      <div
-                        className="flex items-center gap-1 text-vibrant-tangerine"
-                        aria-label={`${item.rating} dari 5 bintang`}
-                      >
-                        {Array.from({ length: item.rating }).map((_, idx) => (
-                          <Star
-                            key={idx}
-                            className="h-4 w-4 fill-vibrant-tangerine text-vibrant-tangerine"
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </div>
-                      <p className="mt-4 text-[15px] leading-[1.7] text-charcoal-ink/90">
-                        &ldquo;{item.quote}&rdquo;
-                      </p>
-                    </div>
+                <div className="animate-testimonial-marquee flex w-max gap-5">
+                  {(() => {
+                    const testimonials = [
+                      {
+                        name: "Hendra Wijaya",
+                        role: "Pemilik Usaha Kuliner · Bandung",
+                        avatar: "/images/landing/alumni-1.webp",
+                        initials: "HW",
+                        tint: "bg-soft-mist text-cerulean-deep",
+                        quote:
+                          "Awalnya saya gaptek soal AI, tapi penjelasannya pelan dan gampang diikuti. Sekarang bikin promo dan balasan pelanggan jauh lebih cepat.",
+                      },
+                      {
+                        name: "Ibu Ratna Sari",
+                        role: "Guru SMA · Yogyakarta",
+                        avatar: "/images/landing/alumni-2.webp",
+                        initials: "RS",
+                        tint: "bg-soft-apricot text-tangerine-deep",
+                        quote:
+                          "Materinya sangat membantu untuk menyusun modul ajar dan ringkasan materi kelas. Tidak bertele-tele dan langsung bisa dipraktikkan.",
+                      },
+                      {
+                        name: "Nadia Kusuma",
+                        role: "Product & Marketing · Jakarta",
+                        avatar: "/images/landing/alumni-3.webp",
+                        initials: "NK",
+                        tint: "bg-[#e7f4fa] text-cerulean-deep",
+                        quote:
+                          "Workflow AI yang diajarkan langsung kepakai untuk laporan mingguan tim dan kalender konten. Sertifikatnya juga terbit otomatis.",
+                      },
+                      {
+                        name: "Budi Santoso",
+                        role: "Kepala Bagian Operasional · Surabaya",
+                        avatar: null,
+                        initials: "BS",
+                        tint: "bg-soft-mist text-cerulean-deep",
+                        quote:
+                          "Saya sudah umur 50-an, tapi cara penyampaian mentornya sabar sekali. Rekap notulen rapat sekarang selesai dalam hitungan menit.",
+                      },
+                      {
+                        name: "Dewi Lestari",
+                        role: "HR & Rekrutmen · Tangerang",
+                        avatar: null,
+                        initials: "DL",
+                        tint: "bg-soft-apricot text-tangerine-deep",
+                        quote:
+                          "Sesi tanya jawabnya interaktif dan langsung membahas kasus kerja nyata. Sangat membantu menyusun SOP dan materi onboarding karyawan.",
+                      },
+                      {
+                        name: "Rizky Pratama",
+                        role: "Founder Agensi Kreatif · Medan",
+                        avatar: null,
+                        initials: "RP",
+                        tint: "bg-[#e7f4fa] text-cerulean-deep",
+                        quote:
+                          "Workshop vibe coding dan automasi membuka cara kerja baru bagi tim kami. Dari ide sampai prototipe bisa jadi jauh lebih singkat.",
+                      },
+                      {
+                        name: "Siti Aminah",
+                        role: "Pengelola Toko Online · Semarang",
+                        avatar: null,
+                        initials: "SA",
+                        tint: "bg-status-success-bg text-status-success",
+                        quote:
+                          "Dulu bingung mau pakai ChatGPT mulai dari mana. Setelah ikut webinar gratisnya, langsung lanjut bootcamp dan omzet konten ikut naik.",
+                      },
+                      {
+                        name: "Dr. Arif Hidayat",
+                        role: "Dosen & Peneliti · Makassar",
+                        avatar: null,
+                        initials: "AH",
+                        tint: "bg-soft-mist text-cerulean-deep",
+                        quote:
+                          "Pendekatan etis dan terstruktur untuk riset literatur serta penyusunan bahan ajar. Materi PDF-nya rapi untuk dipelajari ulang.",
+                      },
+                      {
+                        name: "Yuniarti Putri",
+                        role: "Finance & Admin · Bekasi",
+                        avatar: null,
+                        initials: "YP",
+                        tint: "bg-soft-apricot text-tangerine-deep",
+                        quote:
+                          "Belajar bikin formula spreadsheet dan ringkasan laporan keuangan pakai AI ternyata tidak sesulit yang dibayangkan.",
+                      },
+                      {
+                        name: "Fajar Nugroho",
+                        role: "Mahasiswa Tingkat Akhir · Malang",
+                        avatar: null,
+                        initials: "FN",
+                        tint: "bg-[#e7f4fa] text-cerulean-deep",
+                        quote:
+                          "Cocok banget buat yang baru mulai kenal AI. Dapat rekaman sesi dan sertifikat resmi yang bisa langsung diverifikasi.",
+                      },
+                    ];
 
-                    <div className="mt-6 flex items-center gap-3.5 border-t border-[#e7e5de] pt-4">
-                      <Image
-                        src={item.avatar}
-                        alt={item.name}
-                        width={44}
-                        height={44}
-                        className="h-11 w-11 shrink-0 rounded-full border border-[#e3e0d8] object-cover"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-charcoal-ink">
-                          {item.name}
-                        </p>
-                        <p className="truncate text-xs text-slate-body">
-                          {item.role}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                    return [...testimonials, ...testimonials].map(
+                      (item, idx) => (
+                        <article
+                          key={`${item.name}-${idx}`}
+                          aria-hidden={idx >= testimonials.length}
+                          className="flex w-[320px] shrink-0 flex-col justify-between rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)] sm:w-[360px]"
+                        >
+                          <div>
+                            <div
+                              className="flex items-center gap-1 text-vibrant-tangerine"
+                              aria-label="5 dari 5 bintang"
+                            >
+                              {Array.from({ length: 5 }).map((_, starIdx) => (
+                                <Star
+                                  key={starIdx}
+                                  className="h-4 w-4 fill-vibrant-tangerine text-vibrant-tangerine"
+                                  aria-hidden="true"
+                                />
+                              ))}
+                            </div>
+                            <p className="mt-4 text-[15px] leading-[1.7] text-charcoal-ink/90">
+                              &ldquo;{item.quote}&rdquo;
+                            </p>
+                          </div>
+
+                          <div className="mt-6 flex items-center gap-3.5 border-t border-[#e7e5de] pt-4">
+                            {item.avatar ? (
+                              <Image
+                                src={item.avatar}
+                                alt={item.name}
+                                width={44}
+                                height={44}
+                                className="h-11 w-11 shrink-0 rounded-full border border-[#e3e0d8] object-cover"
+                              />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#e3e0d8] text-sm font-bold ${item.tint}`}
+                              >
+                                {item.initials}
+                              </span>
+                            )}
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-bold text-charcoal-ink">
+                                {item.name}
+                              </p>
+                              <p className="truncate text-xs text-slate-body">
+                                {item.role}
+                              </p>
+                            </div>
+                          </div>
+                        </article>
+                      ),
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           </div>

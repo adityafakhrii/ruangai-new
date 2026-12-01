@@ -260,6 +260,24 @@ a {
   animation: pageEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes testimonialMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-testimonial-marquee {
+  animation: testimonialMarquee 58s linear infinite;
+  will-change: transform;
+}
+
+.animate-testimonial-marquee:hover {
+  animation-play-state: paused;
+}
+
 ::-webkit-scrollbar-track {
   background: #fbf8f1;
 }
