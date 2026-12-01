@@ -15,21 +15,116 @@ export const metadata: Metadata = {
 const PRINCIPLES = [
   {
     title: "Bisa diikuti siapa saja",
-    body: "Tidak perlu latar belakang IT atau coding. Guru, pemilik usaha, staf kantor, hingga orang tua bisa belajar dari nol dengan bahasa sehari-hari.",
+    body: "Tanpa latar belakang IT atau coding. Dibawakan dengan bahasa sehari-hari.",
+    cardClass: "bg-cerulean-deep text-pure-white",
+    bodyClass: "text-[#eaf6fb]",
+    illustration: "community",
   },
   {
     title: "Dekat dengan kerja harian",
-    body: "Studi kasus kami ambil langsung dari kebutuhan nyata: menyusun laporan, membuat materi ajar, mengelola toko online, hingga merangkum rapat.",
+    body: "Studi kasus nyata untuk laporan, materi ajar, hingga urusan usaha.",
+    cardClass: "bg-[#d8edf6] text-charcoal-ink",
+    bodyClass: "text-charcoal-ink/80",
+    illustration: "work",
   },
   {
-    title: "Langsung praktik, bukan cuma dengar",
-    body: "Mentor memperagakan langkah demi langkah secara langsung. Anda bisa ikut mencoba, bertanya kapan saja, dan mengulang materinya lewat PDF serta rekaman.",
+    title: "Langsung praktik bersama",
+    body: "Dipandu langkah demi langkah, bebas bertanya, dan ada rekaman ulang.",
+    cardClass: "bg-vibrant-tangerine text-pure-white",
+    bodyClass: "text-[#fff3ec]",
+    illustration: "practice",
   },
   {
     title: "Tetap kritis dan bijak",
-    body: "AI hanyalah alat bantu. Kami selalu membiasakan peserta memeriksa ulang hasil AI, menjaga privasi data, dan tetap memegang kendali keputusan.",
+    body: "Biasakan cek ulang hasil AI, jaga privasi data, dan pegang kendali.",
+    cardClass: "bg-soft-apricot text-charcoal-ink",
+    bodyClass: "text-charcoal-ink/80",
+    illustration: "shield",
   },
-];
+] as const;
+
+function PrincipleIllustration({
+  kind,
+}: {
+  kind: (typeof PRINCIPLES)[number]["illustration"];
+}) {
+  if (kind === "community") {
+    return (
+      <svg
+        viewBox="0 0 240 130"
+        fill="none"
+        aria-hidden="true"
+        className="w-full"
+      >
+        <rect x="18" y="18" width="128" height="40" rx="20" fill="#FBF8F1" />
+        <circle cx="42" cy="38" r="8" fill="#7BBEDE" />
+        <rect x="60" y="33" width="66" height="10" rx="5" fill="#2D6E8E" opacity="0.25" />
+        <rect x="86" y="68" width="136" height="42" rx="21" fill="#FFE4D7" />
+        <circle cx="198" cy="89" r="8" fill="#F96E2B" />
+        <rect x="108" y="84" width="70" height="10" rx="5" fill="#D95314" opacity="0.28" />
+      </svg>
+    );
+  }
+  if (kind === "work") {
+    return (
+      <svg
+        viewBox="0 0 240 130"
+        fill="none"
+        aria-hidden="true"
+        className="w-full"
+      >
+        <rect x="34" y="24" width="172" height="106" rx="18" fill="#FFFFFF" />
+        <rect x="54" y="44" width="64" height="12" rx="6" fill="#2D6E8E" />
+        <rect x="54" y="66" width="132" height="9" rx="4.5" fill="#C9E5F0" />
+        <rect x="54" y="84" width="106" height="9" rx="4.5" fill="#C9E5F0" />
+        <circle cx="176" cy="48" r="14" fill="#F96E2B" />
+        <path
+          d="M171 48l3.5 3.5 6.5-7"
+          stroke="#FFFFFF"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (kind === "practice") {
+    return (
+      <svg
+        viewBox="0 0 240 130"
+        fill="none"
+        aria-hidden="true"
+        className="w-full"
+      >
+        <rect x="32" y="26" width="176" height="90" rx="16" fill="#FFF8F3" />
+        <rect x="20" y="112" width="200" height="12" rx="6" fill="#FFE4D7" />
+        <circle cx="120" cy="71" r="24" fill="#2D6E8E" />
+        <path d="M114 61l18 10-18 10V61Z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      viewBox="0 0 240 130"
+      fill="none"
+      aria-hidden="true"
+      className="w-full"
+    >
+      <circle cx="120" cy="82" r="56" fill="#FFFFFF" opacity="0.7" />
+      <path
+        d="M120 28l44 17v34c0 26.5-18.8 47.4-44 55-25.2-7.6-44-28.5-44-55V45l44-17Z"
+        fill="#2D6E8E"
+      />
+      <path
+        d="M104 77l11 11 22-22"
+        stroke="#FFFFFF"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 const FORMATS = [
   {
@@ -119,25 +214,28 @@ export default async function AboutPage() {
 
         {/* Four Learning Principles */}
         <section className="mx-auto max-w-[1380px] px-6 py-16 lg:px-8 lg:py-24">
-          <h2 className="max-w-[560px] text-2xl font-bold leading-[1.3] tracking-[-0.015em] text-charcoal-ink sm:text-[30px]">
+          <h2 className="text-2xl font-bold leading-[1.3] tracking-[-0.015em] text-charcoal-ink sm:text-[32px]">
             Empat pegangan kami di setiap sesi belajar
           </h2>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PRINCIPLES.map((item, idx) => (
+            {PRINCIPLES.map((item) => (
               <div
                 key={item.title}
-                className="flex h-full flex-col rounded-2xl border border-[#e3e0d8] bg-pure-white p-6 shadow-[0_4px_16px_rgba(34,44,52,0.03)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-cerulean-sky/70 hover:shadow-[0_14px_30px_rgba(45,110,142,0.08)]"
+                className={`flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[28px] pt-7 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_20px_42px_rgba(34,44,52,0.12)] ${item.cardClass}`}
               >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-soft-mist text-xs font-bold tabular-nums text-cerulean-deep">
-                  0{idx + 1}
-                </span>
-                <h3 className="mt-4 min-h-[3.25rem] text-lg font-semibold leading-snug text-charcoal-ink">
-                  {item.title}
-                </h3>
-                <p className="mt-2.5 text-[15px] leading-[1.7] text-slate-body">
-                  {item.body}
-                </p>
+                <div className="px-6 text-center">
+                  <h3 className="text-xl font-bold leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className={`mt-2.5 text-sm leading-relaxed ${item.bodyClass}`}>
+                    {item.body}
+                  </p>
+                </div>
+
+                <div className="mt-6 px-4 pt-2">
+                  <PrincipleIllustration kind={item.illustration} />
+                </div>
               </div>
             ))}
           </div>
