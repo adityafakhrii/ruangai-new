@@ -380,6 +380,9 @@ export function AdminRegistrantsClient({
         <table className="w-full min-w-[880px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">
+              <th scope="col" className="w-12 px-4 py-3.5 text-center">
+                No
+              </th>
               <th
                 scope="col"
                 aria-sort={
@@ -512,15 +515,18 @@ export function AdminRegistrantsClient({
             {filteredAndSorted.length === 0 ? (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={9}
                   className="px-5 py-10 text-center text-sm text-slate-body"
                 >
                   Tidak ada peserta yang sesuai dengan filter saat ini.
                 </td>
               </tr>
             ) : (
-              filteredAndSorted.map((p) => (
+              filteredAndSorted.map((p, index) => (
                 <tr key={p.key} className="hover:bg-[#fcfbf9]">
+                  <td className="px-4 py-4 text-center tabular-nums text-xs font-medium text-slate-body">
+                    {index + 1}
+                  </td>
                   <td className="px-5 py-4">
                     <Link
                       href={`/admin/registrations/${p.key}`}

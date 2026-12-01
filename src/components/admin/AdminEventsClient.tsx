@@ -10,6 +10,8 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Plus,
   Search,
@@ -45,6 +47,8 @@ interface EventWithStats {
 
 type SortKey = "title" | "start_at" | "format" | "status" | "ticketsSold";
 type SortDir = "asc" | "desc";
+
+const EVENTS_PER_PAGE = 20;
 
 const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
   { value: "all", label: "Semua kategori" },
@@ -163,6 +167,7 @@ export function AdminEventsClient({
   const [status, setStatus] = useState<"all" | EventStatus>("all");
   const [sortKey, setSortKey] = useState<SortKey>("start_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [currentPage, setCurrentPage] = useState(1);
   const [statusOverrides, setStatusOverrides] = useState<
     Record<string, EventStatus>
   >({});
@@ -247,6 +252,7 @@ export function AdminEventsClient({
   }
 
   function handleSort(key: SortKey) {
+    setCurrentPage(1);
     if (sortKey === key) {
       setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
@@ -325,6 +331,16 @@ export function AdminEventsClient({
     sortDir,
     statusOverrides,
   ]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredAndSorted.length / EVENTS_PER_PAGE),
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * EVENTS_PER_PAGE;
+    return filteredAndSorted.slice(start, start + EVENTS_PER_PAGE);
+  }, [filteredAndSorted, safePage]);
 
   const missingIds = useMemo(
     () => new Set(visibleMissingAlerts.map((a) => a.eventId)),
@@ -424,7 +440,10 @@ export function AdminEventsClient({
             id="admin-event-search"
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Cari judul event, slug, atau kota..."
             className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-10 pr-4 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
           />
@@ -435,7 +454,10 @@ export function AdminEventsClient({
             id="admin-event-category"
             value={category}
             options={CATEGORY_OPTIONS}
-            onChange={setCategory}
+            onChange={(val) => {
+              setCategory(val);
+              setCurrentPage(1);
+            }}
           />
         </div>
 
@@ -444,7 +466,10 @@ export function AdminEventsClient({
             id="admin-event-format"
             value={format}
             options={FORMAT_OPTIONS}
-            onChange={setFormat}
+            onChange={(val) => {
+              setFormat(val);
+              setCurrentPage(1);
+            }}
           />
         </div>
 
@@ -453,14 +478,13 @@ export function AdminEventsClient({
             id="admin-event-status"
             value={status}
             options={STATUS_OPTIONS}
-            onChange={setStatus}
+            onChange={(val) => {
+              setStatus(val);
+              setCurrentPage(1);
+            }}
           />
         </div>
       </div>
-
-      <p className="tabular-nums text-sm text-slate-body">
-        Menampilkan {filteredAndSorted.length} dari {visibleItems.length} event. Klik nama event untuk mengelola atau klik judul kolom untuk mengurutkan.
-      </p>
 
       {/* Events Table */}
       <div className="overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white">
@@ -573,7 +597,7 @@ export function AdminEventsClient({
             </tr>
           </thead>
           <tbody className="divide-y divide-whisper-border">
-            {filteredAndSorted.length === 0 ? (
+            {paginatedItems.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
@@ -583,7 +607,7 @@ export function AdminEventsClient({
                 </td>
               </tr>
             ) : (
-              filteredAndSorted.map(({ event, ticketsSold, totalQuota }) => {
+              paginatedItems.map(({ event, ticketsSold, totalQuota }) => {
                 const effectiveStatus = getEffectiveStatus(event);
                 const isOnline = event.format === "online";
                 const place = getEventPlaceLabel(event);
@@ -699,6 +723,59 @@ export function AdminEventsClient({
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 ? (
+        <nav
+          aria-label="Navigasi halaman event"
+          className="flex flex-wrap items-center justify-between gap-3 pt-1"
+        >
+          <p className="tabular-nums text-xs text-slate-body">
+            Halaman {safePage} dari {totalPages} ({filteredAndSorted.length}{" "}
+            event)
+          </p>
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3.5 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sebelumnya</span>
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+              (pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setCurrentPage(pageNum)}
+                  aria-current={pageNum === safePage ? "page" : undefined}
+                  className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors ${
+                    pageNum === safePage
+                      ? "bg-cerulean-deep text-pure-white"
+                      : "border border-[#dce1e7] bg-pure-white text-charcoal-ink hover:border-cerulean-sky hover:text-cerulean-deep"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ),
+            )}
+
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() =>
+                setCurrentPage((p) => Math.min(totalPages, p + 1))
+              }
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3.5 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span>Berikutnya</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+      ) : null}
 
       {/* Custom Delete Event Confirmation Dialog */}
       <dialog
