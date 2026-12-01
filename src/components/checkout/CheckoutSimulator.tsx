@@ -4,12 +4,12 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Clock,
   Info,
   Tag,
+  Timer,
   XCircle,
 } from "lucide-react";
 import {
@@ -54,12 +54,6 @@ const PAYMENT_METHODS: Array<{
 
 function computeSecondsLeft(expiresIso: string): number {
   return Math.max(0, Math.floor((new Date(expiresIso).getTime() - Date.now()) / 1000));
-}
-
-function formatClock(totalSeconds: number): string {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = totalSeconds % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
@@ -221,6 +215,15 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
     );
   }
 
+  const effectiveSeconds = secondsLeft ?? 15 * 60;
+  const timerProgressPct = Math.max(
+    0,
+    Math.min(100, (effectiveSeconds / (15 * 60)) * 100),
+  );
+  const isTimerZero = effectiveSeconds <= 0;
+  const minsPart = String(Math.floor(effectiveSeconds / 60)).padStart(2, "0");
+  const secsPart = String(effectiveSeconds % 60).padStart(2, "0");
+
   return (
     <div className="space-y-6">
       {/* Honest MVP Payment Simulation Banner */}
@@ -236,120 +239,85 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Left: Voucher -> Urgent Payment Timer -> Payment Methods */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Separate Voucher Form ABOVE Batas Waktu Bayar */}
-          <form
-            aria-labelledby="voucher-heading"
-            onSubmit={handleVoucherSubmit}
-            className="rounded-2xl border border-[#e6e3db] bg-pure-white p-6"
-          >
-            <h2
-              id="voucher-heading"
-              className="flex items-center gap-2 text-lg font-semibold text-charcoal-ink"
-            >
-              <Tag
-                className="h-5 w-5 text-cerulean-deep"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>Kode voucher diskon</span>
-            </h2>
-
-            <div className="mt-3">
-              <label
-                htmlFor="voucher-code"
-                className="block text-sm text-slate-body"
-              >
-                Masukkan kode promo sebelum membayar jika tersedia
-              </label>
-              <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
-                <input
-                  id="voucher-code"
-                  name="voucher_code"
-                  type="text"
-                  value={voucherInput}
-                  onChange={(e) => {
-                    setVoucherInput(e.target.value);
-                    if (voucherError) setVoucherError(null);
-                  }}
-                  placeholder="Contoh: RUANGAI20"
-                  autoCorrect="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  aria-invalid={voucherError ? "true" : undefined}
-                  aria-describedby={
-                    voucherError
-                      ? "voucher-error"
-                      : voucherMessage
-                        ? "voucher-status"
-                        : undefined
-                  }
-                  className="h-12 flex-1 rounded-full border border-[#dcdfe4] bg-pure-white px-5 text-sm uppercase text-charcoal-ink placeholder:normal-case placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={isVoucherPending}
-                  className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
-                >
-                  {isVoucherPending ? "Memeriksa..." : "Terapkan"}
-                </button>
-              </div>
-
-              {voucherError ? (
-                <p
-                  id="voucher-error"
-                  role="alert"
-                  className="mt-2 text-sm text-status-danger"
-                >
-                  {voucherError}
-                </p>
-              ) : null}
-
-              {voucherMessage ? (
-                <p
-                  id="voucher-status"
-                  role="status"
-                  className="mt-2 text-sm font-medium text-status-success"
-                >
-                  {voucherMessage}
-                </p>
-              ) : null}
-            </div>
-          </form>
-
-          {/* Urgent High-Visibility Countdown Box BELOW Voucher */}
+        {/* Left: Compact Timer with Draining Colored Outline -> Payment Methods */}
+        <div className="space-y-5 lg:col-span-7">
           <div
             role="timer"
             aria-live="polite"
-            className="rounded-2xl border-2 border-[#dc2626] bg-gradient-to-br from-[#fef2f2] via-[#fff5f5] to-[#fff1e6] p-5 shadow-[0_12px_30px_rgba(220,38,38,0.14)] sm:p-6"
+            className="rounded-2xl p-[2px] transition-[background] duration-500"
+            style={{
+              background: isTimerZero
+                ? "#e3e0d8"
+                : `conic-gradient(#f96e2b ${timerProgressPct}%, #e6e3db ${timerProgressPct}% 100%)`,
+            }}
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#fee2e2] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#b91c1c]">
-                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#dc2626] opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#dc2626]" />
-                  </span>
-                  <AlertTriangle className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-                  <span>Batas waktu bayar</span>
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-pure-white px-5 py-4">
+              <div className="flex items-center gap-3.5">
+                <span
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors ${
+                    isTimerZero
+                      ? "bg-[#e5e7eb] text-slate-body"
+                      : "bg-vibrant-tangerine text-pure-white"
+                  }`}
+                >
+                  <Timer className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                </span>
+                <div>
+                  <p
+                    className={`text-[11px] font-bold uppercase tracking-wider ${
+                      isTimerZero ? "text-slate-body" : "text-tangerine-deep"
+                    }`}
+                  >
+                    Batas waktu bayar
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium text-slate-body">
+                    {isTimerZero
+                      ? "Waktu pembayaran telah habis"
+                      : "Selesaikan sebelum kursi dilepas otomatis"}
+                  </p>
                 </div>
-                <p className="text-lg font-extrabold leading-snug text-[#7f1d1d] sm:text-xl">
-                  Segera selesaikan pembayaran sekarang!
-                </p>
-                <p className="text-sm leading-relaxed text-[#991b1b]">
-                  Pesanan otomatis dibatalkan dan kursi Anda dilepas ke peserta lain jika waktu habis.
-                </p>
               </div>
 
-              <div className="shrink-0 rounded-2xl bg-[#991b1b] px-6 py-3.5 text-center text-pure-white shadow-[0_8px_22px_rgba(153,27,27,0.3)]">
-                <span className="flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#fecaca]">
-                  <Clock className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-                  <span>Sisa waktu</span>
-                </span>
-                <span className="mt-1 block tabular-nums text-4xl font-black leading-none tracking-tight sm:text-[42px]">
-                  {secondsLeft !== null ? formatClock(secondsLeft) : "15:00"}
-                </span>
+              <div className="flex items-center gap-1.5 tabular-nums text-charcoal-ink">
+                <div className="text-center">
+                  <span className="block text-xl font-extrabold leading-none">
+                    00
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Hari
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
+                <div className="text-center">
+                  <span className="block text-xl font-extrabold leading-none">
+                    00
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Jam
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
+                <div className="text-center">
+                  <span className="block text-xl font-extrabold leading-none">
+                    {minsPart}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Menit
+                  </span>
+                </div>
+                <span className="pb-2 text-sm font-bold text-cool-stone">:</span>
+                <div className="text-center">
+                  <span
+                    className={`block text-xl font-extrabold leading-none ${
+                      isTimerZero ? "text-slate-body" : "text-vibrant-tangerine"
+                    }`}
+                  >
+                    {secsPart}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase text-slate-body">
+                    Detik
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -472,8 +440,88 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
           </form>
         </div>
 
-        {/* Right: Order Breakdown */}
-        <aside className="lg:sticky lg:top-24 lg:col-span-5">
+        {/* Right: Voucher ABOVE Order Breakdown */}
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-5">
+          {/* Voucher Form ABOVE Ringkasan Pesanan */}
+          <form
+            aria-labelledby="voucher-heading"
+            onSubmit={handleVoucherSubmit}
+            className="rounded-2xl border border-[#e6e3db] bg-pure-white p-5"
+          >
+            <h2
+              id="voucher-heading"
+              className="flex items-center gap-2 text-base font-semibold text-charcoal-ink"
+            >
+              <Tag
+                className="h-4 w-4 text-cerulean-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>Kode voucher diskon</span>
+            </h2>
+
+            <div className="mt-2.5">
+              <label
+                htmlFor="voucher-code"
+                className="block text-xs text-slate-body"
+              >
+                Masukkan kode promo jika tersedia
+              </label>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="voucher-code"
+                  name="voucher_code"
+                  type="text"
+                  value={voucherInput}
+                  onChange={(e) => {
+                    setVoucherInput(e.target.value);
+                    if (voucherError) setVoucherError(null);
+                  }}
+                  placeholder="Contoh: RUANGAI20"
+                  autoCorrect="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  aria-invalid={voucherError ? "true" : undefined}
+                  aria-describedby={
+                    voucherError
+                      ? "voucher-error"
+                      : voucherMessage
+                        ? "voucher-status"
+                        : undefined
+                  }
+                  className="h-11 flex-1 rounded-full border border-[#dcdfe4] bg-pure-white px-4 text-sm uppercase text-charcoal-ink placeholder:normal-case placeholder:text-cool-stone transition-colors focus:border-cerulean-deep focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={isVoucherPending}
+                  className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-5 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+                >
+                  {isVoucherPending ? "Memeriksa..." : "Terapkan"}
+                </button>
+              </div>
+
+              {voucherError ? (
+                <p
+                  id="voucher-error"
+                  role="alert"
+                  className="mt-2 text-xs text-status-danger"
+                >
+                  {voucherError}
+                </p>
+              ) : null}
+
+              {voucherMessage ? (
+                <p
+                  id="voucher-status"
+                  role="status"
+                  className="mt-2 text-xs font-medium text-status-success"
+                >
+                  {voucherMessage}
+                </p>
+              ) : null}
+            </div>
+          </form>
+
           <div className="rounded-2xl border border-[#e6e3db] bg-pure-white p-6">
             <div className="border-b border-whisper-border pb-4">
               <span className="text-base font-semibold text-charcoal-ink">
