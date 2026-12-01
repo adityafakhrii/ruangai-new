@@ -153,5 +153,6 @@ export interface EventRoomData {
   certificate: CertificateRecord | null;
   feedback: EventFeedbackRecord | null;
   recipientName: string;
+  certificateNameLocked?: boolean;
   isDemoMode: boolean;
 }

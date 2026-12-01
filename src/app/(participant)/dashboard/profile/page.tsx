@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ParticipantProfilePage() {
-  const [{ profile }, { registrations }] = await Promise.all([
+  const [{ profile, certificateNameLocked }, { registrations }] = await Promise.all([
     getParticipantProfile(),
     getParticipantRegistrations(),
   ]);
@@ -52,6 +52,7 @@ export default async function ParticipantProfilePage() {
         initialProfile={profile}
         registeredCount={registrations.length}
         certificatesCount={certificatesCount}
+        certificateNameLocked={certificateNameLocked}
       />
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   Award,
   CalendarPlus,
   Check,
@@ -17,6 +18,7 @@ import {
   Star,
   Ticket,
   Video,
+  X,
 } from "lucide-react";
 import {
   submitEventFeedbackAction,
@@ -72,12 +74,27 @@ export function EventRoomWorkspace({
     room.feedback?.improvement ?? "",
   );
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [nameLocked, setNameLocked] = useState<boolean>(
+    Boolean(room.certificateNameLocked),
+  );
+  const [confirmNameOpen, setConfirmNameOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [certError, setCertError] = useState<string | null>(null);
   const [isUnlocking, startUnlock] = useTransition();
   const [isSubmittingFeedback, startFeedback] = useTransition();
 
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const confirmDialogRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    const dialog = confirmDialogRef.current;
+    if (!dialog) return;
+    if (confirmNameOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!confirmNameOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [confirmNameOpen]);
   const isOnline = room.event.format === "online";
   const activeRecording =
     room.recordings.find((r) => r.id === selectedRecordingId) ??
@@ -126,8 +143,7 @@ export function EventRoomWorkspace({
     });
   }
 
-  function handleFeedbackSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function executeSubmitFeedback() {
     if (isSubmittingFeedback) return;
     setFeedbackError(null);
 
@@ -139,13 +155,40 @@ export function EventRoomWorkspace({
         improvement,
       });
       if ("error" in res && res.error) {
+        setConfirmNameOpen(false);
         setFeedbackError(res.error);
         return;
+      }
+      if ("certificate" in res && res.certificate) {
+        setCertificate(res.certificate);
       }
       if ("feedback" in res && res.feedback) {
         setFeedback(res.feedback);
       }
+      setNameLocked(true);
+      setConfirmNameOpen(false);
     });
+  }
+
+  function handleFeedbackSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isSubmittingFeedback) return;
+    setFeedbackError(null);
+
+    const trimmedLength = takeaway.trim().length;
+    if (trimmedLength < 25) {
+      setFeedbackError(
+        `Ulasan wajib minimal 25 karakter (saat ini ${trimmedLength}/25 karakter).`,
+      );
+      return;
+    }
+
+    if (!nameLocked) {
+      setConfirmNameOpen(true);
+      return;
+    }
+
+    executeSubmitFeedback();
   }
 
   return (
@@ -633,7 +676,7 @@ export function EventRoomWorkspace({
                     </div>
                   </div>
 
-                  {/* Short Required Question */}
+                  {/* Short Required Question (minimum 25 characters) */}
                   <div className="mt-5">
                     <label
                       htmlFor="feedback-takeaway"
@@ -644,14 +687,33 @@ export function EventRoomWorkspace({
                     <textarea
                       id="feedback-takeaway"
                       required
-                      minLength={4}
+                      minLength={25}
                       maxLength={500}
                       rows={3}
                       value={takeaway}
-                      onChange={(e) => setTakeaway(e.target.value)}
-                      placeholder="Contoh: Jadi paham cara menyusun prompt yang rapi untuk merangkum dokumen kerja."
+                      onChange={(e) => {
+                        setTakeaway(e.target.value);
+                        if (feedbackError) setFeedbackError(null);
+                      }}
+                      placeholder="Contoh: Jadi paham cara menyusun prompt yang rapi untuk merangkum dokumen kerja sehari-hari."
                       className="mt-1.5 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
                     />
+                    <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                      <span
+                        className={
+                          takeaway.trim().length >= 25
+                            ? "font-medium text-status-success"
+                            : "font-medium text-tangerine-deep"
+                        }
+                      >
+                        {takeaway.trim().length >= 25
+                          ? "Minimal 25 karakter terpenuhi"
+                          : `Wajib minimal 25 karakter untuk lanjut (${takeaway.trim().length}/25)`}
+                      </span>
+                      <span className="tabular-nums text-slate-body">
+                        {takeaway.trim().length}/500
+                      </span>
+                    </div>
                   </div>
 
                   {/* Optional Improvement */}
@@ -685,8 +747,8 @@ export function EventRoomWorkspace({
                   <div className="mt-6">
                     <button
                       type="submit"
-                      disabled={isSubmittingFeedback}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:opacity-70"
+                      disabled={isSubmittingFeedback || takeaway.trim().length < 25}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       <Award className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -834,6 +896,77 @@ export function EventRoomWorkspace({
           )}
         </div>
       </div>
+
+      {/* First-Time Certificate Name Lock Confirmation Dialog */}
+      <dialog
+        ref={confirmDialogRef}
+        aria-labelledby="cert-name-confirm-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          setConfirmNameOpen(false);
+        }}
+        onClick={(e) => {
+          if (e.target === confirmDialogRef.current) {
+            setConfirmNameOpen(false);
+          }
+        }}
+        className="ruangai-modal m-auto w-[calc(100%-2rem)] max-w-[480px] rounded-[24px] border border-[#e8e5dd] bg-pure-white p-0 text-charcoal-ink shadow-[0_24px_70px_rgba(34,44,52,0.22)]"
+      >
+        <div className="relative px-7 pb-7 pt-8 sm:px-8">
+          <button
+            type="button"
+            onClick={() => setConfirmNameOpen(false)}
+            aria-label="Tutup peringatan nama sertifikat"
+            className="absolute right-5 top-5 grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[#e3e7ec] bg-pure-white text-slate-body transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster hover:text-charcoal-ink"
+          >
+            <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          </button>
+
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-status-warning-bg text-status-warning">
+            <AlertTriangle className="h-7 w-7" strokeWidth={1.85} aria-hidden="true" />
+          </div>
+
+          <h2
+            id="cert-name-confirm-title"
+            className="mt-4 text-center text-xl font-bold tracking-tight text-charcoal-ink"
+          >
+            Pastikan nama sertifikat sudah sesuai
+          </h2>
+
+          <div className="mt-4 rounded-xl border border-[#e6e3db] bg-warm-alabaster px-4 py-3.5 text-center">
+            <p className="text-xs font-medium text-slate-body">
+              Nama yang akan tercetak:
+            </p>
+            <p className="mt-1 text-lg font-bold text-charcoal-ink">
+              {room.recipientName}
+            </p>
+          </div>
+
+          <p className="mt-4 text-center text-sm leading-relaxed text-slate-body">
+            Setelah sertifikat pertama Anda dibuat, nama di atas akan dikunci permanen dan tidak bisa diubah lagi untuk event ini maupun event berikutnya.
+          </p>
+
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <Link
+              href="/dashboard/profile"
+              onClick={() => setConfirmNameOpen(false)}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+            >
+              Ubah nama di Profil
+            </Link>
+            <button
+              type="button"
+              disabled={isSubmittingFeedback}
+              onClick={executeSubmitFeedback}
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:opacity-70"
+            >
+              {isSubmittingFeedback
+                ? "Memproses..."
+                : "Ya, nama sesuai & buat sertifikat"}
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

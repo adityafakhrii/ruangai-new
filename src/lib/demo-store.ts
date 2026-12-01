@@ -18,6 +18,7 @@ export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 export interface DemoProfile {
   full_name: string;
   certificate_name: string;
+  certificate_name_locked?: boolean;
   email: string;
   whatsapp_number: string;
   occupation: string;

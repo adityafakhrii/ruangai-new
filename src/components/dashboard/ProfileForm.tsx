@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   CheckCircle2,
   Compass,
+  Lock,
   ShieldCheck,
 } from "lucide-react";
 import { updateProfileAction } from "@/app/actions/participant";
@@ -36,12 +37,14 @@ interface ProfileFormProps {
   initialProfile: DemoProfile;
   registeredCount?: number;
   certificatesCount?: number;
+  certificateNameLocked?: boolean;
 }
 
 export function ProfileForm({
   initialProfile,
   registeredCount = 0,
   certificatesCount = 0,
+  certificateNameLocked = false,
 }: ProfileFormProps) {
   const initialIsPreset = POPULAR_PROFESSIONS.includes(
     initialProfile.occupation as (typeof POPULAR_PROFESSIONS)[number],
@@ -84,7 +87,9 @@ export function ProfileForm({
 
     startTransition(async () => {
       const res = await updateProfileAction({
-        certificate_name: certificateName,
+        certificate_name: certificateNameLocked
+          ? initialProfile.certificate_name
+          : certificateName,
         whatsapp_number: whatsapp,
         occupation: resolvedOccupation,
         organization,
@@ -121,33 +126,49 @@ export function ProfileForm({
         </div>
 
         <div>
-          <label
-            htmlFor="certificate-name"
-            className="block text-sm font-medium text-charcoal-ink"
-          >
-            Nama lengkap tercetak di sertifikat{" "}
-            <span aria-hidden="true" className="text-status-danger">
-              *
-            </span>
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="certificate-name"
+              className="block text-sm font-medium text-charcoal-ink"
+            >
+              Nama lengkap tercetak di sertifikat{" "}
+              <span aria-hidden="true" className="text-status-danger">
+                *
+              </span>
+            </label>
+            {certificateNameLocked ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-status-warning-bg px-2.5 py-0.5 text-xs font-semibold text-status-warning">
+                <Lock className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+                <span>Terkunci permanen</span>
+              </span>
+            ) : null}
+          </div>
           <p id="cert-name-hint" className="mt-1 text-xs text-slate-body">
-            Nama ini akan otomatis tampil pada setiap sertifikat partisipasi PDF yang kamu unduh.
+            {certificateNameLocked
+              ? "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat pertama. Informasi kontak dan profesi di bawah tetap dapat diperbarui."
+              : "Nama ini otomatis dicetak pada sertifikat PDF. Anda masih dapat mengubahnya sebelum menerbitkan sertifikat pertama."}
           </p>
           <input
             id="certificate-name"
             name="certificate_name"
             type="text"
             required
+            disabled={certificateNameLocked}
             minLength={2}
             maxLength={100}
             autoComplete="name"
             aria-describedby="cert-name-hint"
             value={certificateName}
             onChange={(e) => {
+              if (certificateNameLocked) return;
               setCertificateName(e.target.value);
               if (saved) setSaved(false);
             }}
-            className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink transition-colors focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+            className={`mt-1.5 h-11 w-full rounded-[10px] border px-3.5 text-sm transition-colors ${
+              certificateNameLocked
+                ? "cursor-not-allowed border-[#e6e3db] bg-warm-alabaster text-slate-body"
+                : "border-[#dcdfe4] bg-pure-white text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+            }`}
           />
         </div>
 

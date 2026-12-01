@@ -70,7 +70,7 @@ const FeedbackSchema = z.object({
   takeaway: z
     .string()
     .trim()
-    .min(4, "Tuliskan singkat hal paling bermanfaat dari event ini.")
+    .min(25, "Ulasan minimal 25 karakter agar feedback bermanfaat.")
     .max(500),
   improvement: z.string().trim().max(500).optional(),
 });
@@ -94,5 +94,7 @@ export async function submitEventFeedbackAction(input: {
   }
 
   revalidatePath(`/dashboard/events/${parsed.data.registrationId}`);
-  return { feedback: res.feedback };
+  revalidatePath("/dashboard/profile");
+  revalidatePath("/dashboard");
+  return { feedback: res.feedback, certificate: res.certificate };
 }

@@ -70,13 +70,46 @@ function buildDemoRecordings(eventId: string, eventTitle: string): EventRecordin
   ];
 }
 
+export async function isCertificateNameLocked(): Promise<boolean> {
+  if (!isSupabaseConfigured()) {
+    const [profile, certs, feedbacks] = await Promise.all([
+      readDemoProfile(),
+      readDemoCertificates(),
+      readDemoFeedback(),
+    ]);
+    if (profile.certificate_name_locked) return true;
+    const feedbackRegIds = new Set(feedbacks.map((f) => f.registration_id));
+    return certs.some((c) => feedbackRegIds.has(c.registration_id));
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const [{ data: certs }, feedbacks] = await Promise.all([
+    supabase
+      .from("certificates")
+      .select("registration_id")
+      .eq("user_id", user.id),
+    readDemoFeedback(),
+  ]);
+  const feedbackRegIds = new Set(feedbacks.map((f) => f.registration_id));
+  return (certs ?? []).some((c) => feedbackRegIds.has(c.registration_id));
+}
+
 export async function getParticipantProfile(): Promise<{
   profile: DemoProfile;
   isDemoMode: boolean;
+  certificateNameLocked: boolean;
 }> {
   if (!isSupabaseConfigured()) {
-    const profile = await readDemoProfile();
-    return { profile, isDemoMode: true };
+    const [profile, certificateNameLocked] = await Promise.all([
+      readDemoProfile(),
+      isCertificateNameLocked(),
+    ]);
+    return { profile, isDemoMode: true, certificateNameLocked };
   }
 
   const supabase = await createClient();
@@ -95,16 +128,20 @@ export async function getParticipantProfile(): Promise<{
         organization: "",
       },
       isDemoMode: false,
+      certificateNameLocked: false,
     };
   }
 
-  const { data } = await supabase
-    .from("profiles")
-    .select(
-      "full_name, certificate_name, email, whatsapp_number, occupation, organization",
-    )
-    .eq("id", user.id)
-    .single();
+  const [{ data }, certificateNameLocked] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "full_name, certificate_name, email, whatsapp_number, occupation, organization",
+      )
+      .eq("id", user.id)
+      .single(),
+    isCertificateNameLocked(),
+  ]);
 
   return {
     profile: {
@@ -117,6 +154,7 @@ export async function getParticipantProfile(): Promise<{
       organization: data?.organization ?? "",
     },
     isDemoMode: false,
+    certificateNameLocked,
   };
 }
 
@@ -126,22 +164,37 @@ export async function saveParticipantProfile(input: {
   occupation: string;
   organization: string;
 }): Promise<{ ok: true } | { error: string }> {
+  const locked = await isCertificateNameLocked();
+
   if (!isSupabaseConfigured()) {
     const current = await readDemoProfile();
+    if (locked && input.certificate_name.trim() !== current.certificate_name.trim()) {
+      return {
+        error:
+          "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat.",
+      };
+    }
+
+    const nextCertName = locked
+      ? current.certificate_name
+      : input.certificate_name.trim();
+
     await writeDemoProfile({
       ...current,
-      certificate_name: input.certificate_name,
+      certificate_name: nextCertName,
       whatsapp_number: input.whatsapp_number,
       occupation: input.occupation,
       organization: input.organization,
     });
 
-    // Keep demo certificates in sync with updated certificate_name
-    const certs = await readDemoCertificates();
-    if (certs.length > 0) {
-      await writeDemoCertificates(
-        certs.map((c) => ({ ...c, recipient_name: input.certificate_name })),
-      );
+    if (!locked) {
+      // Sync un-opened demo certificates before first certificate generation
+      const certs = await readDemoCertificates();
+      if (certs.length > 0) {
+        await writeDemoCertificates(
+          certs.map((c) => ({ ...c, recipient_name: nextCertName })),
+        );
+      }
     }
 
     return { ok: true };
@@ -153,10 +206,25 @@ export async function saveParticipantProfile(input: {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Sesi login tidak ditemukan." };
 
+  const { data: existingProfile } = await supabase
+    .from("profiles")
+    .select("certificate_name, full_name")
+    .eq("id", user.id)
+    .single();
+  const currentCertName =
+    existingProfile?.certificate_name ?? existingProfile?.full_name ?? "";
+
+  if (locked && input.certificate_name.trim() !== currentCertName.trim()) {
+    return {
+      error:
+        "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat.",
+    };
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({
-      certificate_name: input.certificate_name,
+      ...(locked ? {} : { certificate_name: input.certificate_name.trim() }),
       whatsapp_number: input.whatsapp_number || null,
       occupation: input.occupation || null,
       organization: input.organization || null,
@@ -173,10 +241,11 @@ export async function saveParticipantProfile(input: {
 export async function getEventRoomData(
   registrationId: string,
 ): Promise<EventRoomData | null> {
-  const [{ registrations, isDemoMode }, { profile }] = await Promise.all([
-    getParticipantRegistrations(),
-    getParticipantProfile(),
-  ]);
+  const [{ registrations, isDemoMode }, { profile, certificateNameLocked }] =
+    await Promise.all([
+      getParticipantRegistrations(),
+      getParticipantProfile(),
+    ]);
 
   const entry = registrations.find(
     (item) => item.registration.id === registrationId,
@@ -218,6 +287,7 @@ export async function getEventRoomData(
       certificate: cert,
       feedback,
       recipientName: profile.certificate_name,
+      certificateNameLocked,
       isDemoMode: true,
     };
   }
@@ -279,6 +349,7 @@ export async function getEventRoomData(
     certificate: (certificate ?? null) as CertificateRecord | null,
     feedback,
     recipientName: profile.certificate_name,
+    certificateNameLocked,
     isDemoMode: false,
   };
 }
@@ -288,7 +359,10 @@ export async function saveEventFeedback(input: {
   rating: number;
   takeaway: string;
   improvement?: string;
-}): Promise<{ feedback: EventFeedbackRecord } | { error: string }> {
+}): Promise<{
+  feedback: EventFeedbackRecord;
+  certificate?: CertificateRecord;
+} | { error: string }> {
   const existing = await readDemoFeedback();
   const record: EventFeedbackRecord = {
     registration_id: input.registrationId,
@@ -302,6 +376,35 @@ export async function saveEventFeedback(input: {
     (item) => item.registration_id !== input.registrationId,
   );
   await writeDemoFeedback([record, ...filtered]);
+
+  if (!isSupabaseConfigured()) {
+    const [profile, certs] = await Promise.all([
+      readDemoProfile(),
+      readDemoCertificates(),
+    ]);
+    const targetCert = certs.find(
+      (c) => c.registration_id === input.registrationId,
+    );
+    if (targetCert) {
+      const updatedCert: CertificateRecord = {
+        ...targetCert,
+        recipient_name: profile.certificate_name,
+      };
+      await Promise.all([
+        writeDemoCertificates(
+          certs.map((c) =>
+            c.registration_id === input.registrationId ? updatedCert : c,
+          ),
+        ),
+        writeDemoProfile({
+          ...profile,
+          certificate_name_locked: true,
+        }),
+      ]);
+      return { feedback: record, certificate: updatedCert };
+    }
+  }
+
   return { feedback: record };
 }
 

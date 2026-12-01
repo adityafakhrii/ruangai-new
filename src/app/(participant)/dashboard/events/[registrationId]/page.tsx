@@ -15,7 +15,7 @@ import {
 import { EventRoomWorkspace } from "@/components/dashboard/EventRoomWorkspace";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import { getEventRoomData } from "@/lib/participant";
-import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
+import { formatEventDate, formatEventTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Ruang Event Peserta",
@@ -124,64 +124,85 @@ export default async function ParticipantEventRoomPage({
               {room.event.title}
             </h1>
 
-            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-          <div className="flex items-center gap-2.5">
-            <Calendar
-              className="h-4 w-4 shrink-0 text-cerulean-deep"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <div>
-              <dt className="sr-only">Tanggal</dt>
-              <dd className="font-medium text-charcoal-ink">
-                {formatEventDate(room.event.start_at)}
-              </dd>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <Clock
-              className="h-4 w-4 shrink-0 text-cerulean-deep"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <div>
-              <dt className="sr-only">Waktu</dt>
-              <dd className="tabular-nums font-medium text-charcoal-ink">
-                {formatEventTime(room.event.start_at)}
-              </dd>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5">
-            {isOnline ? (
-              <Video
-                className="h-4 w-4 shrink-0 text-cerulean-deep"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            ) : (
-              <MapPin
-                className="h-4 w-4 shrink-0 text-tangerine-deep"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            )}
-            <div>
-              <dt className="sr-only">Lokasi</dt>
-              <dd className="font-medium text-charcoal-ink">
-                {isOnline
-                  ? (room.event.meeting_platform ?? "Zoom Meeting")
-                  : `${room.event.venue_name}, ${room.event.venue_city}`}
-              </dd>
-            </div>
-          </div>
-        </dl>
+            <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+              <div className="flex items-start gap-3 rounded-xl border border-cerulean-deep/20 bg-[#f4fafd] px-4 py-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pure-white text-cerulean-deep shadow-[0_2px_8px_rgba(45,110,142,0.08)]">
+                  <Calendar
+                    className="h-4 w-4"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-xs font-semibold text-cerulean-deep">
+                    Tanggal
+                  </dt>
+                  <dd className="mt-0.5 text-[15px] font-bold leading-snug text-charcoal-ink sm:text-base">
+                    {formatEventDate(room.event.start_at)}
+                  </dd>
+                </div>
+              </div>
 
-        {room.order ? (
-          <p className="mt-4 border-t border-whisper-border pt-3.5 text-xs text-slate-body tabular-nums">
-            Invoice {room.order.invoice_number} · Total dibayar{" "}
-            {formatRupiah(room.order.total_amount)} · Status lunas
-          </p>
-        ) : null}
+              <div className="flex items-start gap-3 rounded-xl border border-tangerine-deep/20 bg-[#fff5ed] px-4 py-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pure-white text-tangerine-deep shadow-[0_2px_8px_rgba(249,110,43,0.1)]">
+                  <Clock
+                    className="h-4 w-4"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-xs font-semibold text-tangerine-deep">
+                    Waktu
+                  </dt>
+                  <dd className="mt-0.5 tabular-nums text-[15px] font-bold leading-snug text-charcoal-ink sm:text-base">
+                    {formatEventTime(room.event.start_at)}
+                  </dd>
+                </div>
+              </div>
+
+              <div
+                className={`flex items-start gap-3 rounded-xl border px-4 py-3 ${
+                  isOnline
+                    ? "border-cerulean-deep/20 bg-[#f4fafd]"
+                    : "border-tangerine-deep/20 bg-[#fff5ed]"
+                }`}
+              >
+                <span
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pure-white shadow-[0_2px_8px_rgba(45,110,142,0.08)] ${
+                    isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
+                  }`}
+                >
+                  {isOnline ? (
+                    <Video
+                      className="h-4 w-4"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <MapPin
+                      className="h-4 w-4"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <dt
+                    className={`text-xs font-semibold ${
+                      isOnline ? "text-cerulean-deep" : "text-tangerine-deep"
+                    }`}
+                  >
+                    {isOnline ? "Platform" : "Lokasi"}
+                  </dt>
+                  <dd className="mt-0.5 text-[15px] font-bold leading-snug text-charcoal-ink sm:text-base">
+                    {isOnline
+                      ? (room.event.meeting_platform ?? "Zoom Meeting")
+                      : `${room.event.venue_name}, ${room.event.venue_city}`}
+                  </dd>
+                </div>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
