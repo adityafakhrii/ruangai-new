@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   Calendar,
   CalendarRange,
@@ -14,9 +15,10 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { PromoBannerForm } from "@/components/admin/PromoBannerForm";
-import { getAdminAnalyticsSummary } from "@/lib/admin";
-import { getPromoBannerConfig } from "@/lib/promo-banner";
+import {
+  getAdminAnalyticsSummary,
+  getCompletedEventsMissingAssets,
+} from "@/lib/admin";
 import {
   formatCurrencyIdr,
   formatEventDate,
@@ -29,8 +31,11 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminOverviewPage() {
-  const [{ events, registrants, kpis, categorySplit }, promoBanner] =
-    await Promise.all([getAdminAnalyticsSummary(), getPromoBannerConfig()]);
+  const [{ events, registrants, kpis, categorySplit }, missingAssetAlerts] =
+    await Promise.all([
+      getAdminAnalyticsSummary(),
+      getCompletedEventsMissingAssets(),
+    ]);
 
   const publishedEvents = events
     .filter((ev) => ev.status === "published")
@@ -88,7 +93,48 @@ export default async function AdminOverviewPage() {
         </Link>
       </div>
 
-      <PromoBannerForm initialConfig={promoBanner} />
+      {missingAssetAlerts.length > 0 ? (
+        <div
+          role="status"
+          className="rounded-xl border border-status-warning/35 bg-status-warning-bg px-5 py-4"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-status-warning"
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-charcoal-ink">
+                Event selesai perlu dilengkapi materinya ({missingAssetAlerts.length})
+              </p>
+              <p className="mt-0.5 text-xs text-slate-body">
+                Jadwal event berikut sudah lewat dan otomatis berstatus Selesai. Silakan isi rekaman sesi, materi PDF, atau prompt yang belum masuk:
+              </p>
+              <ul className="mt-2.5 space-y-1.5">
+                {missingAssetAlerts.map((item) => (
+                  <li
+                    key={item.eventId}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pure-white/80 px-3 py-2 text-xs"
+                  >
+                    <span className="font-semibold text-charcoal-ink">
+                      {item.title}{" "}
+                      <span className="font-normal text-status-warning">
+                        (belum ada: {item.missing.join(", ")})
+                      </span>
+                    </span>
+                    <Link
+                      href={`/admin/events/${item.eventId}`}
+                      className="font-semibold text-cerulean-deep hover:underline"
+                    >
+                      Lengkapi sekarang →
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Top 4 KPI Cards — Event-First, Single Compact Revenue Card */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

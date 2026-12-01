@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getAdminOrders, getAdminRegistrants } from "@/lib/admin";
+import {
+  getAdminOrders,
+  getAdminParticipantsDatabase,
+} from "@/lib/admin";
 
 function csvCell(value: string | number | null | undefined): string {
   const str = String(value ?? "");
@@ -79,33 +82,33 @@ export async function GET(request: Request) {
     });
   }
 
-  const registrants = await getAdminRegistrants();
+  const participants = await getAdminParticipantsDatabase();
   const header = [
-    "Kode Tiket",
-    "Invoice",
     "Nama Peserta",
     "Email",
-    "Event",
-    "Format",
-    "Paket",
+    "No. WhatsApp",
+    "Profesi",
+    "Domisili Kota",
+    "Instansi",
+    "Sumber Informasi",
+    "Total Event",
     "Total Bayar (IDR)",
-    "Status",
-    "Waktu Check-in",
+    "Tanggal Terdaftar",
   ];
   const lines = [
     header.map(csvCell).join(","),
-    ...registrants.map((row) =>
+    ...participants.map((p) =>
       [
-        row.registration.ticket_code,
-        row.invoiceNumber,
-        row.participantName,
-        row.participantEmail,
-        row.eventTitle,
-        row.eventFormat,
-        row.tierName,
-        row.amountPaid,
-        row.registration.status,
-        row.registration.checked_in_at ?? "Belum check-in",
+        p.name,
+        p.email,
+        p.whatsapp,
+        p.occupation,
+        p.city,
+        p.organization,
+        p.referralSource,
+        p.totalEvents,
+        p.totalSpent,
+        p.joinedAt,
       ]
         .map(csvCell)
         .join(","),
@@ -116,7 +119,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="RuangAI-Pendaftar-${dateStamp}.csv"`,
+      "Content-Disposition": `attachment; filename="RuangAI-Database-Peserta-${dateStamp}.csv"`,
     },
   });
 }

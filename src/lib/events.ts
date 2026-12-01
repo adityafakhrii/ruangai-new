@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SAMPLE_EVENTS } from "@/lib/sample-events";
-import { readDemoAdminEvents } from "@/lib/admin";
+import { applyAutoCompletedStatus, readDemoAdminEvents } from "@/lib/admin";
 import type { EventRecord } from "@/types/database";
 
 const EVENT_PUBLIC_SELECT = `
@@ -16,13 +16,14 @@ const EVENT_PUBLIC_SELECT = `
 `;
 
 function sortEventTiers(event: EventRecord): EventRecord {
+  const normalized = applyAutoCompletedStatus(event);
   return {
-    ...event,
-    learning_points: Array.isArray(event.learning_points)
-      ? event.learning_points
+    ...normalized,
+    learning_points: Array.isArray(normalized.learning_points)
+      ? normalized.learning_points
       : [],
-    tiers: Array.isArray(event.tiers)
-      ? [...event.tiers].sort((a, b) => a.sort_order - b.sort_order)
+    tiers: Array.isArray(normalized.tiers)
+      ? [...normalized.tiers].sort((a, b) => a.sort_order - b.sort_order)
       : [],
   };
 }

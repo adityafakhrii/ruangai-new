@@ -4,7 +4,6 @@ import { getEventBySlug } from "@/lib/events";
 import { SAMPLE_EVENTS } from "@/lib/sample-events";
 import {
   DEMO_USER_ID,
-  evaluateDemoVoucher,
   generateDemoId,
   generateInvoiceNumber,
   generateTicketCode,
@@ -13,6 +12,7 @@ import {
   writeDemoOrders,
   writeDemoRegistrations,
 } from "@/lib/demo-store";
+import { evaluateDemoVoucherDynamic } from "@/lib/vouchers";
 import {
   getPaymentProvider,
   type SimulatedPaymentMethod,
@@ -364,7 +364,10 @@ export async function applyVoucherToCheckout(
     }
 
     try {
-      const evaluated = evaluateDemoVoucher(voucherCode, orders[idx].unit_price);
+      const evaluated = await evaluateDemoVoucherDynamic(
+        voucherCode,
+        orders[idx].unit_price,
+      );
       orders[idx] = {
         ...orders[idx],
         voucher_code: evaluated.code,

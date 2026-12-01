@@ -1,21 +1,24 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   Award,
   CheckCircle2,
   FileText,
   ImagePlus,
+  Lock,
   PlayCircle,
   Plus,
   RotateCcw,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import {
   addEventMaterialAction,
@@ -52,6 +55,17 @@ const FORMAT_OPTIONS: Array<SelectOption<EventFormat>> = [
   { value: "online", label: "Online (Zoom / Meet)" },
   { value: "offline", label: "Offline (Tatap Muka)" },
 ];
+
+const PRESET_TIER_BENEFITS = [
+  "Akses sesi live interaktif",
+  "Materi PDF lengkap & ringkas",
+  "Rekaman video sesi penuh",
+  "Template prompt siap pakai",
+  "Sertifikat digital terverifikasi",
+  "Sesi tanya jawab mentor",
+  "Workbook latihan praktik",
+  "Grup diskusi peserta",
+] as const;
 
 const STATUS_OPTIONS: Array<SelectOption<EventStatus>> = [
   { value: "draft", label: "Draft (Belum Publik)" },
@@ -195,6 +209,81 @@ export function EventEditorForm({
   const [prompts, setPrompts] = useState<EventPromptItem[]>(
     () => initialEvent?.prompts ?? [],
   );
+  const [customBenefitByTier, setCustomBenefitByTier] = useState<
+    Record<number, string>
+  >({});
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [savedEventId, setSavedEventId] = useState<string | null>(
+    initialEvent?.id ?? null,
+  );
+  const saveDialogRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    const dialog = saveDialogRef.current;
+    if (!dialog) return;
+    if (saveModalOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!saveModalOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [saveModalOpen]);
+
+  function getTierBenefitsList(benefitsText: string): string[] {
+    return benefitsText
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+  }
+
+  function toggleTierBenefit(tierIdx: number, benefitLabel: string) {
+    setTiers((prev) =>
+      prev.map((item, i) => {
+        if (i !== tierIdx) return item;
+        const current = getTierBenefitsList(item.benefitsText);
+        const exists = current.includes(benefitLabel);
+        const next = exists
+          ? current.filter((b) => b !== benefitLabel)
+          : [...current, benefitLabel];
+        const lower = benefitLabel.toLowerCase();
+        return {
+          ...item,
+          benefitsText: next.join("\n"),
+          includes_materials: lower.includes("materi pdf")
+            ? !exists
+            : item.includes_materials,
+          includes_recording: lower.includes("rekaman")
+            ? !exists
+            : item.includes_recording,
+        };
+      }),
+    );
+  }
+
+  function addCustomTierBenefit(tierIdx: number) {
+    const raw = (customBenefitByTier[tierIdx] ?? "").trim();
+    if (!raw) return;
+    setTiers((prev) =>
+      prev.map((item, i) => {
+        if (i !== tierIdx) return item;
+        const current = getTierBenefitsList(item.benefitsText);
+        if (current.includes(raw)) return item;
+        return { ...item, benefitsText: [...current, raw].join("\n") };
+      }),
+    );
+    setCustomBenefitByTier((prev) => ({ ...prev, [tierIdx]: "" }));
+  }
+
+  function removeTierBenefit(tierIdx: number, benefitLabel: string) {
+    setTiers((prev) =>
+      prev.map((item, i) => {
+        if (i !== tierIdx) return item;
+        const next = getTierBenefitsList(item.benefitsText).filter(
+          (b) => b !== benefitLabel,
+        );
+        return { ...item, benefitsText: next.join("\n") };
+      }),
+    );
+  }
 
   function addPrompt() {
     setPrompts((prev) => [
@@ -365,12 +454,15 @@ export function EventEditorForm({
         return;
       }
 
-      if (mode === "create" && res.eventId) {
-        router.push(`/admin/events/${res.eventId}`);
-        return;
+      if (res.eventId) {
+        setSavedEventId(res.eventId);
       }
-
-      setSaveMessage("Perubahan event berhasil disimpan.");
+      setSaveMessage(
+        mode === "create"
+          ? "Event baru berhasil dibuat."
+          : "Perubahan event berhasil disimpan.",
+      );
+      setSaveModalOpen(true);
       router.refresh();
     });
   }
@@ -967,7 +1059,93 @@ export function EventEditorForm({
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+                {/* Custom & Preset Tier Benefits Picker */}
+                <div className="mt-4 border-t border-[#e8e5dd] pt-3.5">
+                  <p className="text-xs font-semibold text-charcoal-ink">
+                    Benefit yang didapat di paket ini
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-body">
+                    Klik pilihan populer di bawah atau ketik benefit custom sendiri.
+                  </p>
+
+                  {/* Preset Quick-Pick Chips */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {PRESET_TIER_BENEFITS.map((preset) => {
+                      const active = getTierBenefitsList(
+                        tier.benefitsText,
+                      ).includes(preset);
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => toggleTierBenefit(idx, preset)}
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                            active
+                              ? "border-cerulean-deep bg-[#e7f4fa] text-cerulean-deep"
+                              : "border-[#dcdfe4] bg-pure-white text-slate-body hover:border-cerulean-sky hover:text-charcoal-ink"
+                          }`}
+                        >
+                          <span>{active ? "✓" : "+"}</span>
+                          <span>{preset}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Custom Benefit Input */}
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="text"
+                      value={customBenefitByTier[idx] ?? ""}
+                      onChange={(e) =>
+                        setCustomBenefitByTier((prev) => ({
+                          ...prev,
+                          [idx]: e.target.value,
+                        }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addCustomTierBenefit(idx);
+                        }
+                      }}
+                      placeholder="Tambah benefit custom, misal: Konsultasi 1-on-1 bersama mentor"
+                      className="h-9 flex-1 rounded-full border border-[#dcdfe4] bg-pure-white px-3.5 text-xs text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addCustomTierBenefit(idx)}
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-full border border-[#dcdfe4] bg-pure-white px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist/40"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Tambah benefit</span>
+                    </button>
+                  </div>
+
+                  {/* Active Benefits List */}
+                  {getTierBenefitsList(tier.benefitsText).length > 0 ? (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {getTierBenefitsList(tier.benefitsText).map((b) => (
+                        <span
+                          key={b}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3 py-1 text-xs font-medium text-charcoal-ink ring-1 ring-[#e3e0d8]"
+                        >
+                          <span>{b}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeTierBenefit(idx, b)}
+                            aria-label={`Hapus benefit ${b}`}
+                            className="cursor-pointer text-slate-body hover:text-status-danger"
+                          >
+                            <X className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#e8e5dd] pt-3">
                   <div className="flex flex-wrap gap-5 text-xs font-medium text-charcoal-ink">
                     <label className="inline-flex items-center gap-2">
                       <input
@@ -980,7 +1158,7 @@ export function EventEditorForm({
                         }
                         className="h-4 w-4 rounded accent-cerulean-deep"
                       />
-                      <span>Termasuk materi PDF</span>
+                      <span>Akses tab materi PDF</span>
                     </label>
                     <label className="inline-flex items-center gap-2">
                       <input
@@ -993,7 +1171,7 @@ export function EventEditorForm({
                         }
                         className="h-4 w-4 rounded accent-cerulean-deep"
                       />
-                      <span>Termasuk rekaman video</span>
+                      <span>Akses tab rekaman video</span>
                     </label>
                     <label className="inline-flex items-center gap-2">
                       <input
@@ -1031,114 +1209,120 @@ export function EventEditorForm({
             ))}
           </div>
 
-          <div className="mt-6 border-t border-whisper-border pt-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
-                  <Sparkles className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
-                  <span>Prompt Praktik Peserta</span>
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-body">
-                  Prompt di sini langsung tampil pada tab Prompt di ruang event peserta agar mudah disalin.
+          {mode === "edit" ? (
+            <div className="mt-6 border-t border-whisper-border pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
+                    <Sparkles className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
+                    <span>Prompt Praktik Peserta</span>
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-body">
+                    Prompt di sini langsung tampil pada tab Prompt di ruang event peserta agar mudah disalin.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addPrompt}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tambah prompt</span>
+                </button>
+              </div>
+
+              {prompts.length > 0 ? (
+                <div className="mt-4 space-y-4">
+                  {prompts.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="rounded-xl border border-[#e6e3db] bg-warm-alabaster/40 p-4"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-cerulean-deep">
+                          Prompt #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removePrompt(idx)}
+                          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-status-danger hover:underline"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor={`prompt-title-${idx}`}
+                            className="block text-xs font-medium text-slate-body"
+                          >
+                            Judul prompt
+                          </label>
+                          <input
+                            id={`prompt-title-${idx}`}
+                            type="text"
+                            value={item.title}
+                            onChange={(e) =>
+                              updatePrompt(idx, { title: e.target.value })
+                            }
+                            placeholder="Contoh: Prompt Riset Pasar UMKM"
+                            className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor={`prompt-notes-${idx}`}
+                            className="block text-xs font-medium text-slate-body"
+                          >
+                            Catatan singkat (opsional)
+                          </label>
+                          <input
+                            id={`prompt-notes-${idx}`}
+                            type="text"
+                            value={item.notes ?? ""}
+                            onChange={(e) =>
+                              updatePrompt(idx, { notes: e.target.value })
+                            }
+                            placeholder="Contoh: Ganti teks dalam kurung sesuai produkmu"
+                            className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-3">
+                        <label
+                          htmlFor={`prompt-body-${idx}`}
+                          className="block text-xs font-medium text-slate-body"
+                        >
+                          Isi prompt siap salin
+                        </label>
+                        <textarea
+                          id={`prompt-body-${idx}`}
+                          rows={4}
+                          value={item.prompt}
+                          onChange={(e) =>
+                            updatePrompt(idx, { prompt: e.target.value })
+                          }
+                          placeholder="Tuliskan prompt lengkap yang dapat langsung dicopy peserta..."
+                          className="mt-1 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3 font-mono text-xs leading-relaxed text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 rounded-lg border border-dashed border-[#dcdad2] px-4 py-3 text-xs text-slate-body">
+                  Belum ada prompt ditambahkan. Klik Tambah prompt jika ingin membagikan template prompt ke peserta.
                 </p>
-              </div>
-              <button
-                type="button"
-                onClick={addPrompt}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tambah prompt</span>
-              </button>
+              )}
             </div>
-
-            {prompts.length > 0 ? (
-              <div className="mt-4 space-y-4">
-                {prompts.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-[#e6e3db] bg-warm-alabaster/40 p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs font-semibold text-cerulean-deep">
-                        Prompt #{idx + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removePrompt(idx)}
-                        className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-status-danger hover:underline"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Hapus</span>
-                      </button>
-                    </div>
-
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor={`prompt-title-${idx}`}
-                          className="block text-xs font-medium text-slate-body"
-                        >
-                          Judul prompt
-                        </label>
-                        <input
-                          id={`prompt-title-${idx}`}
-                          type="text"
-                          value={item.title}
-                          onChange={(e) =>
-                            updatePrompt(idx, { title: e.target.value })
-                          }
-                          placeholder="Contoh: Prompt Riset Pasar UMKM"
-                          className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor={`prompt-notes-${idx}`}
-                          className="block text-xs font-medium text-slate-body"
-                        >
-                          Catatan singkat (opsional)
-                        </label>
-                        <input
-                          id={`prompt-notes-${idx}`}
-                          type="text"
-                          value={item.notes ?? ""}
-                          onChange={(e) =>
-                            updatePrompt(idx, { notes: e.target.value })
-                          }
-                          placeholder="Contoh: Ganti teks dalam kurung sesuai produkmu"
-                          className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mt-3">
-                      <label
-                        htmlFor={`prompt-body-${idx}`}
-                        className="block text-xs font-medium text-slate-body"
-                      >
-                        Isi prompt siap salin
-                      </label>
-                      <textarea
-                        id={`prompt-body-${idx}`}
-                        rows={4}
-                        value={item.prompt}
-                        onChange={(e) =>
-                          updatePrompt(idx, { prompt: e.target.value })
-                        }
-                        placeholder="Tuliskan prompt lengkap yang dapat langsung dicopy peserta..."
-                        className="mt-1 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3 font-mono text-xs leading-relaxed text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-3 rounded-lg border border-dashed border-[#dcdad2] px-4 py-3 text-xs text-slate-body">
-                Belum ada prompt ditambahkan. Klik Tambah prompt jika ingin membagikan template prompt ke peserta.
-              </p>
-            )}
-          </div>
+          ) : (
+            <p className="mt-5 rounded-xl border border-[#cde1ec] bg-[#eef7fb] px-4 py-3 text-xs text-cerulean-deep">
+              Prompt praktik dan materi PDF dapat ditambahkan setelah event disimpan. Rekaman sesi otomatis terbuka untuk diisi saat event sudah selesai.
+            </p>
+          )}
 
           <div className="mt-6 flex items-center gap-3">
             <button
@@ -1158,7 +1342,29 @@ export function EventEditorForm({
 
       {/* Materials PDF & Embedded Video Recordings Manager (Edit Mode) */}
       {mode === "edit" && initialEvent ? (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-5">
+          {status === "completed" &&
+          (initialRecordings.length === 0 ||
+            initialMaterials.length === 0 ||
+            prompts.length === 0) ? (
+            <div
+              role="status"
+              className="flex items-start gap-3 rounded-xl border border-status-warning/35 bg-status-warning-bg px-5 py-4 text-sm text-charcoal-ink"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-5 w-5 shrink-0 text-status-warning"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="font-bold">Event sudah selesai</p>
+                <p className="mt-0.5 text-xs text-slate-body">
+                  Silakan isi rekaman sesi dan materi lain yang belum masuk seperti prompt praktik atau materi PDF agar peserta bisa langsung mengaksesnya di dashboard.
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="grid gap-6 lg:grid-cols-2">
           {/* PDF Materials Manager */}
           <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
             <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
@@ -1279,83 +1485,172 @@ export function EventEditorForm({
               </ul>
             ) : null}
 
-            <form onSubmit={handleAddRecording} className="mt-4 space-y-3">
-              <div>
-                <label
-                  htmlFor="rec-title"
-                  className="block text-xs font-medium text-slate-body"
-                >
-                  Judul rekaman *
-                </label>
-                <input
-                  id="rec-title"
-                  type="text"
-                  required
-                  value={recTitle}
-                  onChange={(e) => setRecTitle(e.target.value)}
-                  placeholder="Sesi Utama — Full Recording"
-                  className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                />
+            {status !== "completed" && initialEvent.status !== "completed" ? (
+              <div className="mt-4 rounded-xl border border-[#e6e3db] bg-warm-alabaster/70 p-4 text-xs leading-relaxed text-slate-body">
+                <p className="flex items-center gap-2 font-semibold text-charcoal-ink">
+                  <Lock className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
+                  <span>Menunggu event selesai</span>
+                </p>
+                <p className="mt-1">
+                  Rekaman sesi hanya bisa ditambahkan setelah jadwal event lewat dan status otomatis berubah menjadi Selesai, atau setelah ditandai selesai.
+                </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-2">
+            ) : (
+              <form onSubmit={handleAddRecording} className="mt-4 space-y-3">
+                <div>
                   <label
-                    htmlFor="rec-url"
+                    htmlFor="rec-title"
                     className="block text-xs font-medium text-slate-body"
                   >
-                    Link YouTube / Bunny / Vimeo *
+                    Judul rekaman *
                   </label>
                   <input
-                    id="rec-url"
-                    type="url"
+                    id="rec-title"
+                    type="text"
                     required
-                    value={recUrl}
-                    onChange={(e) => setRecUrl(e.target.value)}
-                    placeholder="https://www.youtube.com/watch?v=..."
+                    value={recTitle}
+                    onChange={(e) => setRecTitle(e.target.value)}
+                    placeholder="Sesi Utama — Full Recording"
                     className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="rec-dur"
-                    className="block text-xs font-medium text-slate-body"
-                  >
-                    Durasi
-                  </label>
-                  <input
-                    id="rec-dur"
-                    type="text"
-                    value={recDuration}
-                    onChange={(e) => setRecDuration(e.target.value)}
-                    placeholder="01:30:00"
-                    className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                  />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="rec-url"
+                      className="block text-xs font-medium text-slate-body"
+                    >
+                      Link YouTube / Bunny / Vimeo *
+                    </label>
+                    <input
+                      id="rec-url"
+                      type="url"
+                      required
+                      value={recUrl}
+                      onChange={(e) => setRecUrl(e.target.value)}
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="rec-dur"
+                      className="block text-xs font-medium text-slate-body"
+                    >
+                      Durasi
+                    </label>
+                    <input
+                      id="rec-dur"
+                      type="text"
+                      value={recDuration}
+                      onChange={(e) => setRecDuration(e.target.value)}
+                      placeholder="01:30:00"
+                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              {assetError ? (
-                <p role="alert" className="text-xs text-status-danger">
-                  {assetError}
-                </p>
-              ) : null}
-              {assetMessage ? (
-                <p role="status" className="text-xs font-medium text-status-success">
-                  {assetMessage}
-                </p>
-              ) : null}
+                {assetError ? (
+                  <p role="alert" className="text-xs text-status-danger">
+                    {assetError}
+                  </p>
+                ) : null}
+                {assetMessage ? (
+                  <p role="status" className="text-xs font-medium text-status-success">
+                    {assetMessage}
+                  </p>
+                ) : null}
 
-              <button
-                type="submit"
-                disabled={isAssetBusy}
-                className="inline-flex h-10 items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 text-xs font-semibold text-pure-white hover:bg-charcoal-ink disabled:opacity-70"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Simpan tautan rekaman</span>
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={isAssetBusy}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-cerulean-deep px-5 text-xs font-semibold text-pure-white hover:bg-charcoal-ink disabled:opacity-70"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Simpan tautan rekaman</span>
+                </button>
+              </form>
+            )}
           </section>
+          </div>
         </div>
       ) : null}
+
+      {/* Sweet Event Saved Confirmation Dialog */}
+      <dialog
+        ref={saveDialogRef}
+        aria-labelledby="event-saved-modal-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          setSaveModalOpen(false);
+        }}
+        onClick={(e) => {
+          if (e.target === saveDialogRef.current) {
+            setSaveModalOpen(false);
+          }
+        }}
+        className="ruangai-modal m-auto w-[calc(100%-2rem)] max-w-[440px] rounded-[24px] border border-[#e8e5dd] bg-pure-white p-0 text-charcoal-ink shadow-[0_24px_70px_rgba(34,44,52,0.22)]"
+      >
+        <div className="relative px-7 pb-7 pt-8 text-center">
+          <button
+            type="button"
+            onClick={() => setSaveModalOpen(false)}
+            aria-label="Tutup notifikasi"
+            className="absolute right-5 top-5 grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[#e3e7ec] bg-pure-white text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-status-success-bg text-status-success">
+            <CheckCircle2 className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
+          </div>
+
+          <h2
+            id="event-saved-modal-title"
+            className="mt-4 text-xl font-bold tracking-tight text-charcoal-ink"
+          >
+            {mode === "create"
+              ? "Event berhasil dibuat!"
+              : "Event berhasil tersimpan!"}
+          </h2>
+
+          <p className="mt-2 text-sm leading-relaxed text-slate-body">
+            {mode === "create"
+              ? `Event "${title}" sudah tersimpan rapi. Sekarang kamu bisa menambahkan materi PDF dan prompt praktik untuk peserta.`
+              : `Seluruh perubahan pada "${title}" sudah diperbarui dan tersimpan.`}
+          </p>
+
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-center">
+            <Link
+              href="/admin/events"
+              onClick={() => setSaveModalOpen(false)}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+            >
+              Ke daftar event
+            </Link>
+            {mode === "create" && savedEventId ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSaveModalOpen(false);
+                  router.push(`/admin/events/${savedEventId}`);
+                }}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+              >
+                Isi materi &amp; prompt
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSaveModalOpen(false)}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+              >
+                Lanjut kelola
+              </button>
+            )}
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { getAdminAnalyticsSummary } from "@/lib/admin";
+import {
+  getAdminAnalyticsSummary,
+  getCompletedEventsMissingAssets,
+} from "@/lib/admin";
 import { AdminEventsClient } from "@/components/admin/AdminEventsClient";
 
 export const metadata: Metadata = {
@@ -8,7 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminEventsPage() {
-  const { events, revenueByEvent } = await getAdminAnalyticsSummary();
+  const [{ events, revenueByEvent }, missingAssetAlerts] = await Promise.all([
+    getAdminAnalyticsSummary(),
+    getCompletedEventsMissingAssets(),
+  ]);
   const statsById = new Map(revenueByEvent.map((r) => [r.eventId, r]));
 
   const items = events.map((event) => {
@@ -22,5 +28,10 @@ export default async function AdminEventsPage() {
     };
   });
 
-  return <AdminEventsClient items={items} />;
+  return (
+    <AdminEventsClient
+      items={items}
+      missingAssetAlerts={missingAssetAlerts}
+    />
+  );
 }

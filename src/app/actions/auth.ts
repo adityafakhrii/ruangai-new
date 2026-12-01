@@ -20,6 +20,7 @@ const ALL_DEMO_COOKIES = [
   "ruangai_mvp_admin_assets",
   "ruangai_mvp_admin_checkins",
   "ruangai_mvp_promo_banner",
+  "ruangai_mvp_vouchers",
 ] as const;
 
 function sanitizeNextPath(next: string | undefined): string {

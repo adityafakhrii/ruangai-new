@@ -28,6 +28,11 @@ import {
   writeDemoPromoBanner,
   type PromoBannerConfig,
 } from "@/lib/promo-banner";
+import {
+  readDemoVouchers,
+  writeDemoVouchers,
+  type AdminVoucherRecord,
+} from "@/lib/vouchers";
 import type { EventTier } from "@/types/database";
 
 const TierSchema = z.object({
@@ -601,6 +606,7 @@ export async function savePromoBannerAction(
     await writeDemoPromoBanner(parsed.data);
     revalidatePath("/", "layout");
     revalidatePath("/admin");
+    revalidatePath("/admin/promo");
     return { ok: true };
   }
 
@@ -617,11 +623,156 @@ export async function savePromoBannerAction(
     if (error) return { error: error.message };
     revalidatePath("/", "layout");
     revalidatePath("/admin");
+    revalidatePath("/admin/promo");
     return { ok: true };
   } catch (err) {
     return {
       error:
         err instanceof Error ? err.message : "Gagal menyimpan banner promo.",
+    };
+  }
+}
+
+const CreateVoucherSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(3, "Kode voucher minimal 3 karakter.")
+    .max(32, "Kode voucher maksimal 32 karakter.")
+    .regex(/^[A-Za-z0-9_-]+$/, "Gunakan huruf, angka, garis bawah, atau tanda hubung."),
+  discount_type: z.enum(["percent", "fixed"]),
+  discount_value: z.coerce.number().int().min(1, "Nilai diskon minimal 1."),
+  max_uses: z.coerce.number().int().min(1).nullable().optional(),
+});
+
+export async function createVoucherAction(input: {
+  code: string;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  max_uses?: number | null;
+}): Promise<{ voucher?: AdminVoucherRecord; error?: string }> {
+  const parsed = CreateVoucherSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Data voucher tidak valid.",
+    };
+  }
+
+  const code = parsed.data.code.toUpperCase();
+  if (parsed.data.discount_type === "percent" && parsed.data.discount_value > 100) {
+    return { error: "Diskon persen tidak boleh lebih dari 100%." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    const list = await readDemoVouchers();
+    if (list.some((v) => v.code.toUpperCase() === code)) {
+      return { error: `Kode voucher ${code} sudah ada.` };
+    }
+    const created: AdminVoucherRecord = {
+      id: generateDemoId(),
+      code,
+      discount_type: parsed.data.discount_type,
+      discount_value: parsed.data.discount_value,
+      max_uses: parsed.data.max_uses ?? null,
+      used_count: 0,
+      is_active: true,
+      created_at: new Date().toISOString(),
+    };
+    await writeDemoVouchers([created, ...list]);
+    revalidatePath("/admin/promo");
+    return { voucher: created };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { data, error } = await supabase
+      .from("vouchers")
+      .insert({
+        code,
+        discount_type: parsed.data.discount_type,
+        discount_value: parsed.data.discount_value,
+        max_uses: parsed.data.max_uses ?? null,
+        is_active: true,
+      })
+      .select("*")
+      .single();
+    if (error || !data) {
+      return { error: error?.message ?? "Gagal membuat voucher." };
+    }
+    revalidatePath("/admin/promo");
+    return {
+      voucher: {
+        id: String(data.id),
+        code: String(data.code),
+        discount_type:
+          data.discount_type === "fixed" ? "fixed" : "percent",
+        discount_value: Number(data.discount_value),
+        max_uses: data.max_uses != null ? Number(data.max_uses) : null,
+        used_count: Number(data.used_count ?? 0),
+        is_active: Boolean(data.is_active ?? true),
+        created_at: String(data.created_at),
+      },
+    };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal membuat voucher.",
+    };
+  }
+}
+
+export async function toggleVoucherAction(
+  voucherId: string,
+  nextActive: boolean,
+): Promise<{ ok?: true; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    const list = await readDemoVouchers();
+    await writeDemoVouchers(
+      list.map((v) =>
+        v.id === voucherId ? { ...v, is_active: nextActive } : v,
+      ),
+    );
+    revalidatePath("/admin/promo");
+    return { ok: true };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { error } = await supabase
+      .from("vouchers")
+      .update({ is_active: nextActive })
+      .eq("id", voucherId);
+    if (error) return { error: error.message };
+    revalidatePath("/admin/promo");
+    return { ok: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal mengubah status voucher.",
+    };
+  }
+}
+
+export async function deleteVoucherAction(
+  voucherId: string,
+): Promise<{ ok?: true; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    const list = await readDemoVouchers();
+    await writeDemoVouchers(list.filter((v) => v.id !== voucherId));
+    revalidatePath("/admin/promo");
+    return { ok: true };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { error } = await supabase
+      .from("vouchers")
+      .delete()
+      .eq("id", voucherId);
+    if (error) return { error: error.message };
+    revalidatePath("/admin/promo");
+    return { ok: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal menghapus voucher.",
     };
   }
 }

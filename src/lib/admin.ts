@@ -7,6 +7,7 @@ import {
   readDemoOrders,
   readDemoProfile,
   readDemoRegistrations,
+  type DemoAiSurvey,
 } from "@/lib/demo-store";
 import type {
   EventMaterialRecord,
@@ -54,6 +55,29 @@ export interface AdminOrderRow {
   tierName: string;
 }
 
+export interface AdminParticipantRecord {
+  key: string;
+  name: string;
+  email: string;
+  whatsapp: string;
+  occupation: string;
+  city: string;
+  organization: string;
+  referralSource: string;
+  aiSurvey?: DemoAiSurvey;
+  joinedAt: string;
+  totalEvents: number;
+  totalSpent: number;
+  registrations: AdminRegistrantRow[];
+}
+
+export interface CompletedEventMissingAssets {
+  eventId: string;
+  title: string;
+  endAt: string;
+  missing: Array<"rekaman" | "materi PDF" | "prompt">;
+}
+
 // Seed realistic baseline transactions so Admin Finance & Reports look real on day zero in local preview
 const BASELINE_DEMO_TRANSACTIONS: Array<{
   id: string;
@@ -61,6 +85,12 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
   ticket: string;
   name: string;
   email: string;
+  whatsapp: string;
+  occupation: string;
+  city: string;
+  organization: string;
+  referralSource: string;
+  aiSurvey: DemoAiSurvey;
   eventId: string;
   tierId: string;
   unitPrice: number;
@@ -76,6 +106,17 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     ticket: "RAI-2026-K91M2A",
     name: "Rina Wulandari",
     email: "rina.wulandari@example.com",
+    whatsapp: "081234510011",
+    occupation: "Guru / Dosen / Pendidik",
+    city: "Yogyakarta",
+    organization: "SMA Negeri 3 Yogyakarta",
+    referralSource: "Instagram RuangAI / CODEPOLITAN",
+    aiSurvey: {
+      frequency: "Masih baru atau baru sesekali mencoba",
+      goal: "Membantu kerja, usaha, atau aktivitas mengajar",
+      priority_topic: "Tulis prompt, konten, dan rapikan dokumen harian",
+      submitted_at: "2026-11-20T09:00:00.000Z",
+    },
     eventId: "11111111-1111-4111-8111-111111111101",
     tierId: "tier-101-reguler",
     unitPrice: 79000,
@@ -91,6 +132,17 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     ticket: "RAI-2026-P42L8X",
     name: "Bagas Pradipta",
     email: "bagas.pradipta@example.com",
+    whatsapp: "081322114455",
+    occupation: "Software Engineer / Developer",
+    city: "Bandung",
+    organization: "Nusantara Digital Labs",
+    referralSource: "Rekomendasi Teman / Keluarga / Rekan Kerja",
+    aiSurvey: {
+      frequency: "Sudah rutin memakai untuk kerja atau belajar",
+      goal: "Membantu kerja, usaha, atau aktivitas mengajar",
+      priority_topic: "Buat aplikasi (vibe coding) atau otomasi kerja",
+      submitted_at: "2026-11-22T10:15:00.000Z",
+    },
     eventId: "11111111-1111-4111-8111-111111111103",
     tierId: "tier-103-early",
     unitPrice: 249000,
@@ -106,6 +158,17 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     ticket: "RAI-2026-M73Q1Z",
     name: "Dewi Kartika",
     email: "dewi.kartika@example.com",
+    whatsapp: "085611223344",
+    occupation: "Karyawan Swasta / Operasional / HR",
+    city: "Jakarta",
+    organization: "PT Sinar Karya Bersama",
+    referralSource: "Grup WhatsApp / Komunitas / Telegram",
+    aiSurvey: {
+      frequency: "Masih baru atau baru sesekali mencoba",
+      goal: "Kenal AI dari dasar biar makin paham teknologi",
+      priority_topic: "Tulis prompt, konten, dan rapikan dokumen harian",
+      submitted_at: "2026-11-24T13:30:00.000Z",
+    },
     eventId: "11111111-1111-4111-8111-111111111102",
     tierId: "tier-102-reguler",
     unitPrice: 145000,
@@ -121,6 +184,17 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     ticket: "RAI-2026-T88W4C",
     name: "Hendri Wijaya",
     email: "hendri.wijaya@example.com",
+    whatsapp: "081988776655",
+    occupation: "Pelaku Usaha / UMKM / Founder",
+    city: "Bandung",
+    organization: "Kopi & Roti Wijaya",
+    referralSource: "Instagram RuangAI / CODEPOLITAN",
+    aiSurvey: {
+      frequency: "Masih baru atau baru sesekali mencoba",
+      goal: "Membantu kerja, usaha, atau aktivitas mengajar",
+      priority_topic: "Tulis prompt, konten, dan rapikan dokumen harian",
+      submitted_at: "2026-11-26T08:45:00.000Z",
+    },
     eventId: "11111111-1111-4111-8111-111111111105",
     tierId: "tier-105-reguler",
     unitPrice: 199000,
@@ -136,6 +210,17 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     ticket: "RAI-2026-V51N9R",
     name: "Siti Rahmawati",
     email: "siti.rahma@example.com",
+    whatsapp: "082144556677",
+    occupation: "Content Creator & Digital Marketer",
+    city: "Surabaya",
+    organization: "Studio Kreatif Rahma",
+    referralSource: "TikTok / YouTube",
+    aiSurvey: {
+      frequency: "Sudah rutin memakai untuk kerja atau belajar",
+      goal: "Membantu kerja, usaha, atau aktivitas mengajar",
+      priority_topic: "Tulis prompt, konten, dan rapikan dokumen harian",
+      submitted_at: "2026-11-28T15:20:00.000Z",
+    },
     eventId: "11111111-1111-4111-8111-111111111104",
     tierId: "tier-104-premium",
     unitPrice: 49000,
@@ -151,6 +236,17 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     ticket: "",
     name: "Andi Saputra",
     email: "andi.saputra@example.com",
+    whatsapp: "081299001122",
+    occupation: "Mahasiswa / Pelajar",
+    city: "Jakarta",
+    organization: "Universitas Indonesia",
+    referralSource: "Pencarian Google",
+    aiSurvey: {
+      frequency: "Sudah rutin memakai untuk kerja atau belajar",
+      goal: "Kenal AI dari dasar biar makin paham teknologi",
+      priority_topic: "Buat aplikasi (vibe coding) atau otomasi kerja",
+      submitted_at: "2026-11-29T11:00:00.000Z",
+    },
     eventId: "11111111-1111-4111-8111-111111111103",
     tierId: "tier-103-reguler",
     unitPrice: 299000,
@@ -161,6 +257,20 @@ const BASELINE_DEMO_TRANSACTIONS: Array<{
     checkedIn: false,
   },
 ];
+
+export function applyAutoCompletedStatus<T extends EventRecord>(event: T): T {
+  if (
+    event.status === "published" &&
+    new Date(event.end_at).getTime() <= Date.now()
+  ) {
+    return {
+      ...event,
+      status: "completed",
+      completed_at: event.completed_at ?? event.end_at,
+    };
+  }
+  return event;
+}
 
 function safeJsonParse<T>(raw: string | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -252,9 +362,11 @@ export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
       byId.set(ev.id, ev);
     }
 
-    return Array.from(byId.values()).sort(
-      (a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime(),
-    );
+    return Array.from(byId.values())
+      .map((ev) => applyAutoCompletedStatus(ev))
+      .sort(
+        (a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime(),
+      );
   }
 
   const supabase = await createClient();
@@ -263,7 +375,9 @@ export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
     .select("*, tiers:event_tiers(*)")
     .order("created_at", { ascending: false });
 
-  return (data ?? []) as unknown as AdminEventExtended[];
+  return ((data ?? []) as unknown as AdminEventExtended[]).map((ev) =>
+    applyAutoCompletedStatus(ev),
+  );
 }
 
 export async function getAdminEventDetail(id: string): Promise<{
@@ -285,29 +399,27 @@ export async function getAdminEventDetail(id: string): Promise<{
     ]);
 
     const override = assetsMap[event.id];
-    const materials: EventMaterialRecord[] = override?.materials ?? [
-      {
-        id: `mat-${event.id}-1`,
-        event_id: event.id,
-        title: `Slide & Panduan Praktik — ${event.title}`,
-        description: "Materi utama sesi beserta contoh prompt",
-        storage_path: `demo/${event.id}/slide-utama.pdf`,
-        file_size_bytes: 2_450_000,
-        sort_order: 1,
-      },
-    ];
-    const recordings: EventRecordingRecord[] = override?.recordings ?? [
-      {
-        id: `rec-${event.id}-1`,
-        event_id: event.id,
-        title: `Rekaman Utama — ${event.title}`,
-        provider: "youtube",
-        raw_url: "https://www.youtube.com/watch?v=aircAruvnKk",
-        embed_url: "https://www.youtube-nocookie.com/embed/aircAruvnKk?rel=0",
-        duration_label: "01:42:15",
-        sort_order: 1,
-      },
-    ];
+    const isSampleEvent = SAMPLE_EVENTS.some((s) => s.id === event.id);
+    const materials: EventMaterialRecord[] =
+      override?.materials ??
+      (isSampleEvent
+        ? [
+            {
+              id: `mat-${event.id}-1`,
+              event_id: event.id,
+              title: `Slide & Panduan Praktik — ${event.title}`,
+              description: "Materi utama sesi beserta contoh prompt",
+              storage_path: `demo/${event.id}/slide-utama.pdf`,
+              file_size_bytes: 2_450_000,
+              sort_order: 1,
+            },
+          ]
+        : []);
+    const recordings: EventRecordingRecord[] =
+      override?.recordings ??
+      (isSampleEvent && event.status === "completed"
+        ? []
+        : []);
 
     const confirmedCount = regs.filter(
       (r) => r.registration.event_id === event.id,
@@ -664,4 +776,211 @@ export async function getAdminAnalyticsSummary() {
     formatSplit,
     categorySplit,
   };
+}
+
+export async function getCompletedEventsMissingAssets(): Promise<
+  CompletedEventMissingAssets[]
+> {
+  const events = await getAllAdminEvents();
+  const completed = events.filter((ev) => ev.status === "completed");
+  if (completed.length === 0) return [];
+
+  if (!isSupabaseConfigured()) {
+    const assetsMap = await readDemoAdminAssets();
+    const alerts: CompletedEventMissingAssets[] = [];
+
+    for (const ev of completed) {
+      const override = assetsMap[ev.id];
+      const isSample = SAMPLE_EVENTS.some((s) => s.id === ev.id);
+      const hasMaterials = override
+        ? override.materials.length > 0
+        : isSample;
+      const hasRecordings = override ? override.recordings.length > 0 : false;
+      const hasPrompts = (ev.prompts ?? []).length > 0;
+
+      const missing: Array<"rekaman" | "materi PDF" | "prompt"> = [];
+      if (!hasRecordings) missing.push("rekaman");
+      if (!hasMaterials) missing.push("materi PDF");
+      if (!hasPrompts) missing.push("prompt");
+
+      if (missing.length > 0) {
+        alerts.push({
+          eventId: ev.id,
+          title: ev.title,
+          endAt: ev.end_at,
+          missing,
+        });
+      }
+    }
+    return alerts;
+  }
+
+  const supabase = await createClient();
+  const ids = completed.map((e) => e.id);
+  const [{ data: mats }, { data: recs }] = await Promise.all([
+    supabase.from("event_materials").select("event_id").in("event_id", ids),
+    supabase.from("event_recordings").select("event_id").in("event_id", ids),
+  ]);
+
+  const matSet = new Set((mats ?? []).map((m) => String(m.event_id)));
+  const recSet = new Set((recs ?? []).map((r) => String(r.event_id)));
+
+  const alerts: CompletedEventMissingAssets[] = [];
+  for (const ev of completed) {
+    const missing: Array<"rekaman" | "materi PDF" | "prompt"> = [];
+    if (!recSet.has(ev.id)) missing.push("rekaman");
+    if (!matSet.has(ev.id)) missing.push("materi PDF");
+    if ((ev.prompts ?? []).length === 0) missing.push("prompt");
+    if (missing.length > 0) {
+      alerts.push({
+        eventId: ev.id,
+        title: ev.title,
+        endAt: ev.end_at,
+        missing,
+      });
+    }
+  }
+  return alerts;
+}
+
+export async function getAdminParticipantsDatabase(): Promise<
+  AdminParticipantRecord[]
+> {
+  const registrants = await getAdminRegistrants();
+  const byEmail = new Map<string, AdminParticipantRecord>();
+
+  if (!isSupabaseConfigured()) {
+    const profile = await readDemoProfile();
+
+    // Seed baseline metadata map by email
+    const baselineMeta = new Map(
+      BASELINE_DEMO_TRANSACTIONS.map((b) => [b.email.toLowerCase(), b]),
+    );
+
+    for (const row of registrants) {
+      const emailKey = (row.participantEmail || row.participantName)
+        .trim()
+        .toLowerCase();
+      const existing = byEmail.get(emailKey);
+      const isDemoSelf =
+        profile.email && emailKey === profile.email.trim().toLowerCase();
+      const base = baselineMeta.get(emailKey);
+
+      if (!existing) {
+        byEmail.set(emailKey, {
+          key: encodeURIComponent(emailKey),
+          name: row.participantName,
+          email: row.participantEmail,
+          whatsapp: isDemoSelf
+            ? profile.whatsapp_number || "-"
+            : (base?.whatsapp ?? "-"),
+          occupation: isDemoSelf
+            ? profile.occupation || "Belum diisi"
+            : (base?.occupation ?? "Belum diisi"),
+          city: isDemoSelf
+            ? profile.city || "Belum diisi"
+            : (base?.city ?? "Belum diisi"),
+          organization: isDemoSelf
+            ? profile.organization || "-"
+            : (base?.organization ?? "-"),
+          referralSource: isDemoSelf
+            ? profile.referral_source || "Belum diisi"
+            : (base?.referralSource ?? "Belum diisi"),
+          aiSurvey: isDemoSelf ? profile.ai_survey : base?.aiSurvey,
+          joinedAt: row.registration.created_at,
+          totalEvents: 1,
+          totalSpent: row.amountPaid,
+          registrations: [row],
+        });
+      } else {
+        existing.totalEvents += 1;
+        existing.totalSpent += row.amountPaid;
+        existing.registrations.push(row);
+        if (
+          new Date(row.registration.created_at).getTime() >
+          new Date(existing.joinedAt).getTime()
+        ) {
+          existing.joinedAt = row.registration.created_at;
+        }
+      }
+    }
+
+    // Ensure the demo user appears in database if onboarding was completed even with 0 events
+    const selfKey = profile.email.trim().toLowerCase();
+    if (profile.onboarding_completed && selfKey && !byEmail.has(selfKey)) {
+      byEmail.set(selfKey, {
+        key: encodeURIComponent(selfKey),
+        name: profile.certificate_name || profile.full_name,
+        email: profile.email,
+        whatsapp: profile.whatsapp_number || "-",
+        occupation: profile.occupation || "Belum diisi",
+        city: profile.city || "Belum diisi",
+        organization: profile.organization || "-",
+        referralSource: profile.referral_source || "Belum diisi",
+        aiSurvey: profile.ai_survey,
+        joinedAt: profile.ai_survey?.submitted_at ?? new Date().toISOString(),
+        totalEvents: 0,
+        totalSpent: 0,
+        registrations: [],
+      });
+    }
+
+    return Array.from(byEmail.values()).sort(
+      (a, b) =>
+        new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime(),
+    );
+  }
+
+  const supabase = await createClient();
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const regByEmail = new Map<string, AdminRegistrantRow[]>();
+  for (const row of registrants) {
+    const emailKey = row.participantEmail.trim().toLowerCase();
+    const list = regByEmail.get(emailKey) ?? [];
+    list.push(row);
+    regByEmail.set(emailKey, list);
+  }
+
+  for (const p of profiles ?? []) {
+    const emailKey = String(p.email ?? "").trim().toLowerCase();
+    if (!emailKey) continue;
+    const regs = regByEmail.get(emailKey) ?? [];
+    byEmail.set(emailKey, {
+      key: encodeURIComponent(emailKey),
+      name: String(p.certificate_name || p.full_name || "Peserta"),
+      email: String(p.email ?? ""),
+      whatsapp: String(p.whatsapp_number || "-"),
+      occupation: String(p.occupation || "Belum diisi"),
+      city: String(p.city || "Belum diisi"),
+      organization: String(p.organization || "-"),
+      referralSource: String(p.referral_source || "Belum diisi"),
+      aiSurvey: (p.ai_survey as DemoAiSurvey | null) ?? undefined,
+      joinedAt: String(p.created_at ?? new Date().toISOString()),
+      totalEvents: regs.length,
+      totalSpent: regs.reduce((sum, r) => sum + r.amountPaid, 0),
+      registrations: regs,
+    });
+  }
+
+  return Array.from(byEmail.values()).sort(
+    (a, b) => new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime(),
+  );
+}
+
+export async function getAdminParticipantByKey(
+  rawKey: string,
+): Promise<AdminParticipantRecord | null> {
+  const decoded = decodeURIComponent(rawKey).trim().toLowerCase();
+  const all = await getAdminParticipantsDatabase();
+  return (
+    all.find(
+      (p) =>
+        p.email.trim().toLowerCase() === decoded ||
+        p.key.toLowerCase() === rawKey.toLowerCase(),
+    ) ?? null
+  );
 }

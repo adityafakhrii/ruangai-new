@@ -3,7 +3,15 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Plus, Search } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ExternalLink,
+  Plus,
+  Search,
+} from "lucide-react";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import {
@@ -11,8 +19,11 @@ import {
   formatEventDate,
   getCategoryLabel,
 } from "@/lib/format";
-import type { AdminEventExtended } from "@/lib/admin";
-import type { EventFormat, EventStatus } from "@/types/database";
+import type {
+  AdminEventExtended,
+  CompletedEventMissingAssets,
+} from "@/lib/admin";
+import type { EventCategory, EventFormat, EventStatus } from "@/types/database";
 
 interface EventWithStats {
   event: AdminEventExtended;
@@ -20,6 +31,17 @@ interface EventWithStats {
   totalQuota: number;
   netRevenue: number;
 }
+
+type SortKey = "title" | "start_at" | "format" | "status" | "ticketsSold" | "netRevenue";
+type SortDir = "asc" | "desc";
+
+const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
+  { value: "all", label: "Semua kategori" },
+  { value: "webinar", label: "Webinar" },
+  { value: "bootcamp", label: "Bootcamp" },
+  { value: "ai_update", label: "AI Update" },
+  { value: "workshop", label: "Workshop" },
+];
 
 const FORMAT_OPTIONS: Array<SelectOption<"all" | EventFormat>> = [
   { value: "all", label: "Semua format" },
@@ -54,23 +76,88 @@ const STATUS_BADGE: Record<EventStatus, { label: string; cls: string }> = {
   },
 };
 
-export function AdminEventsClient({ items }: { items: EventWithStats[] }) {
+function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
+  if (!active) {
+    return (
+      <ArrowUpDown
+        className="h-3.5 w-3.5 text-slate-body/60"
+        aria-hidden="true"
+      />
+    );
+  }
+  return dir === "asc" ? (
+    <ArrowUp className="h-3.5 w-3.5 text-cerulean-deep" aria-hidden="true" />
+  ) : (
+    <ArrowDown className="h-3.5 w-3.5 text-cerulean-deep" aria-hidden="true" />
+  );
+}
+
+export function AdminEventsClient({
+  items,
+  missingAssetAlerts = [],
+}: {
+  items: EventWithStats[];
+  missingAssetAlerts?: CompletedEventMissingAssets[];
+}) {
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"all" | EventCategory>("all");
   const [format, setFormat] = useState<"all" | EventFormat>("all");
   const [status, setStatus] = useState<"all" | EventStatus>("all");
+  const [sortKey, setSortKey] = useState<SortKey>("start_at");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const filtered = useMemo(() => {
+  function handleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "title" || key === "format" || key === "status" ? "asc" : "desc");
+    }
+  }
+
+  const filteredAndSorted = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter(({ event }) => {
+    const list = items.filter(({ event }) => {
+      if (category !== "all" && event.category !== category) return false;
       if (format !== "all" && event.format !== format) return false;
       if (status !== "all" && event.status !== status) return false;
       if (q) {
-        const hay = `${event.title} ${event.slug} ${event.venue_city ?? ""}`.toLowerCase();
+        const hay =
+          `${event.title} ${event.slug} ${event.venue_city ?? ""} ${getCategoryLabel(event.category)}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [items, query, format, status]);
+
+    const factor = sortDir === "asc" ? 1 : -1;
+    return [...list].sort((a, b) => {
+      switch (sortKey) {
+        case "title":
+          return a.event.title.localeCompare(b.event.title, "id") * factor;
+        case "start_at":
+          return (
+            (new Date(a.event.start_at).getTime() -
+              new Date(b.event.start_at).getTime()) *
+            factor
+          );
+        case "format":
+          return a.event.format.localeCompare(b.event.format, "id") * factor;
+        case "status":
+          return a.event.status.localeCompare(b.event.status, "id") * factor;
+        case "ticketsSold":
+          return (a.ticketsSold - b.ticketsSold) * factor;
+        case "netRevenue":
+          return (a.netRevenue - b.netRevenue) * factor;
+        default:
+          return 0;
+      }
+    });
+  }, [items, query, category, format, status, sortKey, sortDir]);
+
+  const missingIds = useMemo(
+    () => new Set(missingAssetAlerts.map((a) => a.eventId)),
+    [missingAssetAlerts],
+  );
 
   return (
     <div className="space-y-6">
@@ -80,22 +167,61 @@ export function AdminEventsClient({ items }: { items: EventWithStats[] }) {
             Kelola event
           </h1>
           <p className="mt-1 text-sm text-slate-body">
-            Buat, ubah, publikasikan, unggah materi PDF, tempel link rekaman, dan terbitkan sertifikat event.
+            Buat, ubah, publikasikan, unggah materi PDF, tempel link rekaman, dan terbitkan sertifikat event. Event yang sudah lewat waktunya otomatis berubah menjadi Selesai.
           </p>
         </div>
 
         <Link
           href="/admin/events/new"
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-sm bg-vibrant-tangerine px-4 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-vibrant-tangerine px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
         >
           <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
           <span>Buat event baru</span>
         </Link>
       </div>
 
+      {/* Auto-completed events missing assets notification */}
+      {missingAssetAlerts.length > 0 ? (
+        <section
+          aria-label="Pengingat kelengkapan event selesai"
+          className="rounded-lg border border-vibrant-tangerine/35 bg-[#fff8f4] p-4"
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircle
+              className="mt-0.5 h-5 w-5 shrink-0 text-tangerine-deep"
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div>
+                <p className="text-sm font-bold text-charcoal-ink">
+                  {missingAssetAlerts.length} event sudah selesai — silakan isi rekaman sesi dan materi lain yang belum masuk
+                </p>
+                <p className="mt-0.5 text-xs text-slate-body">
+                  Status event yang tanggal dan waktunya sudah lewat otomatis berubah menjadi Selesai. Lengkapi rekaman, prompt, atau materi PDF supaya peserta bisa langsung mengaksesnya.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {missingAssetAlerts.map((item) => (
+                  <Link
+                    key={item.eventId}
+                    href={`/admin/events/${item.eventId}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-vibrant-tangerine/35 bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:border-tangerine-deep hover:text-tangerine-deep"
+                  >
+                    <span className="max-w-[220px] truncate">{item.title}</span>
+                    <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[11px] font-medium text-tangerine-deep">
+                      Belum ada: {item.missing.join(", ")}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Filter Toolbar */}
-      <div className="grid gap-4 rounded-lg border border-[#e6e3db] bg-pure-white p-4 sm:grid-cols-12">
-        <div className="relative sm:col-span-6">
+      <div className="grid gap-3 rounded-lg border border-[#e6e3db] bg-pure-white p-4 sm:grid-cols-12">
+        <div className="relative sm:col-span-4">
           <label htmlFor="admin-event-search" className="sr-only">
             Cari event
           </label>
@@ -115,6 +241,15 @@ export function AdminEventsClient({ items }: { items: EventWithStats[] }) {
 
         <div className="sm:col-span-3">
           <CustomSelect
+            id="admin-event-category"
+            value={category}
+            options={CATEGORY_OPTIONS}
+            onChange={setCategory}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <CustomSelect
             id="admin-event-format"
             value={format}
             options={FORMAT_OPTIONS}
@@ -132,25 +267,134 @@ export function AdminEventsClient({ items }: { items: EventWithStats[] }) {
         </div>
       </div>
 
+      <p className="tabular-nums text-sm text-slate-body">
+        Menampilkan {filteredAndSorted.length} dari {items.length} event. Klik judul kolom tabel untuk mengurutkan.
+      </p>
+
       {/* Events Table */}
       <div className="overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white">
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">
-              <th scope="col" className="px-5 py-3.5">
-                Event & jadwal
+              <th
+                scope="col"
+                aria-sort={
+                  sortKey === "title"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-5 py-3.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSort("title")}
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Event</span>
+                  <SortIcon active={sortKey === "title"} dir={sortDir} />
+                </button>
               </th>
-              <th scope="col" className="px-5 py-3.5">
-                Format
+              <th
+                scope="col"
+                aria-sort={
+                  sortKey === "start_at"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-5 py-3.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSort("start_at")}
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Jadwal</span>
+                  <SortIcon active={sortKey === "start_at"} dir={sortDir} />
+                </button>
               </th>
-              <th scope="col" className="px-5 py-3.5">
-                Status
+              <th
+                scope="col"
+                aria-sort={
+                  sortKey === "format"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-5 py-3.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSort("format")}
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Format</span>
+                  <SortIcon active={sortKey === "format"} dir={sortDir} />
+                </button>
               </th>
-              <th scope="col" className="px-5 py-3.5 text-right">
-                Terjual / Kuota
+              <th
+                scope="col"
+                aria-sort={
+                  sortKey === "status"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-5 py-3.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSort("status")}
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Status</span>
+                  <SortIcon active={sortKey === "status"} dir={sortDir} />
+                </button>
               </th>
-              <th scope="col" className="px-5 py-3.5 text-right">
-                Revenue bersih
+              <th
+                scope="col"
+                aria-sort={
+                  sortKey === "ticketsSold"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-5 py-3.5 text-right"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSort("ticketsSold")}
+                  className="inline-flex items-center justify-end gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Terjual / Kuota</span>
+                  <SortIcon active={sortKey === "ticketsSold"} dir={sortDir} />
+                </button>
+              </th>
+              <th
+                scope="col"
+                aria-sort={
+                  sortKey === "netRevenue"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-5 py-3.5 text-right"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSort("netRevenue")}
+                  className="inline-flex items-center justify-end gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                >
+                  <span>Revenue bersih</span>
+                  <SortIcon active={sortKey === "netRevenue"} dir={sortDir} />
+                </button>
               </th>
               <th scope="col" className="px-5 py-3.5 text-right">
                 Aksi
@@ -158,90 +402,116 @@ export function AdminEventsClient({ items }: { items: EventWithStats[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-whisper-border">
-            {filtered.map(({ event, ticketsSold, totalQuota, netRevenue }) => {
-              const badge = STATUS_BADGE[event.status];
-              const isOnline = event.format === "online";
-              return (
-                <tr key={event.id} className="hover:bg-[#fcfbf9]">
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3.5">
-                      <Link
-                        href={`/admin/events/${event.id}`}
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        className="relative h-10 w-[72px] shrink-0 overflow-hidden rounded-md border border-[#e3e0d8] bg-soft-mist/40"
-                      >
-                        <Image
-                          src={getEventBannerUrl(event)}
-                          alt={event.title}
-                          fill
-                          sizes="72px"
-                          className="object-cover"
-                        />
-                      </Link>
-                      <div className="min-w-0">
-                        <Link
-                          href={`/admin/events/${event.id}`}
-                          className="block font-semibold text-charcoal-ink hover:text-cerulean-deep"
-                        >
-                          {event.title}
-                        </Link>
-                        <span className="mt-0.5 block text-xs text-slate-body">
-                          {getCategoryLabel(event.category)} ·{" "}
-                          {formatEventDate(event.start_at)}
+            {filteredAndSorted.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="px-5 py-10 text-center text-sm text-slate-body"
+                >
+                  Belum ada event yang cocok dengan filter kamu.
+                </td>
+              </tr>
+            ) : (
+              filteredAndSorted.map(
+                ({ event, ticketsSold, totalQuota, netRevenue }) => {
+                  const badge = STATUS_BADGE[event.status];
+                  const isOnline = event.format === "online";
+                  const needsAssets = missingIds.has(event.id);
+                  return (
+                    <tr key={event.id} className="hover:bg-[#fcfbf9]">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3.5">
+                          <Link
+                            href={`/admin/events/${event.id}`}
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            className="relative h-10 w-[72px] shrink-0 overflow-hidden rounded-md border border-[#e3e0d8] bg-soft-mist/40"
+                          >
+                            <Image
+                              src={getEventBannerUrl(event)}
+                              alt={event.title}
+                              fill
+                              sizes="72px"
+                              className="object-cover"
+                            />
+                          </Link>
+                          <div className="min-w-0">
+                            <Link
+                              href={`/admin/events/${event.id}`}
+                              className="block font-semibold text-charcoal-ink hover:text-cerulean-deep"
+                            >
+                              {event.title}
+                            </Link>
+                            <span className="mt-0.5 block text-xs text-slate-body">
+                              {getCategoryLabel(event.category)}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-xs text-slate-body whitespace-nowrap">
+                        {formatEventDate(event.start_at)}
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-ink">
+                          <span
+                            aria-hidden="true"
+                            className={`h-2 w-2 rounded-full ${
+                              isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                            }`}
+                          />
+                          {isOnline
+                            ? "Online"
+                            : `Offline (${event.venue_city ?? "-"})`}
                         </span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-5 py-4">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-ink">
-                      <span
-                        aria-hidden="true"
-                        className={`h-2 w-2 rounded-full ${
-                          isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
-                        }`}
-                      />
-                      {isOnline
-                        ? "Online"
-                        : `Offline (${event.venue_city ?? "-"})`}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}
-                    >
-                      {badge.label}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-right tabular-nums text-charcoal-ink">
-                    {ticketsSold} / {totalQuota}
-                  </td>
-                  <td className="px-5 py-4 text-right tabular-nums font-semibold text-charcoal-ink">
-                    {formatCurrencyIdr(netRevenue)}
-                  </td>
-                  <td className="px-5 py-4 text-right">
-                    <div className="inline-flex items-center gap-3">
-                      <Link
-                        href={`/admin/events/${event.id}`}
-                        className="text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
-                      >
-                        Kelola
-                      </Link>
-                      {event.status === "published" ? (
-                        <Link
-                          href={`/events/${event.slug}`}
-                          target="_blank"
-                          aria-label={`Lihat halaman publik ${event.title}`}
-                          className="text-slate-body hover:text-charcoal-ink"
-                        >
-                          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex flex-col items-start gap-1">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}
+                          >
+                            {badge.label}
+                          </span>
+                          {needsAssets ? (
+                            <span className="text-[11px] font-medium text-tangerine-deep">
+                              Perlu lengkapi materi/rekaman
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums text-charcoal-ink">
+                        {ticketsSold} / {totalQuota}
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums font-semibold text-charcoal-ink">
+                        {formatCurrencyIdr(netRevenue)}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex items-center gap-3">
+                          <Link
+                            href={`/admin/events/${event.id}`}
+                            className="text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
+                          >
+                            Kelola
+                          </Link>
+                          {event.status === "published" ? (
+                            <Link
+                              href={`/events/${event.slug}`}
+                              target="_blank"
+                              aria-label={`Lihat halaman publik ${event.title}`}
+                              className="text-slate-body hover:text-charcoal-ink"
+                            >
+                              <ExternalLink
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                },
+              )
+            )}
           </tbody>
         </table>
       </div>
