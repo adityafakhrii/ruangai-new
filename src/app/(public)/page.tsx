@@ -702,7 +702,7 @@ export default async function HomePage() {
               </div>
 
               <div
-                className="relative mt-7 overflow-hidden py-2"
+                className="relative mt-5 overflow-hidden py-6"
                 style={{
                   maskImage:
                     "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",
@@ -810,7 +810,7 @@ export default async function HomePage() {
                         <article
                           key={`${item.name}-${idx}`}
                           aria-hidden={idx >= testimonials.length}
-                          className="flex w-[320px] shrink-0 flex-col justify-between rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 hover:border-cerulean-sky/60 hover:bg-pure-white hover:shadow-[0_14px_32px_rgba(45,110,142,0.08)] sm:w-[360px]"
+                          className="relative flex w-[320px] shrink-0 flex-col justify-between rounded-[20px] border border-[#e7e5de] bg-warm-alabaster/60 p-6 transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:z-20 hover:scale-[1.04] hover:border-cerulean-deep/55 hover:bg-pure-white hover:shadow-[0_18px_40px_rgba(45,110,142,0.14)] sm:w-[360px]"
                         >
                           <div>
                             <div
