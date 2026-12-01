@@ -43,15 +43,21 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
 
     if (!isSupabaseConfigured()) {
-      const targetDir = path.join(
-        process.cwd(),
-        "public",
-        "uploads",
-        "events",
-      );
-      await mkdir(targetDir, { recursive: true });
-      await writeFile(path.join(targetDir, fileName), buffer);
-      return NextResponse.json({ url: `/uploads/events/${fileName}` });
+      try {
+        const targetDir = path.join(
+          process.cwd(),
+          "public",
+          "uploads",
+          "events",
+        );
+        await mkdir(targetDir, { recursive: true });
+        await writeFile(path.join(targetDir, fileName), buffer);
+        return NextResponse.json({ url: `/uploads/events/${fileName}` });
+      } catch {
+        const mime = file.type || "image/webp";
+        const dataUrl = `data:${mime};base64,${buffer.toString("base64")}`;
+        return NextResponse.json({ url: dataUrl });
+      }
     }
 
     const supabase = await createClient();
