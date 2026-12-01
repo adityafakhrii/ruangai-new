@@ -69,7 +69,7 @@ export function ParticipantEventsBoard({
     visibleRegs.length === 0 && (!showPending || pendingOrders.length === 0);
 
   return (
-    <section className="mt-8">
+    <section className="mt-5">
       <div
         role="tablist"
         aria-label="Filter status event saya"
@@ -84,9 +84,9 @@ export function ParticipantEventsBoard({
               role="tab"
               aria-selected={selected}
               onClick={() => setTab(item.id)}
-              className={`relative flex-none cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-150 sm:rounded-none sm:px-4 sm:py-3 sm:text-sm ${
+              className={`relative flex-none cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-150 sm:rounded-none sm:px-4 sm:py-2.5 sm:text-[15px] ${
                 selected
-                  ? "bg-cerulean-deep text-pure-white sm:bg-transparent sm:text-cerulean-deep sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:border-b-2 sm:after:border-cerulean-deep"
+                  ? "bg-cerulean-deep text-pure-white sm:bg-transparent sm:text-cerulean-deep sm:font-semibold sm:after:absolute sm:after:inset-x-0 sm:after:bottom-0 sm:after:border-b-2 sm:after:border-cerulean-deep"
                   : "border border-[#e6e3db] bg-pure-white text-slate-body hover:text-charcoal-ink sm:border-0 sm:bg-transparent"
               }`}
             >
@@ -105,9 +105,9 @@ export function ParticipantEventsBoard({
         })}
       </div>
 
-      <div className="mt-5 space-y-5">
+      <div className="mt-4 space-y-4">
         {showPending && pendingOrders.length > 0 ? (
-          <div className="divide-y divide-whisper-border rounded-lg border border-[#e6e3db] bg-pure-white">
+          <div className="divide-y divide-whisper-border rounded-xl border border-status-warning/35 bg-[#fffcf8] shadow-[0_6px_20px_rgba(249,110,43,0.06)]">
             {pendingOrders.map(({ order, event, tier }) => (
               <div
                 key={order.id}
@@ -163,7 +163,7 @@ export function ParticipantEventsBoard({
         ) : null}
 
         {visibleRegs.length > 0 ? (
-          <div className="divide-y divide-whisper-border rounded-lg border border-[#e6e3db] bg-pure-white">
+          <div className="divide-y divide-whisper-border rounded-xl border border-[#dcdad2] bg-pure-white shadow-[0_6px_20px_rgba(34,44,52,0.05)]">
             {visibleRegs.map(({ registration, event, tier, hasCertificate }) => {
               const isOnline = event.format === "online";
               return (

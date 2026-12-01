@@ -75,8 +75,8 @@ export default async function ParticipantDashboardPage() {
         </Link>
       </div>
 
-      {/* Stat Strip */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Compact Stat Strip */}
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           {
             label: "Event terdaftar",
@@ -103,13 +103,19 @@ export default async function ParticipantDashboardPage() {
           return (
             <div
               key={item.label}
-              className="rounded-md border border-[#e6e3db] bg-pure-white p-5"
+              className="flex items-center justify-between gap-2.5 rounded-xl border border-[#e6e3db] bg-pure-white px-4 py-2.5"
             >
-              <div className="flex items-center justify-between text-slate-body">
-                <span className="text-xs font-medium">{item.label}</span>
-                <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <div className="flex min-w-0 items-center gap-2 text-slate-body">
+                <Icon
+                  className="h-4 w-4 shrink-0 text-cerulean-deep"
+                  strokeWidth={1.85}
+                  aria-hidden="true"
+                />
+                <span className="truncate text-[13.5px] font-medium text-charcoal-ink sm:text-sm">
+                  {item.label}
+                </span>
               </div>
-              <p className="mt-2.5 text-2xl font-bold tabular-nums text-charcoal-ink">
+              <p className="shrink-0 text-lg font-bold tabular-nums text-charcoal-ink sm:text-xl">
                 {item.value}
               </p>
             </div>
