@@ -719,9 +719,10 @@ export default async function HomePage() {
               data-reveal="banner"
               className="flex flex-col justify-between gap-6 rounded-[24px] bg-cerulean-deep p-8 text-pure-white sm:p-11 lg:flex-row lg:items-center"
             >
-              <div className="max-w-[620px]">
+              <div className="max-w-[780px]">
                 <h2 className="text-2xl font-bold leading-[1.25] tracking-[-0.02em] sm:text-[32px]">
-                  Temukan webinar, bootcamp, dan workshop yang paling dekat dengan kebutuhanmu.
+                  Mulai belajar AI lewat sesi yang paling
+                  <br className="hidden lg:inline" /> dekat dengan kebutuhan kerjamu.
                 </h2>
                 <p className="mt-3 text-[15px] leading-[1.7] text-soft-mist">
                   Lihat seluruh jadwal yang tersedia dan mulai pengalaman belajar AI praktis bersama RuangAI by CODEPOLITAN.
