@@ -35,6 +35,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: null,
     maps_url: null,
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-101-reguler",
@@ -101,6 +117,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: "Jl. Cisitu Indah VI No. 6, Dago, Coblong, Kota Bandung",
     maps_url: "https://maps.google.com/?q=CODEPOLITAN+Bandung",
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-103-early",
@@ -167,6 +199,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: null,
     maps_url: null,
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-104-gratis",
@@ -216,6 +264,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: null,
     maps_url: null,
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-107-gratis",
@@ -266,6 +330,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: null,
     maps_url: null,
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-102-reguler",
@@ -316,6 +396,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: "SCBD Lot 3-5, Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan",
     maps_url: "https://maps.google.com/?q=Pacific+Place+Jakarta",
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-105-reguler",
@@ -366,6 +462,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: "Jl. Kaliurang KM 6, Sleman, Daerah Istimewa Yogyakarta",
     maps_url: "https://maps.google.com/?q=Yogyakarta",
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-108-reguler",
@@ -415,6 +527,22 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     venue_address: null,
     maps_url: null,
     completed_at: null,
+    prompts: [
+      {
+        id: "prompt-101-1",
+        title: "Prompt Ringkasan Rapat & Tindak Lanjut",
+        notes: "Tempelkan catatan rapat mentah Anda di bagian paling bawah.",
+        prompt:
+          "Bertindaklah sebagai asisten operasional profesional. Rangkum catatan rapat berikut menjadi 3 bagian: (1) Keputusan Utama, (2) Daftar Tugas beserta Penanggung Jawab dan Tenggat Waktu dalam bentuk tabel, dan (3) Pertanyaan Terbuka yang perlu dikonfirmasi ulang. Gunakan Bahasa Indonesia yang ringkas dan jelas.\n\nCatatan rapat:\n[TEMPEL CATATAN RAPAT DI SINI]",
+      },
+      {
+        id: "prompt-101-2",
+        title: "Prompt Penyusunan Draf Email & Proposal",
+        notes: "Ubah isi dalam tanda kurung siku sesuai kebutuhan Anda.",
+        prompt:
+          "Bantu saya menulis email penawaran kerja sama yang sopan, hangat, dan mudah dipahami untuk [NAMA PENERIMA / PERUSAHAAN]. Fokuskan manfaat utama pada [KEUNGGULAN PRODUK / JASA ANDA], sertakan ajakan diskusi singkat selama 15 menit minggu ini, dan buat panjangnya maksimal 150 kata.",
+      },
+    ],
     tiers: [
       {
         id: "tier-106-gratis",

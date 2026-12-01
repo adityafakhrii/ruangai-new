@@ -37,6 +37,13 @@ const TierSchema = z.object({
   is_popular: z.boolean().default(false),
 });
 
+const PromptItemSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(1, "Judul prompt wajib diisi."),
+  prompt: z.string().trim().min(1, "Isi prompt wajib diisi."),
+  notes: z.string().trim().optional(),
+});
+
 const SaveEventSchema = z.object({
   id: z.string().optional(),
   title: z.string().trim().min(4, "Judul event minimal 4 karakter."),
@@ -65,6 +72,7 @@ const SaveEventSchema = z.object({
   maps_url: z.string().trim().optional(),
   certificate_signer_name: z.string().trim().optional(),
   certificate_signer_role: z.string().trim().optional(),
+  prompts: z.array(PromptItemSchema).default([]),
   tiers: z.array(TierSchema).min(1, "Minimal harus ada 1 paket tiket."),
 });
 
@@ -171,6 +179,7 @@ export async function saveEventAction(
         data.status === "completed"
           ? existingRecord?.completed_at ?? new Date().toISOString()
           : null,
+      prompts: data.prompts,
       tiers: normalizedTiers,
     };
 
@@ -215,6 +224,7 @@ export async function saveEventAction(
         data.certificate_signer_name || "Tim RuangAI by CODEPOLITAN",
       certificate_signer_role:
         data.certificate_signer_role || "Program Director",
+      prompts: data.prompts,
     };
 
     let eventId = data.id;

@@ -172,7 +172,7 @@ export function ProfileForm({
           <p id="cert-name-hint" className="mt-1 text-xs text-slate-body">
             {certificateNameLocked
               ? "Nama sertifikat sudah dikunci permanen karena Anda sudah pernah menerbitkan sertifikat pertama. Informasi kontak dan profesi di bawah tetap dapat diperbarui."
-              : "Nama ini otomatis dicetak pada sertifikat PDF. Anda masih dapat mengubahnya sebelum menerbitkan sertifikat pertama."}
+              : "Nama sertifikat hanya dapat diubah satu kali sebelum Anda mengklaim sertifikat pertama."}
           </p>
           <input
             id="certificate-name"

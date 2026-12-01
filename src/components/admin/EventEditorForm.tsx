@@ -13,6 +13,7 @@ import {
   PlayCircle,
   Plus,
   RotateCcw,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import type {
   EventCategory,
   EventFormat,
   EventMaterialRecord,
+  EventPromptItem,
   EventRecordingRecord,
   EventStatus,
 } from "@/types/database";
@@ -89,6 +91,7 @@ interface TierDraft {
   benefitsText: string;
   includes_materials: boolean;
   includes_recording: boolean;
+  is_popular?: boolean;
 }
 
 interface EventEditorFormProps {
@@ -171,6 +174,7 @@ export function EventEditorForm({
         benefitsText: (t.benefits ?? []).join("\n"),
         includes_materials: t.includes_materials,
         includes_recording: t.includes_recording,
+        is_popular: t.is_popular,
       }));
     }
     return [
@@ -182,9 +186,37 @@ export function EventEditorForm({
           "Akses sesi live interaktif\nMateri PDF lengkap\nRekaman video sesi\nSertifikat partisipasi digital",
         includes_materials: true,
         includes_recording: true,
+        is_popular: false,
       },
     ];
   });
+
+  // Practice Prompts
+  const [prompts, setPrompts] = useState<EventPromptItem[]>(
+    () => initialEvent?.prompts ?? [],
+  );
+
+  function addPrompt() {
+    setPrompts((prev) => [
+      ...prev,
+      {
+        id: `prompt-${Date.now()}-${prev.length + 1}`,
+        title: "",
+        prompt: "",
+        notes: "",
+      },
+    ]);
+  }
+
+  function updatePrompt(index: number, patch: Partial<EventPromptItem>) {
+    setPrompts((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, ...patch } : item)),
+    );
+  }
+
+  function removePrompt(index: number) {
+    setPrompts((prev) => prev.filter((_, i) => i !== index));
+  }
 
   // Materials & Recordings (edit mode)
   const [recTitle, setRecTitle] = useState("");
@@ -316,7 +348,16 @@ export function EventEditorForm({
             .filter(Boolean),
           includes_materials: t.includes_materials,
           includes_recording: t.includes_recording,
+          is_popular: Boolean(t.is_popular),
         })),
+        prompts: prompts
+          .map((p) => ({
+            id: p.id,
+            title: p.title.trim(),
+            prompt: p.prompt.trim(),
+            notes: p.notes?.trim() || undefined,
+          }))
+          .filter((p) => p.title && p.prompt),
       });
 
       if (res.error) {
@@ -990,11 +1031,120 @@ export function EventEditorForm({
             ))}
           </div>
 
+          <div className="mt-6 border-t border-whisper-border pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
+                  <Sparkles className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
+                  <span>Prompt Praktik Peserta</span>
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-body">
+                  Prompt di sini langsung tampil pada tab Prompt di ruang event peserta agar mudah disalin.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addPrompt}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tambah prompt</span>
+              </button>
+            </div>
+
+            {prompts.length > 0 ? (
+              <div className="mt-4 space-y-4">
+                {prompts.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-[#e6e3db] bg-warm-alabaster/40 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs font-semibold text-cerulean-deep">
+                        Prompt #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removePrompt(idx)}
+                        className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-status-danger hover:underline"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor={`prompt-title-${idx}`}
+                          className="block text-xs font-medium text-slate-body"
+                        >
+                          Judul prompt
+                        </label>
+                        <input
+                          id={`prompt-title-${idx}`}
+                          type="text"
+                          value={item.title}
+                          onChange={(e) =>
+                            updatePrompt(idx, { title: e.target.value })
+                          }
+                          placeholder="Contoh: Prompt Riset Pasar UMKM"
+                          className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`prompt-notes-${idx}`}
+                          className="block text-xs font-medium text-slate-body"
+                        >
+                          Catatan singkat (opsional)
+                        </label>
+                        <input
+                          id={`prompt-notes-${idx}`}
+                          type="text"
+                          value={item.notes ?? ""}
+                          onChange={(e) =>
+                            updatePrompt(idx, { notes: e.target.value })
+                          }
+                          placeholder="Contoh: Ganti teks dalam kurung sesuai produk Anda"
+                          className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3">
+                      <label
+                        htmlFor={`prompt-body-${idx}`}
+                        className="block text-xs font-medium text-slate-body"
+                      >
+                        Isi prompt siap salin
+                      </label>
+                      <textarea
+                        id={`prompt-body-${idx}`}
+                        rows={4}
+                        value={item.prompt}
+                        onChange={(e) =>
+                          updatePrompt(idx, { prompt: e.target.value })
+                        }
+                        placeholder="Tuliskan prompt lengkap yang dapat langsung dicopy peserta..."
+                        className="mt-1 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3 font-mono text-xs leading-relaxed text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 rounded-lg border border-dashed border-[#dcdad2] px-4 py-3 text-xs text-slate-body">
+                Belum ada prompt ditambahkan. Klik Tambah prompt jika ingin membagikan template prompt ke peserta.
+              </p>
+            )}
+          </div>
+
           <div className="mt-6 flex items-center gap-3">
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex h-11 items-center justify-center rounded-sm bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
             >
               {isSaving
                 ? "Menyimpan..."

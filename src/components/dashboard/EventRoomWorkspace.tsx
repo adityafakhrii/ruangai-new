@@ -15,6 +15,7 @@ import {
   Lock,
   MapPin,
   PlayCircle,
+  Sparkles,
   Star,
   Ticket,
   Video,
@@ -37,12 +38,13 @@ import type {
   EventRoomData,
 } from "@/types/database";
 
-type RoomTabId = "access" | "materials" | "recordings" | "certificate";
+type RoomTabId = "access" | "materials" | "recordings" | "prompts" | "certificate";
 
 const ROOM_TABS: Array<{ id: RoomTabId; label: string }> = [
   { id: "access", label: "Akses & tiket" },
   { id: "materials", label: "Materi PDF" },
   { id: "recordings", label: "Rekaman video" },
+  { id: "prompts", label: "Prompt" },
   { id: "certificate", label: "Sertifikat" },
 ];
 
@@ -98,6 +100,7 @@ export function EventRoomWorkspace({
     Boolean(room.certificateNameLocked),
   );
   const [confirmNameOpen, setConfirmNameOpen] = useState(false);
+  const [nameConfirmedChecked, setNameConfirmedChecked] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [certError, setCertError] = useState<string | null>(null);
   const [isUnlocking, startUnlock] = useTransition();
@@ -215,6 +218,7 @@ export function EventRoomWorkspace({
     }
 
     if (!nameLocked) {
+      setNameConfirmedChecked(false);
       setConfirmNameOpen(true);
       return;
     }
@@ -642,7 +646,88 @@ export function EventRoomWorkspace({
         </div>
       </div>
 
-      {/* Tab 4: Participation Certificate (Gated by Short Star Feedback) */}
+      {/* Tab 4: Practice Prompts (from Admin Event Editor) */}
+      <div
+        role="tabpanel"
+        aria-labelledby="room-tab-prompts"
+        hidden={activeTab !== "prompts"}
+      >
+        <div className="pt-6">
+          {room.event.prompts && room.event.prompts.length > 0 ? (
+            <div className="space-y-4">
+              {room.event.prompts.map((item) => {
+                const copyId = `prompt-${item.id}`;
+                const isCopied = copiedKey === copyId;
+                return (
+                  <article
+                    key={item.id}
+                    className="rounded-xl border border-[#e6e3db] bg-pure-white p-5 sm:p-6"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="flex items-center gap-2 text-base font-bold text-charcoal-ink">
+                          <Sparkles
+                            className="h-4 w-4 shrink-0 text-cerulean-deep"
+                            aria-hidden="true"
+                          />
+                          <span>{item.title}</span>
+                        </h2>
+                        {item.notes ? (
+                          <p className="mt-1 text-xs text-slate-body">
+                            {item.notes}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(copyId, item.prompt)}
+                        className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                          isCopied
+                            ? "bg-status-success-bg text-status-success"
+                            : "bg-cerulean-deep text-pure-white hover:bg-charcoal-ink"
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Tersalin!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Salin prompt</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-xl border border-[#e6e3db] bg-warm-alabaster p-4 font-mono text-[13.5px] leading-relaxed text-charcoal-ink">
+                      {item.prompt}
+                    </pre>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[#e6e3db] bg-pure-white p-8 text-center">
+              <Sparkles
+                className="mx-auto h-6 w-6 text-cerulean-deep"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <h2 className="mt-3 text-base font-semibold text-charcoal-ink">
+                Belum ada prompt untuk sesi ini
+              </h2>
+              <p className="mt-1 text-sm text-slate-body">
+                Prompt praktik akan tampil di sini setelah ditambahkan oleh admin RuangAI.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tab 5: Participation Certificate (Gated by Short Star Feedback) */}
       <div
         role="tabpanel"
         aria-labelledby="room-tab-certificate"
@@ -995,12 +1080,12 @@ export function EventRoomWorkspace({
             id="cert-name-confirm-title"
             className="mt-4 text-center text-xl font-bold tracking-tight text-charcoal-ink"
           >
-            Pastikan nama sertifikat sudah sesuai
+            Cek nama sertifikat Anda dulu
           </h2>
 
           <div className="mt-4 rounded-xl border border-[#e6e3db] bg-warm-alabaster px-4 py-3.5 text-center">
             <p className="text-xs font-medium text-slate-body">
-              Nama yang akan tercetak:
+              Nama yang akan tercetak di sertifikat:
             </p>
             <p className="mt-1 text-lg font-bold text-charcoal-ink">
               {room.recipientName}
@@ -1008,8 +1093,24 @@ export function EventRoomWorkspace({
           </div>
 
           <p className="mt-4 text-center text-sm leading-relaxed text-slate-body">
-            Setelah sertifikat pertama Anda dibuat, nama di atas akan dikunci permanen dan tidak bisa diubah lagi untuk event ini maupun event berikutnya.
+            Nama sertifikat hanya bisa diubah satu kali sebelum klaim sertifikat pertama. Setelah diklaim, nama ini dikunci permanen dan tidak bisa diubah lagi untuk event berikutnya.
           </p>
+
+          <label
+            htmlFor="cert-name-confirm-checkbox"
+            className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#e3e0d8] bg-warm-alabaster/60 px-3.5 py-3 text-xs leading-relaxed text-charcoal-ink"
+          >
+            <input
+              id="cert-name-confirm-checkbox"
+              type="checkbox"
+              checked={nameConfirmedChecked}
+              onChange={(e) => setNameConfirmedChecked(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-cerulean-deep"
+            />
+            <span>
+              Saya sudah mengecek ejaan nama di atas dan memahami bahwa nama sertifikat hanya dapat diubah satu kali.
+            </span>
+          </label>
 
           <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
             <Link
@@ -1021,13 +1122,13 @@ export function EventRoomWorkspace({
             </Link>
             <button
               type="button"
-              disabled={isSubmittingFeedback}
+              disabled={!nameConfirmedChecked || isSubmittingFeedback}
               onClick={executeSubmitFeedback}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:opacity-70"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep disabled:cursor-not-allowed disabled:opacity-55"
             >
               {isSubmittingFeedback
                 ? "Memproses..."
-                : "Ya, nama sesuai & buat sertifikat"}
+                : "Ya, nama sesuai & klaim sertifikat"}
             </button>
           </div>
         </div>

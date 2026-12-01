@@ -35,6 +35,13 @@ export interface EventTier {
   sort_order: number;
 }
 
+export interface EventPromptItem {
+  id: string;
+  title: string;
+  prompt: string;
+  notes?: string;
+}
+
 export interface EventRecord {
   id: string;
   slug: string;
@@ -58,6 +65,7 @@ export interface EventRecord {
   venue_address: string | null;
   maps_url: string | null;
   completed_at: string | null;
+  prompts?: EventPromptItem[];
   tiers?: EventTier[];
 }
 
