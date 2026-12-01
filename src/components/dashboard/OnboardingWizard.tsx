@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { completeOnboardingAction } from "@/app/actions/participant";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import { CustomRadioDot } from "@/components/ui/CustomControls";
 import type { DemoProfile } from "@/lib/demo-store";
 import {
   AI_SURVEY_QUESTIONS,
@@ -416,8 +417,7 @@ export function OnboardingWizard({
                         : "border-[#e3e0d8] bg-pure-white text-charcoal-ink hover:border-cerulean-sky hover:bg-warm-alabaster/40"
                     }`}
                   >
-                    <input
-                      type="radio"
+                    <CustomRadioDot
                       name={`survey-${activeQuestion.id}`}
                       value={opt}
                       checked={checked}
@@ -428,7 +428,6 @@ export function OnboardingWizard({
                         }));
                         if (error) setError(null);
                       }}
-                      className="h-4 w-4 shrink-0 accent-cerulean-deep"
                     />
                     <span className="min-w-0 break-words">{opt}</span>
                   </label>
@@ -444,8 +443,7 @@ export function OnboardingWizard({
                 }`}
               >
                 <label className="flex cursor-pointer items-center gap-3.5 text-[15px] leading-snug text-charcoal-ink sm:text-base">
-                  <input
-                    type="radio"
+                  <CustomRadioDot
                     name={`survey-${activeQuestion.id}`}
                     value={OTHER_OPTION_VALUE}
                     checked={
@@ -458,7 +456,6 @@ export function OnboardingWizard({
                       }));
                       if (error) setError(null);
                     }}
-                    className="h-4 w-4 shrink-0 accent-cerulean-deep"
                   />
                   <span
                     className={

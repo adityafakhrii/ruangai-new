@@ -25,6 +25,7 @@ import {
   unlockDemoCertificateAction,
 } from "@/app/actions/participant";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import { CustomCheckbox } from "@/components/ui/CustomControls";
 import { formatEventDate, formatEventTime } from "@/lib/format";
 import {
   NEXT_TOPIC_OPTIONS,
@@ -1095,12 +1096,11 @@ export function EventRoomWorkspace({
             htmlFor="cert-name-confirm-checkbox"
             className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#e3e0d8] bg-warm-alabaster/60 px-3.5 py-3 text-xs leading-relaxed text-charcoal-ink"
           >
-            <input
+            <CustomCheckbox
               id="cert-name-confirm-checkbox"
-              type="checkbox"
               checked={nameConfirmedChecked}
-              onChange={(e) => setNameConfirmedChecked(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-cerulean-deep"
+              onChange={setNameConfirmedChecked}
+              className="mt-0.5"
             />
             <span>
               Saya sudah mengecek ejaan nama di atas dan memahami bahwa nama sertifikat hanya dapat diubah satu kali.

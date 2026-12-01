@@ -28,6 +28,7 @@ import {
 } from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { CustomDateTimeInput } from "@/components/ui/CustomDateTimeInput";
+import { CustomCheckbox } from "@/components/ui/CustomControls";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import { formatThousandsId, parseThousandsId } from "@/lib/format";
 import {
@@ -319,6 +320,7 @@ export function EventEditorForm({
   const [recDuration, setRecDuration] = useState("");
   const [matTitle, setMatTitle] = useState("");
   const [matDesc, setMatDesc] = useState("");
+  const [matFileName, setMatFileName] = useState<string | null>(null);
 
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -543,6 +545,7 @@ export function EventEditorForm({
       }
       setMatTitle("");
       setMatDesc("");
+      setMatFileName(null);
       setAssetMessage("Materi PDF berhasil ditambahkan.");
       router.refresh();
     });
@@ -1197,38 +1200,33 @@ export function EventEditorForm({
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#e8e5dd] pt-3">
                   <div className="flex flex-wrap gap-5 text-xs font-medium text-charcoal-ink">
-                    <label className="inline-flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                    <label className="inline-flex cursor-pointer items-center gap-2">
+                      <CustomCheckbox
                         checked={tier.includes_materials}
-                        onChange={(e) =>
+                        onChange={(checked) =>
                           updateTier(idx, {
-                            includes_materials: e.target.checked,
+                            includes_materials: checked,
                           })
                         }
-                        className="h-4 w-4 rounded accent-cerulean-deep"
                       />
                       <span>Akses tab materi PDF</span>
                     </label>
-                    <label className="inline-flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                    <label className="inline-flex cursor-pointer items-center gap-2">
+                      <CustomCheckbox
                         checked={tier.includes_recording}
-                        onChange={(e) =>
+                        onChange={(checked) =>
                           updateTier(idx, {
-                            includes_recording: e.target.checked,
+                            includes_recording: checked,
                           })
                         }
-                        className="h-4 w-4 rounded accent-cerulean-deep"
                       />
                       <span>Akses tab rekaman video</span>
                     </label>
-                    <label className="inline-flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                    <label className="inline-flex cursor-pointer items-center gap-2">
+                      <CustomCheckbox
+                        tone="tangerine"
                         checked={Boolean((tier as { is_popular?: boolean }).is_popular)}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
+                        onChange={(checked) => {
                           setTiers((prev) =>
                             prev.map((item, i) => ({
                               ...item,
@@ -1236,7 +1234,6 @@ export function EventEditorForm({
                             })),
                           );
                         }}
-                        className="h-4 w-4 rounded accent-vibrant-tangerine"
                       />
                       <span className="text-tangerine-deep">
                         Tandai Paling Diminati
@@ -1471,24 +1468,37 @@ export function EventEditorForm({
                 />
               </div>
               <div>
-                <label
-                  htmlFor="mat-file"
-                  className="block text-xs font-medium text-slate-body"
-                >
+                <span className="block text-xs font-medium text-slate-body">
                   File PDF (bucket privat Supabase)
-                </label>
-                <input
-                  id="mat-file"
-                  name="file"
-                  type="file"
-                  accept="application/pdf"
-                  className="mt-1 block w-full text-xs text-slate-body file:mr-3 file:cursor-pointer file:rounded-sm file:border-0 file:bg-soft-mist file:px-3 file:py-2 file:text-xs file:font-semibold file:text-cerulean-deep hover:file:bg-cerulean-sky/40"
-                />
+                </span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+                  <label
+                    htmlFor="mat-file"
+                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#dce6ec] bg-soft-mist/60 px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist"
+                  >
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Pilih file PDF</span>
+                    <input
+                      id="mat-file"
+                      name="file"
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        setMatFileName(file ? file.name : null);
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                  <span className="max-w-[220px] truncate text-xs text-slate-body">
+                    {matFileName ?? "Belum ada file dipilih"}
+                  </span>
+                </div>
               </div>
               <button
                 type="submit"
                 disabled={isAssetBusy}
-                className="inline-flex h-10 items-center gap-1.5 rounded-sm bg-cerulean-deep px-4 text-xs font-semibold text-pure-white hover:bg-charcoal-ink disabled:opacity-70"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-cerulean-deep px-5 text-xs font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Tambah materi PDF</span>

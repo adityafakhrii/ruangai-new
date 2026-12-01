@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { ArrowRight, CheckCircle2, Megaphone } from "lucide-react";
 import { savePromoBannerAction } from "@/app/actions/admin";
+import { CustomSwitch } from "@/components/ui/CustomControls";
 import type { PromoBannerConfig } from "@/lib/promo-banner";
 
 export function PromoBannerForm({
@@ -56,15 +57,13 @@ export function PromoBannerForm({
           </div>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-charcoal-ink">
-          <input
-            type="checkbox"
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-charcoal-ink">
+          <CustomSwitch
             checked={enabled}
-            onChange={(e) => {
-              setEnabled(e.target.checked);
+            onChange={(checked) => {
+              setEnabled(checked);
               if (saved) setSaved(false);
             }}
-            className="h-4 w-4 rounded accent-cerulean-deep"
           />
           <span>Aktifkan banner</span>
         </label>

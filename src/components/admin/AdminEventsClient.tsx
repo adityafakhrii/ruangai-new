@@ -10,13 +10,16 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
-  ChevronDown,
   ExternalLink,
   Plus,
   Search,
 } from "lucide-react";
 import { updateEventStatusAction } from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
+import {
+  CustomStatusSelect,
+  type PillSelectOption,
+} from "@/components/ui/CustomControls";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import {
   formatCurrencyIdr,
@@ -80,11 +83,35 @@ const STATUS_BADGE: Record<EventStatus, { label: string; cls: string }> = {
   },
 };
 
-const ROW_STATUS_CHOICES: Array<{ value: EventStatus; label: string }> = [
-  { value: "published", label: "Published" },
-  { value: "draft", label: "Draft" },
-  { value: "completed", label: "Selesai" },
-  { value: "archived", label: "Diarsipkan" },
+const ROW_STATUS_OPTIONS: Array<PillSelectOption<EventStatus>> = [
+  {
+    value: "published",
+    label: "Published",
+    dotClassName: "bg-status-success",
+    triggerClassName:
+      "bg-status-success-bg text-status-success border-status-success/25 hover:border-status-success/45",
+  },
+  {
+    value: "draft",
+    label: "Draft",
+    dotClassName: "bg-status-warning",
+    triggerClassName:
+      "bg-status-warning-bg text-status-warning border-status-warning/30 hover:border-status-warning/50",
+  },
+  {
+    value: "completed",
+    label: "Selesai",
+    dotClassName: "bg-cerulean-deep",
+    triggerClassName:
+      "bg-[#e7f4fa] text-cerulean-deep border-cerulean-sky/45 hover:border-cerulean-deep/50",
+  },
+  {
+    value: "archived",
+    label: "Diarsipkan",
+    dotClassName: "bg-slate-body",
+    triggerClassName:
+      "bg-[#f3f4f6] text-slate-body border-[#d9dce2] hover:border-[#b7bcc6]",
+  },
 ];
 
 function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
@@ -493,7 +520,6 @@ export function AdminEventsClient({
               filteredAndSorted.map(
                 ({ event, ticketsSold, totalQuota, netRevenue }) => {
                   const effectiveStatus = getEffectiveStatus(event);
-                  const badge = STATUS_BADGE[effectiveStatus];
                   const isOnline = event.format === "online";
                   const needsAssets =
                     effectiveStatus === "completed" && missingIds.has(event.id);
@@ -547,34 +573,15 @@ export function AdminEventsClient({
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex flex-col items-start gap-1">
-                          <div className="relative inline-flex items-center">
-                            <select
-                              aria-label={`Ubah status ${event.title}`}
-                              disabled={isBusy}
-                              value={effectiveStatus}
-                              onChange={(e) =>
-                                handleQuickStatusChange(
-                                  event,
-                                  e.target.value as EventStatus,
-                                )
-                              }
-                              className={`h-8 cursor-pointer appearance-none rounded-full border pl-3 pr-7 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-cerulean-sky/40 disabled:cursor-wait disabled:opacity-60 ${badge.cls}`}
-                            >
-                              {ROW_STATUS_CHOICES.map((opt) => (
-                                <option
-                                  key={opt.value}
-                                  value={opt.value}
-                                  className="bg-pure-white font-medium text-charcoal-ink"
-                                >
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown
-                              className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 opacity-75"
-                              aria-hidden="true"
-                            />
-                          </div>
+                          <CustomStatusSelect
+                            ariaLabel={`Ubah status ${event.title}`}
+                            disabled={isBusy}
+                            value={effectiveStatus}
+                            options={ROW_STATUS_OPTIONS}
+                            onChange={(nextStatus) =>
+                              handleQuickStatusChange(event, nextStatus)
+                            }
+                          />
                           {needsAssets ? (
                             <span className="text-[11px] font-medium text-tangerine-deep">
                               Perlu lengkapi materi/rekaman

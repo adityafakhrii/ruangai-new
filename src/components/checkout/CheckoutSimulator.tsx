@@ -17,6 +17,7 @@ import {
   settleCheckoutAction,
 } from "@/app/actions/checkout";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
+import { CustomRadioDot } from "@/components/ui/CustomControls";
 import type { SimulatedPaymentMethod } from "@/lib/payments/provider";
 import type { CheckoutOrderView, OrderStatus } from "@/types/database";
 
@@ -364,14 +365,13 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                           : "border-[#e6e3db] bg-pure-white hover:border-cerulean-sky"
                       }`}
                     >
-                      <input
+                      <CustomRadioDot
                         id={`pay-${item.id}`}
-                        type="radio"
                         name="payment_method"
                         value={item.id}
                         checked={checked}
                         onChange={() => setMethod(item.id)}
-                        className="mt-1 h-4 w-4 accent-cerulean-deep"
+                        className="mt-0.5"
                       />
                       <div>
                         <span className="block text-sm font-semibold text-charcoal-ink">
