@@ -289,6 +289,7 @@ const ADMIN_STORE_FILE = path.join(os.tmpdir(), "ruangai-demo-admin-store.json")
 interface LocalDemoAdminStore {
   events?: AdminEventExtended[];
   assets?: Record<string, AdminAssetOverride>;
+  deletedEventIds?: string[];
 }
 
 async function readLocalAdminStore(): Promise<LocalDemoAdminStore> {
@@ -319,6 +320,38 @@ export async function clearDemoAdminStore(): Promise<void> {
   } catch {
     // ignore if file does not exist
   }
+}
+
+export async function readDemoDeletedEventIds(): Promise<string[]> {
+  const fileStore = await readLocalAdminStore();
+  return Array.isArray(fileStore.deletedEventIds)
+    ? fileStore.deletedEventIds
+    : [];
+}
+
+export async function markDemoEventDeleted(eventId: string): Promise<void> {
+  const current = await readLocalAdminStore();
+  const prevDeleted = Array.isArray(current.deletedEventIds)
+    ? current.deletedEventIds
+    : [];
+  const deletedEventIds = prevDeleted.includes(eventId)
+    ? prevDeleted
+    : [...prevDeleted, eventId];
+  const events = Array.isArray(current.events)
+    ? current.events.filter((e) => e.id !== eventId)
+    : undefined;
+  const assets =
+    current.assets && typeof current.assets === "object"
+      ? Object.fromEntries(
+          Object.entries(current.assets).filter(([key]) => key !== eventId),
+        )
+      : undefined;
+
+  await writeLocalAdminStore({
+    deletedEventIds,
+    ...(events !== undefined ? { events } : {}),
+    ...(assets !== undefined ? { assets } : {}),
+  });
 }
 
 export async function readDemoAdminEvents(): Promise<AdminEventExtended[]> {
@@ -400,10 +433,15 @@ export async function writeDemoCheckins(
 
 export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
   if (!isSupabaseConfigured()) {
-    const customEvents = await readDemoAdminEvents();
+    const [customEvents, deletedIds] = await Promise.all([
+      readDemoAdminEvents(),
+      readDemoDeletedEventIds(),
+    ]);
+    const deletedSet = new Set(deletedIds);
     const byId = new Map<string, AdminEventExtended>();
 
     for (const ev of SAMPLE_EVENTS) {
+      if (deletedSet.has(ev.id)) continue;
       byId.set(ev.id, {
         ...ev,
         meeting_url:
@@ -414,6 +452,7 @@ export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
       });
     }
     for (const ev of customEvents) {
+      if (deletedSet.has(ev.id)) continue;
       byId.set(ev.id, ev);
     }
 

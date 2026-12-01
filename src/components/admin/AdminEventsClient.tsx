@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,10 +11,16 @@ import {
   ArrowUpDown,
   CheckCircle2,
   ExternalLink,
+  Pencil,
   Plus,
   Search,
+  Trash2,
+  X,
 } from "lucide-react";
-import { updateEventStatusAction } from "@/app/actions/admin";
+import {
+  deleteEventAction,
+  updateEventStatusAction,
+} from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import {
   CustomStatusSelect,
@@ -22,8 +28,8 @@ import {
 } from "@/components/ui/CustomControls";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import {
-  formatCurrencyIdr,
   formatEventDate,
+  formatEventTime,
   getCategoryLabel,
 } from "@/lib/format";
 import type {
@@ -36,10 +42,9 @@ interface EventWithStats {
   event: AdminEventExtended;
   ticketsSold: number;
   totalQuota: number;
-  netRevenue: number;
 }
 
-type SortKey = "title" | "start_at" | "format" | "status" | "ticketsSold" | "netRevenue";
+type SortKey = "title" | "start_at" | "format" | "status" | "ticketsSold";
 type SortDir = "asc" | "desc";
 
 const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
@@ -64,23 +69,11 @@ const STATUS_OPTIONS: Array<SelectOption<"all" | EventStatus>> = [
   { value: "archived", label: "Diarsipkan" },
 ];
 
-const STATUS_BADGE: Record<EventStatus, { label: string; cls: string }> = {
-  published: {
-    label: "Published",
-    cls: "bg-status-success-bg text-status-success border-status-success/20",
-  },
-  draft: {
-    label: "Draft",
-    cls: "bg-status-warning-bg text-status-warning border-status-warning/25",
-  },
-  completed: {
-    label: "Selesai",
-    cls: "bg-[#e7f4fa] text-cerulean-deep border-cerulean-sky/40",
-  },
-  archived: {
-    label: "Diarsipkan",
-    cls: "bg-[#f3f4f6] text-slate-body border-[#d9dce2]",
-  },
+const STATUS_LABELS: Record<EventStatus, string> = {
+  published: "Published",
+  draft: "Draft",
+  completed: "Selesai",
+  archived: "Diarsipkan",
 };
 
 const ROW_STATUS_OPTIONS: Array<PillSelectOption<EventStatus>> = [
@@ -113,6 +106,12 @@ const ROW_STATUS_OPTIONS: Array<PillSelectOption<EventStatus>> = [
       "bg-[#f3f4f6] text-slate-body border-[#d9dce2] hover:border-[#b7bcc6]",
   },
 ];
+
+function formatTimeRange(startIso: string, endIso: string): string {
+  const start = formatEventTime(startIso).replace(/\s*WIB$/i, "");
+  const end = formatEventTime(endIso);
+  return `${start} - ${end}`;
+}
 
 function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
   if (!active) {
@@ -147,10 +146,25 @@ export function AdminEventsClient({
   const [statusOverrides, setStatusOverrides] = useState<
     Record<string, EventStatus>
   >({});
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [confirmDeleteEvent, setConfirmDeleteEvent] =
+    useState<AdminEventExtended | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (!dialog) return;
+    if (confirmDeleteEvent && !dialog.open) {
+      dialog.showModal();
+    } else if (!confirmDeleteEvent && dialog.open) {
+      dialog.close();
+    }
+  }, [confirmDeleteEvent]);
 
   function getEffectiveStatus(event: AdminEventExtended): EventStatus {
     return statusOverrides[event.id] ?? event.status;
@@ -178,7 +192,7 @@ export function AdminEventsClient({
         return;
       }
 
-      const label = STATUS_BADGE[nextStatus].label;
+      const label = STATUS_LABELS[nextStatus];
       setStatusMessage(
         nextStatus === "completed" && (res.issuedCount ?? 0) > 0
           ? `Status "${event.title}" diubah ke ${label} dan ${res.issuedCount} sertifikat diterbitkan.`
@@ -188,18 +202,58 @@ export function AdminEventsClient({
     });
   }
 
+  function handleConfirmDelete() {
+    if (!confirmDeleteEvent || isDeleting) return;
+    const target = confirmDeleteEvent;
+    setIsDeleting(true);
+    setStatusError(null);
+    setStatusMessage(null);
+
+    startTransition(async () => {
+      const res = await deleteEventAction(target.id);
+      setIsDeleting(false);
+
+      if (res.error) {
+        setStatusError(res.error);
+        setConfirmDeleteEvent(null);
+        return;
+      }
+
+      setDeletedIds((prev) => [...prev, target.id]);
+      setConfirmDeleteEvent(null);
+      setStatusMessage(`Event "${target.title}" berhasil dihapus.`);
+      router.refresh();
+    });
+  }
+
   function handleSort(key: SortKey) {
     if (sortKey === key) {
       setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
       setSortKey(key);
-      setSortDir(key === "title" || key === "format" || key === "status" ? "asc" : "desc");
+      setSortDir(
+        key === "title" || key === "format" || key === "status"
+          ? "asc"
+          : "desc",
+      );
     }
   }
 
+  const deletedSet = useMemo(() => new Set(deletedIds), [deletedIds]);
+
+  const visibleItems = useMemo(
+    () => items.filter(({ event }) => !deletedSet.has(event.id)),
+    [items, deletedSet],
+  );
+
+  const visibleMissingAlerts = useMemo(
+    () => missingAssetAlerts.filter((a) => !deletedSet.has(a.eventId)),
+    [missingAssetAlerts, deletedSet],
+  );
+
   const filteredAndSorted = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = items.filter(({ event }) => {
+    const list = visibleItems.filter(({ event }) => {
       const effectiveStatus = statusOverrides[event.id] ?? event.status;
       if (category !== "all" && event.category !== category) return false;
       if (format !== "all" && event.format !== format) return false;
@@ -232,17 +286,24 @@ export function AdminEventsClient({
         }
         case "ticketsSold":
           return (a.ticketsSold - b.ticketsSold) * factor;
-        case "netRevenue":
-          return (a.netRevenue - b.netRevenue) * factor;
         default:
           return 0;
       }
     });
-  }, [items, query, category, format, status, sortKey, sortDir, statusOverrides]);
+  }, [
+    visibleItems,
+    query,
+    category,
+    format,
+    status,
+    sortKey,
+    sortDir,
+    statusOverrides,
+  ]);
 
   const missingIds = useMemo(
-    () => new Set(missingAssetAlerts.map((a) => a.eventId)),
-    [missingAssetAlerts],
+    () => new Set(visibleMissingAlerts.map((a) => a.eventId)),
+    [visibleMissingAlerts],
   );
 
   return (
@@ -253,7 +314,7 @@ export function AdminEventsClient({
             Kelola event
           </h1>
           <p className="mt-1 text-sm text-slate-body">
-            Buat, ubah, publikasikan, unggah materi PDF, tempel link rekaman, dan terbitkan sertifikat event. Event yang sudah lewat waktunya otomatis berubah menjadi Selesai.
+            Klik nama event untuk mengedit jadwal, paket, materi PDF, prompt, atau rekaman. Event yang sudah lewat waktunya otomatis berubah menjadi Selesai.
           </p>
         </div>
 
@@ -267,7 +328,7 @@ export function AdminEventsClient({
       </div>
 
       {/* Auto-completed events missing assets notification */}
-      {missingAssetAlerts.length > 0 ? (
+      {visibleMissingAlerts.length > 0 ? (
         <section
           aria-label="Pengingat kelengkapan event selesai"
           className="rounded-lg border border-vibrant-tangerine/35 bg-[#fff8f4] p-4"
@@ -280,14 +341,14 @@ export function AdminEventsClient({
             <div className="min-w-0 flex-1 space-y-2.5">
               <div>
                 <p className="text-sm font-bold text-charcoal-ink">
-                  {missingAssetAlerts.length} event sudah selesai — silakan isi rekaman sesi dan materi lain yang belum masuk
+                  {visibleMissingAlerts.length} event sudah selesai — silakan isi rekaman sesi dan materi lain yang belum masuk
                 </p>
                 <p className="mt-0.5 text-xs text-slate-body">
                   Status event yang tanggal dan waktunya sudah lewat otomatis berubah menjadi Selesai. Lengkapi rekaman, prompt, atau materi PDF supaya peserta bisa langsung mengaksesnya.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {missingAssetAlerts.map((item) => (
+                {visibleMissingAlerts.map((item) => (
                   <Link
                     key={item.eventId}
                     href={`/admin/events/${item.eventId}`}
@@ -373,12 +434,12 @@ export function AdminEventsClient({
       </div>
 
       <p className="tabular-nums text-sm text-slate-body">
-        Menampilkan {filteredAndSorted.length} dari {items.length} event. Klik judul kolom tabel untuk mengurutkan.
+        Menampilkan {filteredAndSorted.length} dari {visibleItems.length} event. Klik nama event untuk mengelola atau klik judul kolom untuk mengurutkan.
       </p>
 
       {/* Events Table */}
       <div className="overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white">
-        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">
               <th
@@ -395,7 +456,7 @@ export function AdminEventsClient({
                 <button
                   type="button"
                   onClick={() => handleSort("title")}
-                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
                 >
                   <span>Event</span>
                   <SortIcon active={sortKey === "title"} dir={sortDir} />
@@ -415,7 +476,7 @@ export function AdminEventsClient({
                 <button
                   type="button"
                   onClick={() => handleSort("start_at")}
-                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
                 >
                   <span>Jadwal</span>
                   <SortIcon active={sortKey === "start_at"} dir={sortDir} />
@@ -435,7 +496,7 @@ export function AdminEventsClient({
                 <button
                   type="button"
                   onClick={() => handleSort("format")}
-                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
                 >
                   <span>Format</span>
                   <SortIcon active={sortKey === "format"} dir={sortDir} />
@@ -455,7 +516,7 @@ export function AdminEventsClient({
                 <button
                   type="button"
                   onClick={() => handleSort("status")}
-                  className="inline-flex items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
                 >
                   <span>Status</span>
                   <SortIcon active={sortKey === "status"} dir={sortDir} />
@@ -475,30 +536,10 @@ export function AdminEventsClient({
                 <button
                   type="button"
                   onClick={() => handleSort("ticketsSold")}
-                  className="inline-flex items-center justify-end gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
+                  className="inline-flex cursor-pointer items-center justify-end gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
                 >
                   <span>Terjual / Kuota</span>
                   <SortIcon active={sortKey === "ticketsSold"} dir={sortDir} />
-                </button>
-              </th>
-              <th
-                scope="col"
-                aria-sort={
-                  sortKey === "netRevenue"
-                    ? sortDir === "asc"
-                      ? "ascending"
-                      : "descending"
-                    : "none"
-                }
-                className="px-5 py-3.5 text-right"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleSort("netRevenue")}
-                  className="inline-flex items-center justify-end gap-1.5 font-semibold text-slate-body transition-colors hover:text-charcoal-ink"
-                >
-                  <span>Revenue bersih</span>
-                  <SortIcon active={sortKey === "netRevenue"} dir={sortDir} />
                 </button>
               </th>
               <th scope="col" className="px-5 py-3.5 text-right">
@@ -510,122 +551,183 @@ export function AdminEventsClient({
             {filteredAndSorted.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={6}
                   className="px-5 py-10 text-center text-sm text-slate-body"
                 >
                   Belum ada event yang cocok dengan filter kamu.
                 </td>
               </tr>
             ) : (
-              filteredAndSorted.map(
-                ({ event, ticketsSold, totalQuota, netRevenue }) => {
-                  const effectiveStatus = getEffectiveStatus(event);
-                  const isOnline = event.format === "online";
-                  const needsAssets =
-                    effectiveStatus === "completed" && missingIds.has(event.id);
-                  const isBusy = busyEventId === event.id;
-                  return (
-                    <tr key={event.id} className="hover:bg-[#fcfbf9]">
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3.5">
+              filteredAndSorted.map(({ event, ticketsSold, totalQuota }) => {
+                const effectiveStatus = getEffectiveStatus(event);
+                const isOnline = event.format === "online";
+                const needsAssets =
+                  effectiveStatus === "completed" && missingIds.has(event.id);
+                const isBusy = busyEventId === event.id;
+                return (
+                  <tr key={event.id} className="hover:bg-[#fcfbf9]">
+                    <td className="px-5 py-4">
+                      <Link
+                        href={`/admin/events/${event.id}`}
+                        className="group flex items-center gap-3.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cerulean-sky/50"
+                      >
+                        <div className="relative h-10 w-[72px] shrink-0 overflow-hidden rounded-md border border-[#e3e0d8] bg-soft-mist/40 transition-colors group-hover:border-cerulean-sky">
+                          <Image
+                            src={getEventBannerUrl(event)}
+                            alt={event.title}
+                            fill
+                            sizes="72px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-cerulean-deep underline decoration-cerulean-sky/50 underline-offset-2 transition-colors group-hover:text-charcoal-ink group-hover:decoration-charcoal-ink">
+                            <span>{event.title}</span>
+                            <Pencil
+                              className="h-3 w-3 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
+                              aria-hidden="true"
+                            />
+                          </span>
+                          <span className="mt-0.5 block text-xs text-slate-body">
+                            {getCategoryLabel(event.category)}
+                          </span>
+                        </div>
+                      </Link>
+                    </td>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span className="block text-xs font-medium text-charcoal-ink">
+                        {formatEventDate(event.start_at)}
+                      </span>
+                      <span className="mt-0.5 block tabular-nums text-xs text-slate-body">
+                        {formatTimeRange(event.start_at, event.end_at)}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-ink">
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 rounded-full ${
+                            isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
+                          }`}
+                        />
+                        {isOnline
+                          ? "Online"
+                          : `Offline (${event.venue_city ?? "-"})`}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex flex-col items-start gap-1">
+                        <CustomStatusSelect
+                          ariaLabel={`Ubah status ${event.title}`}
+                          disabled={isBusy}
+                          value={effectiveStatus}
+                          options={ROW_STATUS_OPTIONS}
+                          onChange={(nextStatus) =>
+                            handleQuickStatusChange(event, nextStatus)
+                          }
+                        />
+                        {needsAssets ? (
+                          <span className="text-[11px] font-medium text-tangerine-deep">
+                            Perlu lengkapi materi/rekaman
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-right tabular-nums text-charcoal-ink">
+                      {ticketsSold} / {totalQuota}
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        {effectiveStatus === "published" ? (
                           <Link
-                            href={`/admin/events/${event.id}`}
-                            tabIndex={-1}
-                            aria-hidden="true"
-                            className="relative h-10 w-[72px] shrink-0 overflow-hidden rounded-md border border-[#e3e0d8] bg-soft-mist/40"
+                            href={`/events/${event.slug}`}
+                            target="_blank"
+                            title="Lihat halaman publik"
+                            aria-label={`Lihat halaman publik ${event.title}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e3e0d8] bg-pure-white text-slate-body transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
                           >
-                            <Image
-                              src={getEventBannerUrl(event)}
-                              alt={event.title}
-                              fill
-                              sizes="72px"
-                              className="object-cover"
+                            <ExternalLink
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
                             />
                           </Link>
-                          <div className="min-w-0">
-                            <Link
-                              href={`/admin/events/${event.id}`}
-                              className="block font-semibold text-charcoal-ink hover:text-cerulean-deep"
-                            >
-                              {event.title}
-                            </Link>
-                            <span className="mt-0.5 block text-xs text-slate-body">
-                              {getCategoryLabel(event.category)}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-5 py-4 text-xs text-slate-body whitespace-nowrap">
-                        {formatEventDate(event.start_at)}
-                      </td>
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal-ink">
-                          <span
-                            aria-hidden="true"
-                            className={`h-2 w-2 rounded-full ${
-                              isOnline ? "bg-cerulean-deep" : "bg-tangerine-deep"
-                            }`}
-                          />
-                          {isOnline
-                            ? "Online"
-                            : `Offline (${event.venue_city ?? "-"})`}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex flex-col items-start gap-1">
-                          <CustomStatusSelect
-                            ariaLabel={`Ubah status ${event.title}`}
-                            disabled={isBusy}
-                            value={effectiveStatus}
-                            options={ROW_STATUS_OPTIONS}
-                            onChange={(nextStatus) =>
-                              handleQuickStatusChange(event, nextStatus)
-                            }
-                          />
-                          {needsAssets ? (
-                            <span className="text-[11px] font-medium text-tangerine-deep">
-                              Perlu lengkapi materi/rekaman
-                            </span>
-                          ) : null}
-                        </div>
-                      </td>
-                      <td className="px-5 py-4 text-right tabular-nums text-charcoal-ink">
-                        {ticketsSold} / {totalQuota}
-                      </td>
-                      <td className="px-5 py-4 text-right tabular-nums font-semibold text-charcoal-ink">
-                        {formatCurrencyIdr(netRevenue)}
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        <div className="inline-flex items-center gap-3">
-                          <Link
-                            href={`/admin/events/${event.id}`}
-                            className="text-sm font-semibold text-cerulean-deep hover:text-charcoal-ink"
-                          >
-                            Kelola
-                          </Link>
-                          {effectiveStatus === "published" ? (
-                            <Link
-                              href={`/events/${event.slug}`}
-                              target="_blank"
-                              aria-label={`Lihat halaman publik ${event.title}`}
-                              className="text-slate-body hover:text-charcoal-ink"
-                            >
-                              <ExternalLink
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                              />
-                            </Link>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                },
-              )
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteEvent(event)}
+                          aria-label={`Hapus event ${event.title}`}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#f2d0cc] bg-[#fff7f6] px-3 text-xs font-semibold text-status-danger transition-colors hover:border-status-danger hover:bg-status-danger-bg"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
+
+      {/* Custom Delete Event Confirmation Dialog */}
+      <dialog
+        ref={deleteDialogRef}
+        onCancel={(e) => {
+          e.preventDefault();
+          if (!isDeleting) setConfirmDeleteEvent(null);
+        }}
+        className="m-auto w-[min(440px,calc(100vw-2rem))] rounded-2xl border border-[#e6e3db] bg-pure-white p-0 shadow-[0_24px_60px_rgba(34,44,52,0.22)] backdrop:bg-charcoal-ink/45 backdrop:backdrop-blur-[2px]"
+      >
+        <div className="p-6">
+          <div className="flex items-start justify-between gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-status-danger-bg text-status-danger">
+              <Trash2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={() => setConfirmDeleteEvent(null)}
+              aria-label="Tutup dialog konfirmasi"
+              className="grid h-8 w-8 cursor-pointer place-items-center rounded-full text-slate-body transition-colors hover:bg-warm-alabaster hover:text-charcoal-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <h2 className="mt-4 text-lg font-bold tracking-[-0.02em] text-charcoal-ink">
+            Hapus event ini?
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-body">
+            Event{" "}
+            <span className="font-semibold text-charcoal-ink">
+              {confirmDeleteEvent?.title}
+            </span>{" "}
+            akan dihapus dari daftar kelola event dan halaman publik RuangAI.
+          </p>
+
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={() => setConfirmDeleteEvent(null)}
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={handleConfirmDelete}
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-status-danger px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-[#9c2420] disabled:opacity-65"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <span>{isDeleting ? "Menghapus..." : "Ya, hapus event"}</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

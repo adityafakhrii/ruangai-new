@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { normalizeVideoEmbedUrl } from "@/lib/video/embed";
 import {
   getAllAdminEvents,
+  markDemoEventDeleted,
   readDemoAdminAssets,
   readDemoAdminEvents,
   readDemoCheckins,
@@ -465,6 +466,39 @@ export async function updateEventStatusAction(
     return {
       error:
         err instanceof Error ? err.message : "Gagal memperbarui status event.",
+    };
+  }
+}
+
+export async function deleteEventAction(
+  eventId: string,
+): Promise<{ ok?: boolean; error?: string }> {
+  if (!eventId.trim()) {
+    return { error: "ID event tidak valid." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    await markDemoEventDeleted(eventId);
+    revalidatePath("/admin", "layout");
+    revalidatePath("/events");
+    revalidatePath("/");
+    revalidatePath("/dashboard", "layout");
+    return { ok: true };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { error } = await supabase.from("events").delete().eq("id", eventId);
+    if (error) return { error: error.message };
+
+    revalidatePath("/admin", "layout");
+    revalidatePath("/events");
+    revalidatePath("/");
+    revalidatePath("/dashboard", "layout");
+    return { ok: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal menghapus event.",
     };
   }
 }

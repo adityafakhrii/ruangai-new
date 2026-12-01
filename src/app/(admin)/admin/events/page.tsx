@@ -24,7 +24,6 @@ export default async function AdminEventsPage() {
       event,
       ticketsSold: stat?.ticketsSold ?? 0,
       totalQuota,
-      netRevenue: stat?.net ?? 0,
     };
   });
 

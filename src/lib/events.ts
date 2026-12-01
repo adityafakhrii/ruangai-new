@@ -1,7 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SAMPLE_EVENTS } from "@/lib/sample-events";
-import { applyAutoCompletedStatus, readDemoAdminEvents } from "@/lib/admin";
+import {
+  applyAutoCompletedStatus,
+  readDemoAdminEvents,
+  readDemoDeletedEventIds,
+} from "@/lib/admin";
 import type { EventRecord } from "@/types/database";
 
 const EVENT_PUBLIC_SELECT = `
@@ -29,12 +33,18 @@ function sortEventTiers(event: EventRecord): EventRecord {
 }
 
 async function getMergedDemoEvents(): Promise<EventRecord[]> {
-  const custom = await readDemoAdminEvents();
+  const [custom, deletedIds] = await Promise.all([
+    readDemoAdminEvents(),
+    readDemoDeletedEventIds(),
+  ]);
+  const deletedSet = new Set(deletedIds);
   const byId = new Map<string, EventRecord>();
   for (const ev of SAMPLE_EVENTS) {
+    if (deletedSet.has(ev.id)) continue;
     byId.set(ev.id, ev);
   }
   for (const ev of custom) {
+    if (deletedSet.has(ev.id)) continue;
     byId.set(ev.id, ev);
   }
   return Array.from(byId.values())
