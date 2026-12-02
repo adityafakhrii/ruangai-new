@@ -148,13 +148,19 @@ export function TrustedPartnersMarquee({
     },
   ];
 
+  const isDefaultDescription =
+    description ===
+    "Lebih dari 10 tahun dipercaya berbagai perusahaan global dan nasional serta institusi pemerintah dalam menghadirkan program-program yang berdampak bagi talenta digital Indonesia.";
+
   return (
     <section
       aria-label="Mitra dan organisasi yang mempercayai program kami"
       className={className}
     >
       <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-        <div className="mx-auto max-w-[66ch] text-center">
+        <div
+          className={`mx-auto text-center ${heading ? "max-w-[74ch]" : "max-w-[980px]"}`}
+        >
           {eyebrow ? (
             <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
               {eyebrow}
@@ -166,9 +172,17 @@ export function TrustedPartnersMarquee({
             </h2>
           ) : null}
           <p
-            className={`${heading ? "mt-3" : ""} text-sm leading-[1.7] text-slate-body sm:text-[15px]`}
+            className={`${heading ? "mt-3 text-[15px] text-slate-body sm:text-base" : "text-base font-medium text-charcoal-ink/80 sm:text-[17.5px] lg:text-[19px]"} leading-[1.6]`}
           >
-            {description}
+            {isDefaultDescription ? (
+              <>
+                Lebih dari 10 tahun dipercaya berbagai perusahaan global dan nasional serta institusi pemerintah
+                <br className="hidden lg:inline" />{" "}
+                dalam menghadirkan program-program yang berdampak bagi talenta digital Indonesia.
+              </>
+            ) : (
+              description
+            )}
           </p>
         </div>
 

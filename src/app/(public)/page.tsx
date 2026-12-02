@@ -41,7 +41,7 @@ const JOURNEY_STEPS = [
     desc: "Kenali AI, cara kerjanya, manfaat, dan batasannya.",
     href: "/events?category=webinar",
     icon: Lightbulb,
-    tint: "bg-soft-mist text-cerulean-deep",
+    tint: "bg-soft-apricot text-tangerine-deep",
   },
   {
     num: "02",
@@ -57,7 +57,7 @@ const JOURNEY_STEPS = [
     desc: "Terapkan AI pada pekerjaan, pendidikan, dan bisnis.",
     href: "/events?category=bootcamp",
     icon: Briefcase,
-    tint: "bg-[#e7f4fa] text-cerulean-deep",
+    tint: "bg-soft-apricot text-tangerine-deep",
   },
   {
     num: "04",
@@ -65,7 +65,7 @@ const JOURNEY_STEPS = [
     desc: "Buat konten, workflow, aplikasi, dan solusi dengan AI.",
     href: "/events?format=offline",
     icon: Rocket,
-    tint: "bg-[#fff1ea] text-tangerine-deep",
+    tint: "bg-soft-apricot text-tangerine-deep",
   },
 ];
 
@@ -370,7 +370,7 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-[1380px] gap-10 px-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:px-8">
             <div data-reveal="heading">
               <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
-                Jalur Belajar
+                Mulai Belajar
               </p>
               <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
                 Belajar dari yang paling kamu butuhkan.

@@ -20,6 +20,7 @@ interface CountdownState {
   days: string;
   hours: string;
   minutes: string;
+  seconds: string;
 }
 
 function getCountdownParts(iso: string): CountdownState {
@@ -27,10 +28,12 @@ function getCountdownParts(iso: string): CountdownState {
   const days = Math.floor(diff / 86_400_000);
   const hours = Math.floor((diff % 86_400_000) / 3_600_000);
   const minutes = Math.floor((diff % 3_600_000) / 60_000);
+  const seconds = Math.floor((diff % 60_000) / 1_000);
   return {
     days: String(days).padStart(2, "0"),
     hours: String(hours).padStart(2, "0"),
     minutes: String(minutes).padStart(2, "0"),
+    seconds: String(seconds).padStart(2, "0"),
   };
 }
 
@@ -41,7 +44,7 @@ export function AiUpdateSpotlight({ event }: { event: EventRecord }) {
     setCountdown(getCountdownParts(event.start_at));
     const timer = window.setInterval(() => {
       setCountdown(getCountdownParts(event.start_at));
-    }, 60_000);
+    }, 1_000);
     return () => window.clearInterval(timer);
   }, [event.start_at]);
 
@@ -149,7 +152,7 @@ export function AiUpdateSpotlight({ event }: { event: EventRecord }) {
             <span className="font-medium text-slate-body">
               Sesi live dimulai dalam
             </span>
-            <div className="flex items-center gap-2.5 tabular-nums font-bold text-charcoal-ink">
+            <div className="flex items-center gap-2 tabular-nums font-bold text-charcoal-ink">
               <span>
                 {countdown?.days ?? "--"}{" "}
                 <span className="font-medium text-slate-body">Hari</span>
@@ -167,6 +170,13 @@ export function AiUpdateSpotlight({ event }: { event: EventRecord }) {
               <span>
                 {countdown?.minutes ?? "--"}{" "}
                 <span className="font-medium text-slate-body">Menit</span>
+              </span>
+              <span className="text-cool-stone" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-tangerine-deep">
+                {countdown?.seconds ?? "--"}{" "}
+                <span className="font-medium text-slate-body">Detik</span>
               </span>
             </div>
           </div>

@@ -21,6 +21,7 @@ interface CountdownState {
   days: string;
   hours: string;
   minutes: string;
+  seconds: string;
 }
 
 function getCountdownParts(iso: string): CountdownState {
@@ -28,10 +29,12 @@ function getCountdownParts(iso: string): CountdownState {
   const days = Math.floor(diff / 86_400_000);
   const hours = Math.floor((diff % 86_400_000) / 3_600_000);
   const minutes = Math.floor((diff % 3_600_000) / 60_000);
+  const seconds = Math.floor((diff % 60_000) / 1_000);
   return {
     days: String(days).padStart(2, "0"),
     hours: String(hours).padStart(2, "0"),
     minutes: String(minutes).padStart(2, "0"),
+    seconds: String(seconds).padStart(2, "0"),
   };
 }
 
@@ -50,7 +53,7 @@ export function LandingEventCard({
     setCountdown(getCountdownParts(event.start_at));
     const timer = window.setInterval(() => {
       setCountdown(getCountdownParts(event.start_at));
-    }, 60_000);
+    }, 1_000);
     return () => window.clearInterval(timer);
   }, [event.start_at]);
 
@@ -173,9 +176,9 @@ export function LandingEventCard({
           </div>
 
           {/* Clean single-row Countdown strip */}
-          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-[#ece9e1] bg-warm-alabaster/80 px-3.5 py-2.5 text-xs">
-            <span className="font-medium text-slate-body">Mulai dalam</span>
-            <div className="flex items-center gap-2 tabular-nums font-semibold text-charcoal-ink">
+          <div className="mt-3.5 flex items-center justify-between gap-2 rounded-xl border border-[#ece9e1] bg-warm-alabaster/80 px-3.5 py-2.5 text-xs">
+            <span className="shrink-0 font-medium text-slate-body">Mulai dalam</span>
+            <div className="flex items-center gap-1.5 tabular-nums font-semibold text-charcoal-ink">
               <span>
                 {countdown?.days ?? "--"}
                 <span className="ml-0.5 font-normal text-slate-body">h</span>
@@ -193,6 +196,13 @@ export function LandingEventCard({
               <span>
                 {countdown?.minutes ?? "--"}
                 <span className="ml-0.5 font-normal text-slate-body">m</span>
+              </span>
+              <span className="text-cool-stone" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-tangerine-deep">
+                {countdown?.seconds ?? "--"}
+                <span className="ml-0.5 font-normal text-slate-body">d</span>
               </span>
             </div>
           </div>

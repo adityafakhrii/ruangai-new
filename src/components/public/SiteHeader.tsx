@@ -8,7 +8,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { GoogleGIcon, LoginModal } from "@/components/auth/LoginModal";
 
 const NAV_ITEMS = [
-  { href: "/#journey", label: "Jalur Belajar", sectionId: "journey" },
+  { href: "/#journey", label: "Mulai Belajar", sectionId: "journey" },
   { href: "/events", label: "Jadwal Event" },
   { href: "/layanan", label: "Layanan" },
   { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
