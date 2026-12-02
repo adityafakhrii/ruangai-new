@@ -134,8 +134,8 @@ export default async function ParticipantEventRoomPage({
               {room.event.title}
             </h1>
 
-            <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="flex items-start gap-3 rounded-xl border border-cerulean-deep/20 bg-[#f4fafd] px-4 py-3">
+            <dl className="mt-5 grid gap-3 sm:grid-cols-[1.35fr_0.85fr_1fr]">
+              <div className="flex items-center gap-3 rounded-xl border border-cerulean-deep/20 bg-[#f4fafd] px-4 py-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pure-white text-cerulean-deep shadow-[0_2px_8px_rgba(45,110,142,0.08)]">
                   <Calendar
                     className="h-4 w-4"
@@ -147,13 +147,13 @@ export default async function ParticipantEventRoomPage({
                   <dt className="text-xs font-semibold text-cerulean-deep">
                     Tanggal
                   </dt>
-                  <dd className="mt-0.5 text-[15px] font-bold leading-snug text-charcoal-ink sm:text-base">
+                  <dd className="mt-0.5 truncate whitespace-nowrap text-[14.5px] font-bold leading-snug text-charcoal-ink xl:text-[15px]">
                     {formatEventDate(room.event.start_at)}
                   </dd>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 rounded-xl border border-tangerine-deep/20 bg-[#fff5ed] px-4 py-3">
+              <div className="flex items-center gap-3 rounded-xl border border-tangerine-deep/20 bg-[#fff5ed] px-4 py-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pure-white text-tangerine-deep shadow-[0_2px_8px_rgba(249,110,43,0.1)]">
                   <Clock
                     className="h-4 w-4"
@@ -165,14 +165,14 @@ export default async function ParticipantEventRoomPage({
                   <dt className="text-xs font-semibold text-tangerine-deep">
                     Waktu
                   </dt>
-                  <dd className="mt-0.5 tabular-nums text-[15px] font-bold leading-snug text-charcoal-ink sm:text-base">
+                  <dd className="mt-0.5 whitespace-nowrap tabular-nums text-[14.5px] font-bold leading-snug text-charcoal-ink xl:text-[15px]">
                     {formatEventTime(room.event.start_at)}
                   </dd>
                 </div>
               </div>
 
               <div
-                className={`flex items-start gap-3 rounded-xl border px-4 py-3 ${
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
                   isOnline
                     ? "border-cerulean-deep/20 bg-[#f4fafd]"
                     : "border-tangerine-deep/20 bg-[#fff5ed]"
@@ -205,7 +205,7 @@ export default async function ParticipantEventRoomPage({
                   >
                     {isOnline ? "Platform" : "Lokasi"}
                   </dt>
-                  <dd className="mt-0.5 text-[15px] font-bold leading-snug text-charcoal-ink sm:text-base">
+                  <dd className="mt-0.5 truncate text-[14.5px] font-bold leading-snug text-charcoal-ink xl:text-[15px]">
                     {isOnline
                       ? (room.event.meeting_platform ?? "Zoom Meeting")
                       : `${room.event.venue_name}, ${room.event.venue_city}`}

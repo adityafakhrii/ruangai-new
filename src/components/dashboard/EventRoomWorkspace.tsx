@@ -287,13 +287,13 @@ export function EventRoomWorkspace({
           Masukkan kode akses event kamu
         </h2>
 
-        <p className="mx-auto mt-2 max-w-[48ch] text-sm leading-relaxed text-slate-body sm:text-[15px]">
+        <p className="mx-auto mt-2.5 max-w-[52ch] text-base leading-relaxed text-slate-body sm:text-[17px]">
           Cek email kamu setelah pembayaran berhasil, lalu masukkan kodenya di bawah ini untuk membuka akses kelas.
         </p>
 
         <form
           onSubmit={handleRedeemAccessCode}
-          className="mx-auto mt-6 max-w-[460px]"
+          className="mx-auto mt-6 max-w-[480px]"
         >
           <div className="flex flex-col gap-2.5 sm:flex-row">
             <label htmlFor="event-access-code-input" className="sr-only">
@@ -331,24 +331,22 @@ export function EventRoomWorkspace({
           ) : null}
         </form>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-body">
-          <span>
-            Belum bayar?{" "}
-            <a
-              href={paymentHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-cerulean-deep hover:underline"
-            >
-              <span>Buka halaman pembayaran</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          </span>
-          <span className="hidden text-cool-stone sm:inline" aria-hidden="true">
-            ·
-          </span>
-          <span>Simulasi: isi kode apa saja minimal 4 karakter</span>
-        </div>
+        <p className="mt-6 text-sm text-charcoal-ink sm:text-base">
+          Belum bayar?{" "}
+          <a
+            href={paymentHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-bold text-cerulean-deep underline underline-offset-4 transition-colors hover:text-charcoal-ink"
+          >
+            <span>Buka halaman pembayaran</span>
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </p>
+
+        <p className="mt-2 text-xs text-slate-body">
+          Simulasi: isi kode apa saja minimal 4 karakter untuk membuka akses.
+        </p>
       </section>
     );
   }
