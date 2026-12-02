@@ -6,40 +6,21 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { readDemoProfile, DEMO_USER_ID } from "@/lib/demo-store";
+import {
+  DEFAULT_AI_UPDATE_YOUTUBE_URL,
+  type AiUpdateRecord,
+  type AiUpdateRegistrationRecord,
+  type AiUpdateStatus,
+  type AiUpdateWithStats,
+} from "@/lib/ai-update-types";
 
-export const DEFAULT_AI_UPDATE_YOUTUBE_URL =
-  "https://www.youtube.com/@codepolitan";
-
-export type AiUpdateStatus = "published" | "completed" | "archived";
-
-export interface AiUpdateRecord {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  banner_url: string | null;
-  start_at: string;
-  end_at: string;
-  youtube_url: string;
-  status: AiUpdateStatus;
-  base_registered_count: number;
-  created_at: string;
-}
-
-export interface AiUpdateRegistrationRecord {
-  id: string;
-  ai_update_id: string;
-  user_id: string;
-  participant_name: string;
-  participant_email: string;
-  participant_whatsapp: string;
-  registered_at: string;
-}
-
-export interface AiUpdateWithStats extends AiUpdateRecord {
-  registeredCount: number;
-  registrants: AiUpdateRegistrationRecord[];
-}
+export {
+  DEFAULT_AI_UPDATE_YOUTUBE_URL,
+  type AiUpdateRecord,
+  type AiUpdateRegistrationRecord,
+  type AiUpdateStatus,
+  type AiUpdateWithStats,
+};
 
 export const AI_UPDATES_COOKIE = "ruangai_mvp_ai_updates";
 export const AI_UPDATE_REGS_COOKIE = "ruangai_mvp_ai_regs";

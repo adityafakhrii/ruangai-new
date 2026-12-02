@@ -33,7 +33,7 @@ import {
   DEFAULT_AI_UPDATE_YOUTUBE_URL,
   type AiUpdateStatus,
   type AiUpdateWithStats,
-} from "@/lib/ai-updates";
+} from "@/lib/ai-update-types";
 
 const STATUS_OPTIONS: Array<SelectOption<AiUpdateStatus>> = [
   { value: "published", label: "Terjadwal (Akan Tayang)" },

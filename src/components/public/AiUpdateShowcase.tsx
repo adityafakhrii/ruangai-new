@@ -15,7 +15,7 @@ import {
 import { LoginModal } from "@/components/auth/LoginModal";
 import { OnboardingWizard } from "@/components/dashboard/OnboardingWizard";
 import { formatEventDate, formatEventTime } from "@/lib/format";
-import type { AiUpdateRecord } from "@/lib/ai-updates";
+import type { AiUpdateRecord } from "@/lib/ai-update-types";
 import type { DemoProfile } from "@/lib/demo-store";
 
 interface CountdownState {

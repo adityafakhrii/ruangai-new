@@ -9,7 +9,7 @@ import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import type {
   AiUpdateRecord,
   AiUpdateRegistrationRecord,
-} from "@/lib/ai-updates";
+} from "@/lib/ai-update-types";
 import type {
   EventRecord,
   EventTier,
