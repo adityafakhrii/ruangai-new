@@ -312,8 +312,107 @@ export function AdminMentorsClient({
         </div>
       </div>
 
-      {/* Mentors Table */}
-      <div className="overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white">
+      {/* Mobile Card List (< md) */}
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-xl border border-[#e6e3db] bg-pure-white px-5 py-10 text-center text-sm text-slate-body">
+            Belum ada data mentor yang sesuai pencarian.
+          </div>
+        ) : (
+          filtered.map((m) => (
+            <article
+              key={m.id}
+              className="rounded-xl border border-[#e6e3db] bg-pure-white p-4 shadow-[var(--shadow-card)]"
+            >
+              <div className="flex items-start gap-3">
+                {m.avatar_url ? (
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#e3e0d8] bg-soft-mist">
+                    <Image
+                      src={m.avatar_url}
+                      alt={m.name}
+                      fill
+                      sizes="48px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                ) : (
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-soft-mist text-sm font-bold text-cerulean-deep">
+                    {getInitials(m.name)}
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(m)}
+                    className="block cursor-pointer text-left text-sm font-bold text-cerulean-deep hover:text-charcoal-ink"
+                  >
+                    {m.name}
+                  </button>
+                  <p className="mt-0.5 text-xs leading-snug text-slate-body">
+                    {m.role}
+                  </p>
+                  {m.organization ? (
+                    <p className="mt-0.5 text-xs font-medium text-charcoal-ink">
+                      {m.organization}
+                    </p>
+                  ) : null}
+                </div>
+                <span className="shrink-0 rounded-full bg-warm-alabaster px-2.5 py-1 text-xs font-semibold tabular-nums text-charcoal-ink">
+                  {eventCounts[m.id] ?? 0} event
+                </span>
+              </div>
+
+              {m.expertise.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {m.expertise.slice(0, 4).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-[#edf7fc] px-2.5 py-0.5 text-xs font-medium text-cerulean-deep"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                  {m.expertise.length > 4 ? (
+                    <span className="text-xs text-slate-body">
+                      +{m.expertise.length - 4}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-whisper-border pt-3">
+                <button
+                  type="button"
+                  onClick={() => openEdit(m)}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 text-xs font-semibold text-charcoal-ink hover:border-cerulean-sky hover:text-cerulean-deep"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Edit</span>
+                </button>
+                <Link
+                  href={`/mentors/${m.slug}`}
+                  target="_blank"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 text-xs font-semibold text-charcoal-ink hover:border-cerulean-sky hover:text-cerulean-deep"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Profil publik</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(m)}
+                  aria-label={`Hapus ${m.name}`}
+                  className="ml-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3e0d8] bg-pure-white text-slate-body hover:border-status-danger/45 hover:bg-status-danger-bg hover:text-status-danger"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Mentors Table (>= md) */}
+      <div className="hidden overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white md:block">
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">
@@ -452,7 +551,7 @@ export function AdminMentorsClient({
           e.preventDefault();
           if (!isPending) setEditorOpen(false);
         }}
-        className="m-auto max-h-[90vh] w-[min(640px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[#e6e3db] bg-pure-white p-0 shadow-[0_24px_60px_rgba(34,44,52,0.22)] backdrop:bg-charcoal-ink/45 backdrop:backdrop-blur-[2px]"
+        className="m-auto max-h-[90dvh] w-[min(640px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[#e6e3db] bg-pure-white p-0 shadow-[0_24px_60px_rgba(34,44,52,0.22)] backdrop:bg-charcoal-ink/45 backdrop:backdrop-blur-[2px]"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-whisper-border bg-pure-white px-6 py-4">
           <h2 className="text-lg font-bold text-charcoal-ink">
@@ -463,7 +562,7 @@ export function AdminMentorsClient({
             disabled={isPending}
             onClick={() => setEditorOpen(false)}
             aria-label="Tutup form mentor"
-            className="grid h-8 w-8 cursor-pointer place-items-center rounded-full text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
+            className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

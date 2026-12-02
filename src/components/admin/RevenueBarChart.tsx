@@ -26,8 +26,8 @@ export function RevenueBarChart({ data }: { data: TrendPoint[] }) {
       </div>
 
       <div className="mt-6 overflow-x-auto pb-1">
-        <div className="min-w-[440px]">
-          <div className="grid h-52 grid-cols-10 items-end gap-2 border-b border-whisper-border pb-3 sm:gap-3">
+        <div className="w-full min-w-[260px]">
+          <div className="grid h-48 grid-cols-10 items-end gap-1 border-b border-whisper-border pb-3 sm:h-52 sm:gap-3">
             {data.map((point) => {
               const pct =
                 point.revenue > 0
@@ -38,10 +38,10 @@ export function RevenueBarChart({ data }: { data: TrendPoint[] }) {
               return (
                 <div
                   key={point.label}
-                  className="group flex h-full flex-col items-center justify-end gap-1.5"
+                  className="group flex h-full flex-col items-center justify-end gap-1"
                 >
-                  <span className="tabular-nums text-[10px] font-semibold text-slate-body opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                    {hasRevenue ? `${Math.round(point.revenue / 1000)}k` : "0"}
+                  <span className="tabular-nums text-[10px] font-semibold text-slate-body sm:opacity-0 sm:transition-opacity sm:duration-150 sm:group-hover:opacity-100">
+                    {hasRevenue ? `${Math.round(point.revenue / 1000)}k` : ""}
                   </span>
                   <div
                     title={`${point.label}: ${formatRupiah(point.revenue)} (${point.orders} transaksi)`}
@@ -57,12 +57,22 @@ export function RevenueBarChart({ data }: { data: TrendPoint[] }) {
             })}
           </div>
 
-          <div className="mt-2.5 grid grid-cols-10 gap-2 text-center text-[11px] tabular-nums text-slate-body sm:gap-3">
-            {data.map((point) => (
-              <span key={point.label} className="truncate">
-                {point.label}
-              </span>
-            ))}
+          <div className="mt-2.5 grid grid-cols-10 gap-1 text-center text-[11px] tabular-nums text-slate-body sm:gap-3">
+            {data.map((point) => {
+              const [day, month] = point.label.split(" ");
+              return (
+                <span key={point.label} className="leading-tight">
+                  <span className="block font-medium text-charcoal-ink sm:inline">
+                    {day}
+                  </span>
+                  {month ? (
+                    <span className="block text-[10px] text-slate-body sm:ml-0.5 sm:inline sm:text-[11px]">
+                      {month}
+                    </span>
+                  ) : null}
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>

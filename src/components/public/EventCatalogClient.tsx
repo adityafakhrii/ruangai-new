@@ -281,29 +281,36 @@ export function EventCatalogClient({
               </button>
 
               {filterOpen ? (
-                <div
-                  role="dialog"
-                  aria-label="Filter jadwal event"
-                  className="absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl border border-[#e3e0d8] bg-pure-white p-5 shadow-[0_20px_50px_rgba(34,44,52,0.16)] sm:left-auto sm:right-0 sm:w-[400px]"
-                >
-                  <div className="flex items-center justify-between border-b border-[#efede7] pb-3">
-                    <div>
-                      <p className="text-sm font-bold text-charcoal-ink">
-                        Filter Event
-                      </p>
-                      <p className="text-xs text-slate-body">
-                        Kombinasikan format, biaya, dan kategori sekaligus.
-                      </p>
+                <>
+                  <div
+                    aria-hidden="true"
+                    onClick={() => setFilterOpen(false)}
+                    className="fixed inset-0 z-40 bg-charcoal-ink/35 backdrop-blur-[1px] sm:hidden"
+                  />
+                  <div
+                    role="dialog"
+                    aria-label="Filter jadwal event"
+                    className="fixed inset-x-0 bottom-0 z-50 max-h-[84dvh] overflow-y-auto rounded-t-3xl border-t border-[#e3e0d8] bg-pure-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-16px_48px_rgba(34,44,52,0.2)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+10px)] sm:z-30 sm:max-h-none sm:w-[400px] sm:overflow-visible sm:rounded-2xl sm:border sm:p-5 sm:shadow-[0_20px_50px_rgba(34,44,52,0.16)]"
+                  >
+                    <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#dcd9d0] sm:hidden" aria-hidden="true" />
+                    <div className="flex items-center justify-between border-b border-[#efede7] pb-3">
+                      <div>
+                        <p className="text-sm font-bold text-charcoal-ink">
+                          Filter Event
+                        </p>
+                        <p className="text-xs text-slate-body">
+                          Kombinasikan format, biaya, dan kategori sekaligus.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setFilterOpen(false)}
+                        aria-label="Tutup panel filter"
+                        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e3e7ec] text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setFilterOpen(false)}
-                      aria-label="Tutup panel filter"
-                      className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-[#e3e7ec] text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
 
                   <div className="mt-4 space-y-5">
                     {/* Format */}
@@ -323,7 +330,7 @@ export function EventCatalogClient({
                                 setFormat(opt.value);
                                 setCurrentPage(1);
                               }}
-                              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 selected
                                   ? "border-cerulean-deep bg-cerulean-deep text-pure-white"
                                   : "border-[#dcdfe4] bg-warm-alabaster/70 text-charcoal-ink hover:border-cerulean-sky hover:bg-pure-white"
@@ -356,7 +363,7 @@ export function EventCatalogClient({
                                 setPricing(opt.value);
                                 setCurrentPage(1);
                               }}
-                              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 selected
                                   ? "border-cerulean-deep bg-cerulean-deep text-pure-white"
                                   : "border-[#dcdfe4] bg-warm-alabaster/70 text-charcoal-ink hover:border-cerulean-sky hover:bg-pure-white"
@@ -389,7 +396,7 @@ export function EventCatalogClient({
                                 setCategory(opt.value);
                                 setCurrentPage(1);
                               }}
-                              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 selected
                                   ? "border-cerulean-deep bg-cerulean-deep text-pure-white"
                                   : "border-[#dcdfe4] bg-warm-alabaster/70 text-charcoal-ink hover:border-cerulean-sky hover:bg-pure-white"
@@ -412,7 +419,7 @@ export function EventCatalogClient({
                       type="button"
                       disabled={activeFilterCount === 0}
                       onClick={handleResetFiltersOnly}
-                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-body transition-colors hover:text-charcoal-ink disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 px-2 text-xs font-semibold text-slate-body transition-colors hover:text-charcoal-ink disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Reset pilihan</span>
@@ -421,12 +428,13 @@ export function EventCatalogClient({
                     <button
                       type="button"
                       onClick={() => setFilterOpen(false)}
-                      className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-4 py-1.5 text-xs font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                      className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-5 py-2 text-xs font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
                     >
                       Lihat {filteredEvents.length} event
                     </button>
                   </div>
                 </div>
+                </>
               ) : null}
             </div>
 

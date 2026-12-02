@@ -824,14 +824,14 @@ export function EventEditorForm({
 
       {/* Main Event Form */}
       <form onSubmit={handleSaveSubmit} className="space-y-6">
-        <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
+        <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-4 sm:p-6">
           <h2 className="text-base font-semibold text-charcoal-ink">
             Informasi utama event
           </h2>
 
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {/* Poster Upload with Client-Side WebP Compression */}
-            <div className="sm:col-span-2">
+            <div className="min-w-0 sm:col-span-2">
               <span className="block text-sm font-medium text-charcoal-ink">
                 Poster event (rasio 16:9 · otomatis dikompresi ke WebP)
               </span>
@@ -1071,7 +1071,7 @@ export function EventEditorForm({
             </div>
 
             {/* Multi-Mentor Picker + Reliable Redirect to Add New Mentor */}
-            <div className="sm:col-span-2">
+            <div className="min-w-0 sm:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="block text-sm font-medium text-charcoal-ink">
                   Mentor event (bisa lebih dari 1 mentor)
@@ -1080,7 +1080,7 @@ export function EventEditorForm({
                   <button
                     type="button"
                     onClick={addMentorRow}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3 text-xs font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3.5 text-xs font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Tambah mentor lain</span>
@@ -1091,7 +1091,7 @@ export function EventEditorForm({
                         ? `/admin/events/${initialEvent.id}`
                         : "/admin/events/new",
                     )}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-soft-mist px-3.5 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/40"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-soft-mist px-3.5 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/40"
                   >
                     <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Tambah mentor baru</span>
@@ -1177,7 +1177,7 @@ export function EventEditorForm({
             </h3>
 
             {format === "online" ? (
-              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label
                     htmlFor="ev-platform"
@@ -1228,7 +1228,7 @@ export function EventEditorForm({
                 </div>
               </div>
             ) : (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="ev-venue-name"
@@ -1325,7 +1325,7 @@ export function EventEditorForm({
                 key={tier.id ?? idx}
                 className="rounded-md border border-[#e6e3db] bg-warm-alabaster/50 p-4"
               >
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-body">
                       Nama paket
@@ -1475,7 +1475,7 @@ export function EventEditorForm({
                   </p>
 
                   {/* Preset Quick-Pick Chips */}
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {PRESET_TIER_BENEFITS.map((preset) => {
                       const active = getTierBenefitsList(
                         tier.benefitsText,
@@ -1485,7 +1485,7 @@ export function EventEditorForm({
                           key={preset}
                           type="button"
                           onClick={() => toggleTierBenefit(idx, preset)}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                             active
                               ? "border-cerulean-deep bg-[#e7f4fa] text-cerulean-deep"
                               : "border-[#dcdfe4] bg-pure-white text-slate-body hover:border-cerulean-sky hover:text-charcoal-ink"
@@ -1515,13 +1515,13 @@ export function EventEditorForm({
                           addCustomTierBenefit(idx);
                         }
                       }}
-                      placeholder="Tambah benefit custom, misal: Konsultasi 1-on-1 bersama mentor"
-                      className="h-9 flex-1 rounded-full border border-[#dcdfe4] bg-pure-white px-3.5 text-xs text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                      placeholder="Tambah benefit custom, misal: Konsultasi 1-on-1"
+                      className="h-10 flex-1 rounded-full border border-[#dcdfe4] bg-pure-white px-4 text-xs text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => addCustomTierBenefit(idx)}
-                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-full border border-[#dcdfe4] bg-pure-white px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist/40"
+                      className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-full border border-[#dcdfe4] bg-pure-white px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist/40"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Tambah benefit</span>
@@ -1530,20 +1530,20 @@ export function EventEditorForm({
 
                   {/* Active Benefits List */}
                   {getTierBenefitsList(tier.benefitsText).length > 0 ? (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {getTierBenefitsList(tier.benefitsText).map((b) => (
                         <span
                           key={b}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3 py-1 text-xs font-medium text-charcoal-ink ring-1 ring-[#e3e0d8]"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-full bg-pure-white py-1 pl-3 pr-1 text-xs font-medium text-charcoal-ink ring-1 ring-[#e3e0d8]"
                         >
                           <span>{b}</span>
                           <button
                             type="button"
                             onClick={() => removeTierBenefit(idx, b)}
                             aria-label={`Hapus benefit ${b}`}
-                            className="cursor-pointer text-slate-body hover:text-status-danger"
+                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-body transition-colors hover:bg-status-danger-bg hover:text-status-danger"
                           >
-                            <X className="h-3 w-3" aria-hidden="true" />
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </span>
                       ))}
@@ -1628,7 +1628,7 @@ export function EventEditorForm({
                         </button>
                       </div>
 
-                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                           <label
                             htmlFor={`prompt-title-${idx}`}
@@ -1770,7 +1770,7 @@ export function EventEditorForm({
                         </button>
                       </div>
 
-                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                           <label
                             htmlFor={`mat-draft-title-${idx}`}

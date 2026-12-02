@@ -106,7 +106,7 @@ export default async function MentorDetailPage({
                     alt={mentor.name}
                     fill
                     sizes="112px"
-                    className="object-cover"
+                    className="object-cover object-top"
                   />
                 </div>
               ) : (
@@ -172,7 +172,7 @@ export default async function MentorDetailPage({
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-2 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
                       >
                         <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{link.label}</span>

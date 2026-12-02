@@ -245,7 +245,7 @@ export function DashboardShell({
           key={pathname}
           id="main-content"
           tabIndex={-1}
-          className="animate-page-enter mx-auto w-full max-w-[1380px] flex-1 px-6 pb-24 pt-8 lg:px-10 lg:pb-24 lg:py-10"
+          className="animate-page-enter mx-auto w-full max-w-[1380px] flex-1 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-24 lg:py-10"
         >
           {children}
         </main>
@@ -260,7 +260,7 @@ export function DashboardShell({
         rel="noopener noreferrer"
         title={`Hubungi ${WHATSAPP_CS_NAME} via WhatsApp`}
         aria-label={`Butuh bantuan? Hubungi ${WHATSAPP_CS_NAME} via WhatsApp`}
-        className="fixed bottom-5 right-5 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-pure-white shadow-[0_10px_28px_rgba(31,122,76,0.34)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#1ea952]"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-pure-white shadow-[0_10px_28px_rgba(31,122,76,0.34)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#1ea952] sm:bottom-5 sm:right-5 sm:h-13 sm:w-13"
       >
         <svg
           viewBox="0 0 24 24"

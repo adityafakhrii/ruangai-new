@@ -255,9 +255,9 @@ export function EventDetailPurchase({
 
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Event Content + Benefits + Learning Points + Package Selection */}
-        <div className="space-y-11 lg:col-span-8">
+        <div className="min-w-0 space-y-11 lg:col-span-8">
           {/* About & Quick Participant Guide */}
           <section>
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
@@ -267,7 +267,7 @@ export function EventDetailPurchase({
               {event.description}
             </p>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
                   <Users className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -304,7 +304,7 @@ export function EventDetailPurchase({
               Manfaat untuk kamu
             </h2>
             {tiers[0]?.benefits && tiers[0].benefits.length > 0 ? (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {tiers[0].benefits.map((benefit, idx) => {
                   const meta = getBenefitCardMeta(benefit, idx);
                   const Icon = meta.icon;
@@ -335,7 +335,7 @@ export function EventDetailPurchase({
                 })}
               </div>
             ) : (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
                     <Award className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -483,7 +483,7 @@ export function EventDetailPurchase({
                           {m.name}
                         </p>
                         {m.role ? (
-                          <p className="truncate text-sm text-slate-body">
+                          <p className="line-clamp-2 text-sm text-slate-body sm:truncate">
                             {m.role}
                             {m.organization ? ` · ${m.organization}` : ""}
                           </p>
@@ -517,7 +517,7 @@ export function EventDetailPurchase({
               aria-labelledby="pilih-paket-heading"
               className={`mt-5 ${
                 tiers.length > 1
-                  ? "grid gap-4 sm:grid-cols-2"
+                  ? "grid grid-cols-1 gap-4 sm:grid-cols-2"
                   : "space-y-3"
               }`}
             >
@@ -636,14 +636,14 @@ export function EventDetailPurchase({
         </div>
 
         {/* Right Sticky Summary Column (Desktop) */}
-        <aside className="space-y-4 lg:sticky lg:top-[104px] lg:col-span-4">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-[104px] lg:col-span-4">
           {/* Gimmick Promo Countdown Card */}
           <div className="flex items-center gap-3.5 rounded-2xl border border-tangerine-deep/20 bg-[#fff5ed] px-4 py-3.5 shadow-[var(--shadow-card)]">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-vibrant-tangerine text-pure-white">
               <Timer className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-tangerine-deep">
+              <p className="text-xs font-bold uppercase tracking-wider text-tangerine-deep">
                 {(selectedTier?.price ?? 0) > 0
                   ? "Diskon berakhir dalam"
                   : "Pendaftaran ditutup dalam"}
@@ -653,7 +653,7 @@ export function EventDetailPurchase({
                   <span className="block text-xl font-extrabold leading-none">
                     00
                   </span>
-                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
+                  <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-body">
                     Hari
                   </span>
                 </div>
@@ -664,7 +664,7 @@ export function EventDetailPurchase({
                   <span className="block text-xl font-extrabold leading-none">
                     00
                   </span>
-                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
+                  <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-body">
                     Jam
                   </span>
                 </div>
@@ -675,7 +675,7 @@ export function EventDetailPurchase({
                   <span className="block text-xl font-extrabold leading-none">
                     {gimmickMins}
                   </span>
-                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
+                  <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-body">
                     Menit
                   </span>
                 </div>
@@ -686,7 +686,7 @@ export function EventDetailPurchase({
                   <span className="block text-xl font-extrabold leading-none text-vibrant-tangerine">
                     {gimmickSecs}
                   </span>
-                  <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-slate-body">
+                  <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-body">
                     Detik
                   </span>
                 </div>
@@ -886,7 +886,7 @@ export function EventDetailPurchase({
       </div>
 
       {/* Persistent Pinned Bottom Price & CTA Bar (All Viewports: Mobile + Desktop) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e0d8] bg-pure-white/95 px-5 py-3.5 shadow-[0_-10px_30px_rgba(34,44,52,0.08)] backdrop-blur-md">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e0d8] bg-pure-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(34,44,52,0.08)] backdrop-blur-md sm:px-5 sm:pt-3.5 sm:pb-[max(0.875rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4 lg:px-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm font-medium text-slate-body">

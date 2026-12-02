@@ -172,10 +172,10 @@ export default async function LayananPage() {
         <section className="mx-auto max-w-[1220px] px-6 py-14 lg:px-8 lg:py-18">
           <div
             aria-labelledby="inquiries-heading"
-            className="overflow-hidden rounded-[26px] border border-cerulean-deep/20 bg-cerulean-deep p-7 text-pure-white shadow-[0_18px_46px_rgba(45,110,142,0.2)] sm:p-10"
+            className="overflow-hidden rounded-[26px] border border-cerulean-deep/20 bg-cerulean-deep p-5 text-pure-white shadow-[0_18px_46px_rgba(45,110,142,0.2)] sm:p-10"
           >
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-pure-white/15 px-3.5 py-1 text-xs font-semibold text-[#eaf6fb]">
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ask for Inquiries</span>
@@ -191,17 +191,17 @@ export default async function LayananPage() {
                 </p>
               </div>
 
-              <div className="space-y-3 lg:col-span-5">
+              <div className="min-w-0 space-y-3 lg:col-span-5">
                 <a
                   href="mailto:temanrai@codepolitan.com?subject=Inquiry%20Layanan%20RuangAI"
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-pure-white px-5 py-4 text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-pure-white px-4 py-3.5 text-charcoal-ink transition-colors hover:bg-warm-alabaster sm:px-5 sm:py-4"
                 >
-                  <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft-mist text-cerulean-deep">
                       <Mail className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <div className="min-w-0">
-                      <span className="block text-[11px] font-medium text-slate-body">
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-xs font-medium text-slate-body">
                         Email Inquiries
                       </span>
                       <span className="block truncate text-sm font-bold text-cerulean-deep">
@@ -218,15 +218,15 @@ export default async function LayananPage() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-vibrant-tangerine px-5 py-4 text-pure-white transition-colors hover:bg-tangerine-deep"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-vibrant-tangerine px-4 py-3.5 text-pure-white transition-colors hover:bg-tangerine-deep sm:px-5 sm:py-4"
                 >
-                  <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pure-white/20 text-pure-white">
                       <MessageCircle className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <div className="min-w-0">
-                      <span className="block text-[11px] font-medium text-pure-white/85">
-                        WhatsApp Fast Response · {WHATSAPP_CS_DISPLAY}
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-xs font-medium leading-snug text-pure-white/90">
+                        WhatsApp · {WHATSAPP_CS_DISPLAY}
                       </span>
                       <span className="block truncate text-sm font-bold">
                         Hubungi {WHATSAPP_CS_NAME} via WhatsApp
@@ -239,7 +239,7 @@ export default async function LayananPage() {
                 <div className="pt-1 text-center lg:text-left">
                   <Link
                     href="/hubungi-kami"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#eaf6fb] underline hover:text-pure-white"
+                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[#eaf6fb] underline hover:text-pure-white"
                   >
                     <span>Atau kirim pesan lewat halaman Hubungi Kami</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

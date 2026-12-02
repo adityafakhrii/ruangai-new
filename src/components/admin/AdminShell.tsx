@@ -126,7 +126,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f7f6f2]">
+    <div className="flex min-h-dvh bg-[#f7f6f2]">
       <aside className="hidden w-[252px] shrink-0 border-r border-[#e8e5dd] bg-pure-white lg:fixed lg:inset-y-0 lg:left-0 lg:block">
         {sidebarContent}
       </aside>
@@ -170,7 +170,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           key={pathname}
           id="main-content"
           tabIndex={-1}
-          className="animate-page-enter mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
+          className="animate-page-enter mx-auto w-full max-w-[1440px] flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
         >
           {children}
         </main>

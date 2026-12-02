@@ -89,7 +89,7 @@ export default async function ParticipantEventRoomPage({
 
       {/* Event Room Summary Header with Visual Poster */}
       <section className="mt-5 rounded-xl border border-[#e6e3db] bg-pure-white p-5 sm:p-6">
-        <div className="grid items-center gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-[#e3e0d8] bg-soft-mist/40 lg:col-span-4">
             <Image
               src={getEventBannerUrl(room.event)}
@@ -101,7 +101,7 @@ export default async function ParticipantEventRoomPage({
             />
           </div>
 
-          <div className="lg:col-span-8">
+          <div className="min-w-0 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-whisper-border pb-4">
               <div className="flex items-center gap-2 text-sm font-medium text-charcoal-ink">
                 <span
@@ -134,7 +134,7 @@ export default async function ParticipantEventRoomPage({
               {room.event.title}
             </h1>
 
-            <dl className="mt-5 grid gap-3 sm:grid-cols-[1.35fr_0.85fr_1fr]">
+            <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[1.35fr_0.85fr_1fr]">
               <div className="flex items-center gap-3 rounded-xl border border-cerulean-deep/20 bg-[#f4fafd] px-4 py-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pure-white text-cerulean-deep shadow-[0_2px_8px_rgba(45,110,142,0.08)]">
                   <Calendar

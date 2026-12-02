@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
@@ -18,6 +18,12 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -38,7 +44,7 @@ export default function RootLayout({
       lang="id"
       className={`${plusJakartaSans.variable} ${inter.variable}`}
     >
-      <body className="min-h-screen bg-warm-alabaster text-charcoal-ink antialiased">
+      <body className="min-h-dvh bg-warm-alabaster text-charcoal-ink antialiased">
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>

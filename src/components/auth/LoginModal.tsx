@@ -52,7 +52,7 @@ export function LoginModal({
           onClose();
         }
       }}
-      className="ruangai-modal m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-[460px] overflow-y-auto rounded-[24px] border border-[#e8e5dd] bg-pure-white p-0 text-charcoal-ink shadow-[0_24px_70px_rgba(34,44,52,0.22)]"
+      className="ruangai-modal m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[460px] overflow-y-auto rounded-[24px] border border-[#e8e5dd] bg-pure-white p-0 text-charcoal-ink shadow-[0_24px_70px_rgba(34,44,52,0.22)]"
     >
       <div className="relative px-6 pb-7 pt-8 sm:px-8">
         <button

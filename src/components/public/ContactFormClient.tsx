@@ -73,7 +73,7 @@ export function ContactFormClient() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="contact-name"
@@ -87,7 +87,7 @@ export function ContactFormClient() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Boleh nama panggilan atau nama lengkap"
+            placeholder="Nama lengkap atau panggilan"
             className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
           />
         </div>
@@ -124,7 +124,7 @@ export function ContactFormClient() {
           type="text"
           value={organization}
           onChange={(e) => setOrganization(e.target.value)}
-          placeholder="Boleh dikosongkan, atau tulis nama perusahaan, kampus, atau komunitas"
+          placeholder="Nama perusahaan, kampus, atau komunitas"
           className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
         />
       </div>

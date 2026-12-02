@@ -373,36 +373,38 @@ export function EventRoomWorkspace({
         </div>
       ) : null}
       {/* Pill tablist matching dashboard status filter */}
-      <div
-        role="tablist"
-        aria-label="Menu ruang event"
-        className="inline-flex flex-wrap gap-1.5 rounded-3xl border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)] sm:rounded-full"
-      >
-        {ROOM_TABS.map((tab, idx) => {
-          const selected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={`room-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`inline-flex flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-150 ${
-                selected
-                  ? "bg-cerulean-deep font-semibold text-pure-white shadow-sm"
-                  : "font-medium text-charcoal-ink hover:bg-warm-alabaster"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="-mx-1 overflow-x-auto px-1 pb-1 no-scrollbar">
+        <div
+          role="tablist"
+          aria-label="Menu ruang event"
+          className="inline-flex min-w-max flex-nowrap gap-1.5 rounded-full border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)]"
+        >
+          {ROOM_TABS.map((tab, idx) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`room-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`inline-flex min-h-10 flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-150 ${
+                  selected
+                    ? "bg-cerulean-deep font-semibold text-pure-white shadow-sm"
+                    : "font-medium text-charcoal-ink hover:bg-warm-alabaster"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Tab 1: Access & E-Ticket */}
@@ -501,7 +503,7 @@ export function EventRoomWorkspace({
               </div>
             </div>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Offline E-Ticket QR Card */}
               <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-6 lg:col-span-7">
                 <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">

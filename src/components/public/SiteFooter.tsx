@@ -86,7 +86,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-[#e8e5dd] bg-pure-white">
       <div className="mx-auto max-w-[1380px] px-6 py-14 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
             <Link href="/" className="inline-flex items-center">
               <Image
@@ -106,11 +106,11 @@ export function SiteFooter() {
             <h2 className="text-sm font-semibold text-charcoal-ink">
               Program
             </h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-body">
+            <ul className="mt-2.5 space-y-0.5 text-sm text-slate-body">
               <li>
                 <Link
                   href="/events"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Semua event
                 </Link>
@@ -118,7 +118,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/events?format=online"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Event online
                 </Link>
@@ -126,7 +126,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/events?format=offline"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Workshop tatap muka
                 </Link>
@@ -134,7 +134,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/ai-update"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   AI Update mingguan
                 </Link>
@@ -142,7 +142,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/layanan"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Layanan &amp; Corporate Training
                 </Link>
@@ -154,11 +154,11 @@ export function SiteFooter() {
             <h2 className="text-sm font-semibold text-charcoal-ink">
               RuangAI
             </h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-body">
+            <ul className="mt-2.5 space-y-0.5 text-sm text-slate-body">
               <li>
                 <Link
                   href="/tentang-kami"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Tentang kami
                 </Link>
@@ -166,7 +166,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/hubungi-kami"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Hubungi kami
                 </Link>
@@ -174,7 +174,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/dashboard"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Dashboard peserta
                 </Link>
@@ -182,7 +182,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/login"
-                  className="transition-colors hover:text-cerulean-deep"
+                  className="inline-flex min-h-10 items-center transition-colors hover:text-cerulean-deep"
                 >
                   Masuk dengan Google
                 </Link>

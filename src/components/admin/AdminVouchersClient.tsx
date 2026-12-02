@@ -253,8 +253,70 @@ export function AdminVouchersClient({
         </p>
       ) : null}
 
-      {/* Voucher List Table */}
-      <div className="mt-5 overflow-x-auto rounded-lg border border-[#e6e3db]">
+      {/* Mobile Card List (< md) */}
+      <div className="mt-5 space-y-3 md:hidden">
+        {vouchers.length === 0 ? (
+          <div className="rounded-xl border border-[#e6e3db] bg-pure-white px-4 py-8 text-center text-sm text-slate-body">
+            Belum ada voucher dibuat.
+          </div>
+        ) : (
+          vouchers.map((v) => (
+            <article
+              key={v.id}
+              className="rounded-xl border border-[#e6e3db] bg-pure-white p-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-mono text-base font-bold text-charcoal-ink">
+                    {v.code}
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium text-cerulean-deep">
+                    {v.discount_type === "percent"
+                      ? `Diskon ${v.discount_value}%`
+                      : `Potongan ${formatCurrencyIdr(v.discount_value)}`}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    v.is_active
+                      ? "bg-status-success-bg text-status-success"
+                      : "bg-[#f3f4f6] text-slate-body"
+                  }`}
+                >
+                  {v.is_active ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+
+              <p className="mt-2 tabular-nums text-xs text-slate-body">
+                Pemakaian: {v.used_count} / {v.max_uses ?? "∞"}
+              </p>
+
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-whisper-border pt-3">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleToggle(v.id, v.is_active)}
+                  className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-[#dcdfe4] px-4 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                >
+                  {v.is_active ? "Nonaktifkan" : "Aktifkan"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleDelete(v.id)}
+                  aria-label={`Hapus voucher ${v.code}`}
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#e3e0d8] text-slate-body transition-colors hover:border-status-danger/45 hover:bg-status-danger-bg hover:text-status-danger"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Voucher List Table (>= md) */}
+      <div className="mt-5 hidden overflow-x-auto rounded-lg border border-[#e6e3db] md:block">
         <table className="w-full min-w-[600px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">
@@ -306,7 +368,7 @@ export function AdminVouchersClient({
                         type="button"
                         disabled={isPending}
                         onClick={() => handleToggle(v.id, v.is_active)}
-                        className="rounded-full border border-[#dcdfe4] px-3 py-1 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                        className="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[#dcdfe4] px-3.5 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
                       >
                         {v.is_active ? "Nonaktifkan" : "Aktifkan"}
                       </button>
@@ -315,7 +377,7 @@ export function AdminVouchersClient({
                         disabled={isPending}
                         onClick={() => handleDelete(v.id)}
                         aria-label={`Hapus voucher ${v.code}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-body transition-colors hover:bg-status-danger-bg hover:text-status-danger"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-body transition-colors hover:bg-status-danger-bg hover:text-status-danger"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>

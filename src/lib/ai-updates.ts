@@ -64,7 +64,7 @@ const SAMPLE_AI_UPDATES: AiUpdateRecord[] = [
     title: "AI Update Spesial: Tools Riset & Ringkas Dokumen Cepat",
     description:
       "Rekaman siaran YouTube Live yang membedah tools AI terbaik untuk membaca dokumen panjang, menyusun ringkasan, dan merapikan catatan tim.",
-    banner_url: "/images/events/poster-webinar-online.jpg",
+    banner_url: "/images/events/poster-webinar-ai.jpg",
     start_at: "2026-11-25T12:00:00.000Z",
     end_at: "2026-11-25T13:30:00.000Z",
     youtube_url: DEFAULT_AI_UPDATE_YOUTUBE_URL,

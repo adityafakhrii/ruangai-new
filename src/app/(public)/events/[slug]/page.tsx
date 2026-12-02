@@ -101,8 +101,8 @@ export default async function EventDetailPage({
               <span>Kembali ke jadwal event</span>
             </Link>
 
-            <div className="mt-6 grid items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+            <div className="mt-6 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
                   <span className="inline-flex items-center gap-2 font-semibold text-charcoal-ink">
                     <span
@@ -151,7 +151,7 @@ export default async function EventDetailPage({
             </div>
 
             {/* Highlighted Schedule & Location Cards */}
-            <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+            <dl className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="flex items-start gap-4 rounded-2xl border border-charcoal-ink/10 bg-pure-white p-4 shadow-[0_8px_24px_rgba(45,110,142,0.07)] sm:p-5">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-soft-mist text-cerulean-deep">
                   <Calendar

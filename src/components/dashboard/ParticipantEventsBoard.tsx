@@ -124,41 +124,43 @@ export function ParticipantEventsBoard({
 
   return (
     <section className="mt-5">
-      <div
-        role="tablist"
-        aria-label="Filter status event saya"
-        className="inline-flex flex-wrap gap-1.5 rounded-3xl border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)] sm:rounded-full"
-      >
-        {tabs.map((item) => {
-          const selected = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setTab(item.id)}
-              className={`inline-flex flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-150 ${
-                selected
-                  ? "bg-cerulean-deep font-semibold text-pure-white shadow-sm"
-                  : "font-medium text-charcoal-ink hover:bg-warm-alabaster"
-              }`}
-            >
-              <span>{item.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+      <div className="-mx-1 overflow-x-auto px-1 pb-1 no-scrollbar">
+        <div
+          role="tablist"
+          aria-label="Filter status event saya"
+          className="inline-flex min-w-max flex-nowrap gap-1.5 rounded-full border border-[#dcdad2] bg-pure-white p-1.5 shadow-[0_2px_10px_rgba(34,44,52,0.05)]"
+        >
+          {tabs.map((item) => {
+            const selected = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setTab(item.id)}
+                className={`inline-flex min-h-10 flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-150 ${
                   selected
-                    ? "bg-pure-white/20 text-pure-white"
-                    : item.id === "pending" && item.count > 0
-                      ? "bg-soft-apricot text-tangerine-deep"
-                      : "border border-[#e6e3db] bg-warm-alabaster text-charcoal-ink"
+                    ? "bg-cerulean-deep font-semibold text-pure-white shadow-sm"
+                    : "font-medium text-charcoal-ink hover:bg-warm-alabaster"
                 }`}
               >
-                {item.count}
-              </span>
-            </button>
-          );
-        })}
+                <span>{item.label}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+                    selected
+                      ? "bg-pure-white/20 text-pure-white"
+                      : item.id === "pending" && item.count > 0
+                        ? "bg-soft-apricot text-tangerine-deep"
+                        : "border border-[#e6e3db] bg-warm-alabaster text-charcoal-ink"
+                  }`}
+                >
+                  {item.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="mt-4 space-y-4">

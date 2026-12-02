@@ -315,7 +315,7 @@ export function AiUpdateShowcase({
             setSurveyOpen(false);
           }
         }}
-        className="ruangai-modal m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-[740px] overflow-y-auto rounded-[28px] border border-[#e8e5dd] bg-warm-alabaster p-0 text-charcoal-ink shadow-[0_24px_70px_rgba(34,44,52,0.24)]"
+        className="ruangai-modal m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[740px] overflow-y-auto rounded-[28px] border border-[#e8e5dd] bg-warm-alabaster p-0 text-charcoal-ink shadow-[0_24px_70px_rgba(34,44,52,0.24)]"
       >
         <div className="relative px-4 py-5 sm:px-6">
           <button

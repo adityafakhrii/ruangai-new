@@ -15,8 +15,8 @@ export function LandingMotionChoreographer({
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // 1. Hero Entrance Choreography (Staging + Follow-Through & Overlap)
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 768px)", () => {
+        // 1. Hero Entrance Choreography (Desktop & Tablet only; mobile renders visible immediately without blank fold gap)
         const heroTl = gsap.timeline({
           defaults: { ease: "power3.out" },
         });

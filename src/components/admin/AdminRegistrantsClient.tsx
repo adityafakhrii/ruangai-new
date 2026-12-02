@@ -302,8 +302,8 @@ export function AdminRegistrantsClient({
 
       {/* Filter Toolbar */}
       <div className="space-y-3 rounded-lg border border-[#e6e3db] bg-pure-white p-4">
-        <div className="grid gap-3 sm:grid-cols-12">
-          <div className="relative sm:col-span-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="relative min-w-0 sm:col-span-2 lg:col-span-4">
             <label htmlFor="participant-search" className="sr-only">
               Cari peserta
             </label>
@@ -321,7 +321,7 @@ export function AdminRegistrantsClient({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <CustomSelect
               id="participant-month-filter"
               value={monthFilter}
@@ -330,7 +330,7 @@ export function AdminRegistrantsClient({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <CustomSelect
               id="participant-occupation-filter"
               value={occupationFilter}
@@ -339,7 +339,7 @@ export function AdminRegistrantsClient({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <CustomSelect
               id="participant-city-filter"
               value={cityFilter}
@@ -348,7 +348,7 @@ export function AdminRegistrantsClient({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <CustomSelect
               id="participant-referral-filter"
               value={referralFilter}
@@ -367,7 +367,7 @@ export function AdminRegistrantsClient({
             <button
               type="button"
               onClick={resetFilters}
-              className="font-semibold text-cerulean-deep hover:text-charcoal-ink"
+              className="min-h-9 font-semibold text-cerulean-deep hover:text-charcoal-ink"
             >
               Reset semua filter
             </button>
@@ -375,8 +375,79 @@ export function AdminRegistrantsClient({
         </div>
       </div>
 
-      {/* Participants Database Table */}
-      <div className="overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white">
+      {/* Mobile & Tablet Card List (< lg) */}
+      <div className="space-y-3 lg:hidden">
+        {filteredAndSorted.length === 0 ? (
+          <div className="rounded-xl border border-[#e6e3db] bg-pure-white px-5 py-10 text-center text-sm text-slate-body">
+            Tidak ada peserta yang sesuai dengan filter saat ini.
+          </div>
+        ) : (
+          filteredAndSorted.map((p) => (
+            <article
+              key={p.key}
+              className="rounded-xl border border-[#e6e3db] bg-pure-white p-4 shadow-[var(--shadow-card)]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link
+                    href={`/admin/registrations/${p.key}`}
+                    className="block text-sm font-bold text-charcoal-ink hover:text-cerulean-deep"
+                  >
+                    {p.name}
+                  </Link>
+                  <p className="truncate text-xs text-slate-body">{p.email}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#edf7fc] px-2.5 py-1 text-xs font-semibold tabular-nums text-cerulean-deep">
+                  {p.totalEvents} event
+                </span>
+              </div>
+
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-y border-whisper-border py-2.5 text-xs">
+                <div>
+                  <dt className="text-slate-body">WhatsApp</dt>
+                  <dd className="mt-0.5 tabular-nums font-medium text-charcoal-ink">
+                    {p.whatsapp}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-body">Domisili</dt>
+                  <dd className="mt-0.5 font-medium text-charcoal-ink">
+                    {p.city}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-body">Profesi</dt>
+                  <dd className="mt-0.5 truncate font-medium text-cerulean-deep">
+                    {formatShortOccupation(p.occupation)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-body">Instansi</dt>
+                  <dd className="mt-0.5 truncate font-medium text-charcoal-ink">
+                    {p.organization}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-body">
+                  Terdaftar {formatEventDate(p.joinedAt)}
+                </span>
+                <Link
+                  href={`/admin/registrations/${p.key}`}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#d6d3cb] bg-pure-white px-4 py-2 text-xs font-semibold text-charcoal-ink transition-colors hover:border-cerulean-deep hover:text-cerulean-deep"
+                >
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Lihat detail</span>
+                </Link>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Participants Database Table (>= lg) */}
+      <div className="hidden overflow-x-auto rounded-lg border border-[#e6e3db] bg-pure-white lg:block">
         <table className="w-full min-w-[880px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-whisper-border bg-[#faf9f6] text-xs font-semibold text-slate-body">

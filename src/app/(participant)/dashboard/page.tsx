@@ -111,7 +111,7 @@ export default async function ParticipantDashboardPage() {
           return (
             <div
               key={item.label}
-              className="flex items-center justify-between gap-2.5 rounded-xl border border-[#e6e3db] bg-pure-white px-4 py-2.5"
+              className="flex flex-col justify-between gap-2 rounded-xl border border-[#e6e3db] bg-pure-white px-3.5 py-3 sm:flex-row sm:items-center sm:gap-2.5 sm:px-4 sm:py-2.5"
             >
               <div className="flex min-w-0 items-center gap-2 text-slate-body">
                 <Icon
@@ -119,11 +119,11 @@ export default async function ParticipantDashboardPage() {
                   strokeWidth={1.85}
                   aria-hidden="true"
                 />
-                <span className="truncate text-[13.5px] font-medium text-charcoal-ink sm:text-sm">
+                <span className="text-[13px] font-medium leading-snug text-charcoal-ink sm:truncate sm:text-sm">
                   {item.label}
                 </span>
               </div>
-              <p className="shrink-0 text-lg font-bold tabular-nums text-charcoal-ink sm:text-xl">
+              <p className="shrink-0 text-xl font-bold leading-none tabular-nums text-charcoal-ink">
                 {item.value}
               </p>
             </div>

@@ -46,6 +46,11 @@
 html {
   background-color: #fbf8f1;
   color: #3a3a3a;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
 }
 
 /* Ensure every interactive element shows cursor: pointer (Tailwind v4 resets button cursor to default) */
@@ -301,6 +306,15 @@ a {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #7bbede;
+}
+
+/* Hide scrollbar for clean horizontal pill strips on mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

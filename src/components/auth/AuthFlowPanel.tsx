@@ -387,7 +387,7 @@ export function AuthFlowPanel({
           role="tab"
           aria-selected={mode === "login"}
           onClick={() => switchMode("login")}
-          className={`h-9 cursor-pointer rounded-full text-xs font-semibold transition-colors ${
+          className={`h-10 cursor-pointer rounded-full text-xs font-semibold transition-colors ${
             mode === "login"
               ? "bg-pure-white text-cerulean-deep shadow-xs"
               : "text-slate-body hover:text-charcoal-ink"
@@ -400,7 +400,7 @@ export function AuthFlowPanel({
           role="tab"
           aria-selected={mode === "register"}
           onClick={() => switchMode("register")}
-          className={`h-9 cursor-pointer rounded-full text-xs font-semibold transition-colors ${
+          className={`h-10 cursor-pointer rounded-full text-xs font-semibold transition-colors ${
             mode === "register"
               ? "bg-pure-white text-cerulean-deep shadow-xs"
               : "text-slate-body hover:text-charcoal-ink"
@@ -448,7 +448,7 @@ export function AuthFlowPanel({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-3.5 pr-10 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-3.5 pr-12 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
               <button
                 type="button"
@@ -456,7 +456,7 @@ export function AuthFlowPanel({
                 aria-label={
                   showPassword ? "Sembunyikan password" : "Lihat password"
                 }
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-body hover:text-charcoal-ink"
+                className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-slate-body hover:text-charcoal-ink"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -541,7 +541,7 @@ export function AuthFlowPanel({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-3.5 pr-10 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-3.5 pr-12 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
               <button
                 type="button"
@@ -549,7 +549,7 @@ export function AuthFlowPanel({
                 aria-label={
                   showPassword ? "Sembunyikan password" : "Lihat password"
                 }
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-body hover:text-charcoal-ink"
+                className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-slate-body hover:text-charcoal-ink"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />

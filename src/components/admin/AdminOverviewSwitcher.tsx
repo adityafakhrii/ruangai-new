@@ -33,7 +33,7 @@ export function AdminOverviewSwitcher({
             type="button"
             onClick={() => setVersion("v2")}
             aria-pressed={version === "v2"}
-            className={`cursor-pointer rounded-full px-3 py-1 font-semibold transition-colors ${
+            className={`min-h-9 cursor-pointer rounded-full px-3.5 py-1.5 font-semibold transition-colors ${
               version === "v2"
                 ? "bg-cerulean-deep text-pure-white"
                 : "text-slate-body hover:text-charcoal-ink"
@@ -45,7 +45,7 @@ export function AdminOverviewSwitcher({
             type="button"
             onClick={() => setVersion("v1")}
             aria-pressed={version === "v1"}
-            className={`cursor-pointer rounded-full px-3 py-1 font-semibold transition-colors ${
+            className={`min-h-9 cursor-pointer rounded-full px-3.5 py-1.5 font-semibold transition-colors ${
               version === "v1"
                 ? "bg-cerulean-deep text-pure-white"
                 : "text-slate-body hover:text-charcoal-ink"
