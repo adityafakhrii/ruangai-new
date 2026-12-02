@@ -1220,7 +1220,7 @@ export function EventEditorForm({
                     type="text"
                     value={venueName}
                     onChange={(e) => setVenueName(e.target.value)}
-                    placeholder="CODEPOLITAN Space Bandung"
+                    placeholder="CODEPOLITAN Space"
                     className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
                   />
                 </div>
@@ -1252,7 +1252,7 @@ export function EventEditorForm({
                     type="text"
                     value={venueAddress}
                     onChange={(e) => setVenueAddress(e.target.value)}
-                    placeholder="Jl. Cisitu Indah VI No. 6, Dago"
+                    placeholder="Jl. Sangkuriang No.8, Padasuka, Kec. Cimahi Tengah, Kota Cimahi, Jawa Barat 40526"
                     className="mt-1 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
                   />
                 </div>

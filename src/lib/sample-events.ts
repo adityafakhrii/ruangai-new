@@ -114,10 +114,12 @@ export const SAMPLE_EVENTS: EventRecord[] = [
     speaker_role: "Creative AI Director, RuangAI",
     speaker_avatar_url: null,
     meeting_platform: null,
-    venue_name: "CODEPOLITAN Space Bandung",
-    venue_city: "Bandung",
-    venue_address: "Jl. Cisitu Indah VI No. 6, Dago, Coblong, Kota Bandung",
-    maps_url: "https://maps.google.com/?q=CODEPOLITAN+Bandung",
+    venue_name: "CODEPOLITAN Space",
+    venue_city: "Cimahi",
+    venue_address:
+      "Jl. Sangkuriang No.8, Padasuka, Kec. Cimahi Tengah, Kota Cimahi, Jawa Barat 40526",
+    maps_url:
+      "https://maps.google.com/?q=Jl.+Sangkuriang+No.8,+Padasuka,+Kec.+Cimahi+Tengah,+Kota+Cimahi,+Jawa+Barat+40526",
     completed_at: null,
     prompts: [
       {

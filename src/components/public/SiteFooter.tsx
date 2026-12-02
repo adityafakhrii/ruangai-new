@@ -120,7 +120,9 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-whisper-border pt-6 text-sm text-slate-body sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} RuangAI by CODEPOLITAN</p>
-          <p>Bandung dan Jakarta, Indonesia</p>
+          <p>
+            Jl. Sangkuriang No.8, Padasuka, Kec. Cimahi Tengah, Kota Cimahi, Jawa Barat 40526
+          </p>
         </div>
       </div>
     </footer>

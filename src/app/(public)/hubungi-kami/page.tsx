@@ -125,10 +125,10 @@ export default async function HubungiKamiPage() {
                       Studio & Kantor CODEPOLITAN
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
-                      Jl. Cisitu Indah VI No. 6, Dago, Coblong, Kota Bandung, Jawa Barat 40135
+                      Jl. Sangkuriang No.8, Padasuka, Kec. Cimahi Tengah, Kota Cimahi, Jawa Barat 40526
                     </p>
                     <a
-                      href="https://maps.google.com/?q=CODEPOLITAN+Bandung"
+                      href="https://maps.google.com/?q=Jl.+Sangkuriang+No.8,+Padasuka,+Kec.+Cimahi+Tengah,+Kota+Cimahi,+Jawa+Barat+40526"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep hover:underline"
