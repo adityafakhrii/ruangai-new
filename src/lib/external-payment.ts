@@ -20,7 +20,7 @@ export function buildCodepolitanPaymentUrl(
     url.searchParams.set("email", email);
   }
   if (fullName) {
-    url.searchParams.set("name", fullName);
+    url.searchParams.set("fullname", fullName);
   }
   if (phone) {
     url.searchParams.set("phone", phone);
