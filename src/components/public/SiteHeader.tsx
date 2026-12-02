@@ -11,13 +11,11 @@ const EVENT_DROPDOWN_ITEMS = [
   {
     href: "/events",
     label: "Webinar & Workshop",
-    desc: "Kelas interaktif online dan tatap muka bersama mentor.",
     icon: CalendarRange,
   },
   {
     href: "/ai-update",
     label: "AI Update Mingguan",
-    desc: "Siaran YouTube Live gratis membahas tren AI pekan ini.",
     icon: Radio,
   },
 ];
@@ -45,6 +43,30 @@ export function SiteHeader({
   const [eventMenuOpen, setEventMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLLIElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  function openEventDropdown() {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setEventMenuOpen(true);
+  }
+
+  function scheduleCloseEventDropdown() {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      setEventMenuOpen(false);
+    }, 120);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setEventMenuOpen(false);
@@ -165,14 +187,17 @@ export function SiteHeader({
                     <li
                       key={item.href}
                       ref={dropdownRef}
+                      onMouseEnter={openEventDropdown}
+                      onMouseLeave={scheduleCloseEventDropdown}
                       className="relative"
                     >
-                      <button
-                        type="button"
+                      <Link
+                        href={item.href}
                         aria-expanded={eventMenuOpen}
                         aria-haspopup="menu"
-                        onClick={() => setEventMenuOpen((prev) => !prev)}
-                        className={`group relative inline-flex cursor-pointer items-center gap-1 py-1 text-[13.5px] font-semibold transition-colors duration-200 ${
+                        onFocus={openEventDropdown}
+                        onClick={() => setEventMenuOpen(false)}
+                        className={`group relative inline-flex items-center gap-1 py-1 text-[13.5px] font-semibold transition-colors duration-200 ${
                           isCurrent || eventMenuOpen
                             ? "text-cerulean-deep"
                             : "text-slate-body hover:text-charcoal-ink"
@@ -193,45 +218,40 @@ export function SiteHeader({
                               : "scale-x-0 bg-cerulean-sky group-hover:scale-x-100"
                           }`}
                         />
-                      </button>
+                      </Link>
 
                       {eventMenuOpen ? (
-                        <div
-                          role="menu"
-                          aria-label="Submenu jadwal event"
-                          className="absolute left-0 top-[calc(100%+14px)] z-40 w-[310px] rounded-2xl border border-[#e6e3db] bg-pure-white p-2.5 shadow-[0_18px_46px_rgba(34,44,52,0.14)]"
-                        >
-                          {EVENT_DROPDOWN_ITEMS.map((sub) => {
-                            const SubIcon = sub.icon;
-                            const subActive =
-                              pathname === sub.href ||
-                              pathname.startsWith(`${sub.href}/`);
-                            return (
-                              <Link
-                                key={sub.href}
-                                role="menuitem"
-                                href={sub.href}
-                                onClick={() => setEventMenuOpen(false)}
-                                className={`flex items-start gap-3 rounded-xl p-3 transition-colors ${
-                                  subActive
-                                    ? "bg-[#eef7fb]"
-                                    : "hover:bg-warm-alabaster"
-                                }`}
-                              >
-                                <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
-                                  <SubIcon className="h-4 w-4" aria-hidden="true" />
-                                </span>
-                                <span className="min-w-0">
-                                  <span className="block text-[13.5px] font-bold text-charcoal-ink">
-                                    {sub.label}
+                        <div className="absolute left-0 top-full z-40 pt-3">
+                          <div
+                            role="menu"
+                            aria-label="Submenu jadwal event"
+                            className="w-[235px] rounded-2xl border border-[#e6e3db] bg-pure-white p-1.5 shadow-[0_18px_42px_rgba(34,44,52,0.13)]"
+                          >
+                            {EVENT_DROPDOWN_ITEMS.map((sub) => {
+                              const SubIcon = sub.icon;
+                              const subActive =
+                                pathname === sub.href ||
+                                pathname.startsWith(`${sub.href}/`);
+                              return (
+                                <Link
+                                  key={sub.href}
+                                  role="menuitem"
+                                  href={sub.href}
+                                  onClick={() => setEventMenuOpen(false)}
+                                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors ${
+                                    subActive
+                                      ? "bg-[#eef7fb] text-cerulean-deep"
+                                      : "text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
+                                  }`}
+                                >
+                                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                                    <SubIcon className="h-4 w-4" aria-hidden="true" />
                                   </span>
-                                  <span className="mt-0.5 block text-xs leading-snug text-slate-body">
-                                    {sub.desc}
-                                  </span>
-                                </span>
-                              </Link>
-                            );
-                          })}
+                                  <span>{sub.label}</span>
+                                </Link>
+                              );
+                            })}
+                          </div>
                         </div>
                       ) : null}
                     </li>
