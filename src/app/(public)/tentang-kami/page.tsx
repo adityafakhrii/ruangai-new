@@ -134,17 +134,17 @@ const FORMATS = [
   },
   {
     name: "Bootcamp praktik",
-    href: "/events?category=bootcamp",
+    href: "/#bootcamp",
     desc: "Kelas intensif menyusun alur kerja AI siap pakai, lengkap dengan panduan dan tanya jawab.",
   },
   {
     name: "Workshop tatap muka",
-    href: "/events?format=offline",
+    href: "/events?category=workshop",
     desc: "Belajar langsung di lokasi bersama mentor dan peserta lain dengan pendampingan penuh.",
   },
   {
     name: "AI Update mingguan",
-    href: "/events?category=ai_update",
+    href: "/#ai-update",
     desc: "Rangkuman santai kabar dan tools AI terbaru tiap pekan agar kamu selalu update.",
   },
 ];

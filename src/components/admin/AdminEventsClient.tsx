@@ -54,8 +54,6 @@ const EVENTS_PER_PAGE = 20;
 const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
   { value: "all", label: "Semua kategori" },
   { value: "webinar", label: "Webinar" },
-  { value: "bootcamp", label: "Bootcamp" },
-  { value: "ai_update", label: "AI Update" },
   { value: "workshop", label: "Workshop" },
 ];
 
@@ -282,7 +280,8 @@ export function AdminEventsClient({
     const q = query.trim().toLowerCase();
     const list = visibleItems.filter(({ event }) => {
       const effectiveStatus = statusOverrides[event.id] ?? event.status;
-      if (category !== "all" && event.category !== category) return false;
+      if (category === "webinar" && event.category !== "webinar" && event.category !== "ai_update") return false;
+      if (category === "workshop" && event.category !== "workshop" && event.category !== "bootcamp") return false;
       if (format !== "all" && event.format !== format) return false;
       if (status !== "all" && effectiveStatus !== status) return false;
       if (q) {

@@ -13,7 +13,7 @@ import type { EventCategory, EventFormat } from "@/types/database";
 export const metadata: Metadata = {
   title: "Jadwal Event",
   description:
-    "Temukan jadwal webinar, bootcamp, AI Update, dan workshop tatap muka RuangAI by CODEPOLITAN.",
+    "Temukan jadwal webinar dan workshop online maupun tatap muka RuangAI by CODEPOLITAN.",
 };
 
 interface EventsPageProps {
@@ -22,12 +22,7 @@ interface EventsPageProps {
 
 const VALID_FORMATS = new Set<EventFormat>(["online", "offline"]);
 const VALID_PRICINGS = new Set<PricingFilter>(["free", "paid"]);
-const VALID_CATEGORIES = new Set<EventCategory>([
-  "webinar",
-  "bootcamp",
-  "ai_update",
-  "workshop",
-]);
+const VALID_CATEGORIES = new Set<EventCategory>(["webinar", "workshop"]);
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
   const [params, { events }, auth] = await Promise.all([

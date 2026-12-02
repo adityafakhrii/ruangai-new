@@ -842,13 +842,15 @@ export async function getAdminAnalyticsSummary() {
   });
 
   // Category performance
-  const categorySplit = (
-    ["webinar", "bootcamp", "ai_update", "workshop"] as const
-  ).map((cat) => {
-    const catPaid = paidOrders.filter((o) => o.eventCategory === cat);
+  const categorySplit = (["webinar", "workshop"] as const).map((cat) => {
+    const matchesCat = (value: string) =>
+      cat === "webinar"
+        ? value === "webinar" || value === "ai_update"
+        : value === "workshop" || value === "bootcamp";
+    const catPaid = paidOrders.filter((o) => matchesCat(o.eventCategory));
     return {
       category: cat,
-      eventsCount: events.filter((e) => e.category === cat).length,
+      eventsCount: events.filter((e) => matchesCat(e.category)).length,
       registrantsCount: catPaid.length,
       revenue: catPaid.reduce((s, o) => s + o.order.total_amount, 0),
     };

@@ -52,7 +52,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/events?category=ai_update"
+                  href="/#ai-update"
                   className="transition-colors hover:text-cerulean-deep"
                 >
                   AI Update mingguan

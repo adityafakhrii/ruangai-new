@@ -49,10 +49,8 @@ import type {
   MentorRecord,
 } from "@/types/database";
 
-const CATEGORY_OPTIONS: Array<SelectOption<EventCategory>> = [
+const CATEGORY_OPTIONS: Array<SelectOption<"webinar" | "workshop">> = [
   { value: "webinar", label: "Webinar" },
-  { value: "bootcamp", label: "Bootcamp" },
-  { value: "ai_update", label: "AI Update" },
   { value: "workshop", label: "Workshop" },
 ];
 
@@ -167,8 +165,8 @@ export function EventEditorForm({
   const [description, setDescription] = useState(
     initialEvent?.description ?? "",
   );
-  const [category, setCategory] = useState<EventCategory>(
-    initialEvent?.category ?? "webinar",
+  const [category, setCategory] = useState<"webinar" | "workshop">(
+    initialEvent?.category === "workshop" ? "workshop" : "webinar",
   );
   const [format, setFormat] = useState<EventFormat>(
     initialEvent?.format ?? "online",

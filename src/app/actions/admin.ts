@@ -70,7 +70,7 @@ const SaveEventSchema = z.object({
     .regex(/^[a-z0-9-]+$/, "Slug hanya boleh huruf kecil, angka, dan tanda hubung."),
   subtitle: z.string().trim().optional(),
   description: z.string().trim().min(10, "Deskripsi minimal 10 karakter."),
-  category: z.enum(["webinar", "bootcamp", "ai_update", "workshop"]),
+  category: z.enum(["webinar", "workshop"]),
   format: z.enum(["online", "offline"]),
   status: z.enum(["draft", "published", "completed", "archived"]),
   banner_url: z.string().trim().optional(),

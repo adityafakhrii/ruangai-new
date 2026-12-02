@@ -47,7 +47,7 @@ const JOURNEY_STEPS = [
     num: "02",
     title: "Use AI",
     desc: "Gunakan AI untuk menulis, meriset, merangkum, dan bekerja.",
-    href: "/events?category=ai_update",
+    href: "/events?category=webinar",
     icon: PenTool,
     tint: "bg-soft-apricot text-tangerine-deep",
   },
@@ -55,7 +55,7 @@ const JOURNEY_STEPS = [
     num: "03",
     title: "Apply AI",
     desc: "Terapkan AI pada pekerjaan, pendidikan, dan bisnis.",
-    href: "/events?category=bootcamp",
+    href: "/events?category=workshop",
     icon: Briefcase,
     tint: "bg-soft-apricot text-tangerine-deep",
   },
@@ -644,10 +644,10 @@ export default async function HomePage() {
 
               <div className="mt-10 text-center">
                 <Link
-                  href="/events?category=ai_update"
+                  href="/events?category=webinar"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-mist px-6 py-2.5 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
                 >
-                  <span>Lihat semua jadwal AI Update</span>
+                  <span>Lihat semua jadwal webinar</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                 </Link>
               </div>

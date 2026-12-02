@@ -309,12 +309,12 @@ export const SAMPLE_EVENTS: EventRecord[] = [
   {
     id: "11111111-1111-4111-8111-111111111102",
     slug: "bootcamp-ai-workflow-produktivitas",
-    title: "Bootcamp AI Workflow untuk Produktivitas dan Operasional",
+    title: "Workshop AI Workflow untuk Produktivitas dan Operasional",
     subtitle:
       "Rangkai alur kerja otomatis dari tugas berulang di tim operasional tanpa harus menulis kode rumit",
     description:
-      "Bootcamp praktik dua sesi yang membantu tim operasional, admin, dan manajer proyek memetakan pekerjaan berulang, memilih kombinasi tools AI yang aman, serta membangun alur kerja otomatis yang siap diterapkan di kantor.",
-    category: "bootcamp",
+      "Workshop praktik dua sesi yang membantu tim operasional, admin, dan manajer proyek memetakan pekerjaan berulang, memilih kombinasi tools AI yang aman, serta membangun alur kerja otomatis yang siap diterapkan di kantor.",
+    category: "workshop",
     format: "online",
     status: "published",
     banner_url: "/images/events/poster-ai-update.jpg",

@@ -47,8 +47,6 @@ const CATEGORY_OPTIONS: Array<{ value: "all" | EventCategory; label: string }> =
   { value: "all", label: "Semua kategori" },
   { value: "webinar", label: "Webinar" },
   { value: "workshop", label: "Workshop" },
-  { value: "bootcamp", label: "Bootcamp" },
-  { value: "ai_update", label: "AI Update" },
 ];
 
 const SORT_OPTIONS: Array<SelectOption<SortOption>> = [
@@ -118,7 +116,8 @@ export function EventCatalogClient({
 
     const list = events.filter((event) => {
       if (format !== "all" && event.format !== format) return false;
-      if (category !== "all" && event.category !== category) return false;
+      if (category === "webinar" && event.category !== "webinar" && event.category !== "ai_update") return false;
+      if (category === "workshop" && event.category !== "workshop" && event.category !== "bootcamp") return false;
 
       if (pricing !== "all") {
         const lowestPrice = getLowestTierPrice(event);
