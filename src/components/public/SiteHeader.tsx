@@ -4,19 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, CalendarRange, ChevronDown, Menu, Radio, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { GoogleGIcon, LoginModal } from "@/components/auth/LoginModal";
 
 const EVENT_DROPDOWN_ITEMS = [
   {
     href: "/events",
     label: "Webinar & Workshop",
-    icon: CalendarRange,
   },
   {
     href: "/ai-update",
     label: "AI Update Mingguan",
-    icon: Radio,
   },
 ];
 
@@ -225,10 +223,9 @@ export function SiteHeader({
                           <div
                             role="menu"
                             aria-label="Submenu jadwal event"
-                            className="w-[235px] rounded-2xl border border-[#e6e3db] bg-pure-white p-1.5 shadow-[0_18px_42px_rgba(34,44,52,0.13)]"
+                            className="min-w-[200px] rounded-2xl border border-[#e6e3db] bg-pure-white px-4 py-2.5 shadow-[0_18px_42px_rgba(34,44,52,0.13)]"
                           >
                             {EVENT_DROPDOWN_ITEMS.map((sub) => {
-                              const SubIcon = sub.icon;
                               const subActive =
                                 pathname === sub.href ||
                                 pathname.startsWith(`${sub.href}/`);
@@ -238,16 +235,23 @@ export function SiteHeader({
                                   role="menuitem"
                                   href={sub.href}
                                   onClick={() => setEventMenuOpen(false)}
-                                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors ${
+                                  className={`group/sub block py-2 text-[13.5px] font-semibold transition-colors duration-200 ${
                                     subActive
-                                      ? "bg-[#eef7fb] text-cerulean-deep"
-                                      : "text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
+                                      ? "text-cerulean-deep"
+                                      : "text-slate-body hover:text-charcoal-ink"
                                   }`}
                                 >
-                                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
-                                    <SubIcon className="h-4 w-4" aria-hidden="true" />
+                                  <span className="relative inline-block py-0.5">
+                                    {sub.label}
+                                    <span
+                                      aria-hidden="true"
+                                      className={`absolute inset-x-0 -bottom-0.5 h-[2.5px] origin-left rounded-full transition-transform duration-200 ease-out ${
+                                        subActive
+                                          ? "scale-x-100 bg-vibrant-tangerine"
+                                          : "scale-x-0 bg-cerulean-sky group-hover/sub:scale-x-100"
+                                      }`}
+                                    />
                                   </span>
-                                  <span>{sub.label}</span>
                                 </Link>
                               );
                             })}

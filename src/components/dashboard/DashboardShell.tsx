@@ -9,7 +9,6 @@ import {
   Compass,
   LogOut,
   Menu,
-  MessageCircle,
   Receipt,
   RotateCcw,
   ShieldCheck,
@@ -259,12 +258,18 @@ export function DashboardShell({
         )}
         target="_blank"
         rel="noopener noreferrer"
+        title={`Hubungi ${WHATSAPP_CS_NAME} via WhatsApp`}
         aria-label={`Butuh bantuan? Hubungi ${WHATSAPP_CS_NAME} via WhatsApp`}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#1f7a4c] px-4 py-3 text-sm font-bold text-pure-white shadow-[0_12px_30px_rgba(31,122,76,0.34)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#165e3a]"
+        className="fixed bottom-5 right-5 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-pure-white shadow-[0_10px_28px_rgba(31,122,76,0.34)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#1ea952]"
       >
-        <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Bantuan CS · {WHATSAPP_CS_NAME}</span>
-        <span className="sm:hidden">Bantuan CS</span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="h-7 w-7"
+          aria-hidden="true"
+        >
+          <path d="M12.04 2a9.9 9.9 0 0 0-8.44 15.1L2 22l5.05-1.56A9.9 9.9 0 1 0 12.04 2Zm5.78 14.07c-.24.68-1.42 1.3-1.96 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.15-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.19-.14.31-.29.48-.15.17-.3.38-.43.51-.15.15-.3.3-.13.6.17.29.75 1.24 1.61 2 1.11.99 2.04 1.3 2.34 1.45.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.08.12.08.7-.16 1.38Z" />
+        </svg>
       </a>
     </div>
   );
