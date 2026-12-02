@@ -21,6 +21,11 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       touchMultiplier: 1.4,
     });
 
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      lenis.scrollTo(0, { immediate: true });
+    }
+
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => {
