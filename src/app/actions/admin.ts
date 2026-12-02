@@ -34,7 +34,12 @@ import {
   writeDemoVouchers,
   type AdminVoucherRecord,
 } from "@/lib/vouchers";
-import type { EventTier } from "@/types/database";
+import {
+  deleteDemoMentor,
+  slugifyMentorName,
+  upsertDemoMentor,
+} from "@/lib/mentors";
+import type { EventTier, MentorRecord } from "@/types/database";
 
 const TierSchema = z.object({
   id: z.string().optional(),
@@ -70,8 +75,12 @@ const SaveEventSchema = z.object({
   banner_url: z.string().trim().optional(),
   start_at: z.string().min(10, "Jadwal mulai wajib diisi."),
   end_at: z.string().min(10, "Jadwal selesai wajib diisi."),
+  mentor_id: z.string().trim().optional(),
   speaker_name: z.string().trim().optional(),
   speaker_role: z.string().trim().optional(),
+  speaker_avatar_url: z.string().trim().optional(),
+  audience_guide: z.string().trim().optional(),
+  preparation_guide: z.string().trim().optional(),
   learning_points: z.array(z.string()).default([]),
   meeting_platform: z.string().trim().optional(),
   meeting_url: z.string().trim().optional(),
@@ -169,9 +178,12 @@ export async function saveEventAction(
       end_at: endIso,
       registration_closes_at: null,
       learning_points: data.learning_points,
-      speaker_name: data.speaker_name || "Tim Praktisi RuangAI",
+      mentor_id: data.mentor_id || null,
+      speaker_name: data.speaker_name || "Tim Pengajar RuangAI",
       speaker_role: data.speaker_role || "RuangAI by CODEPOLITAN",
-      speaker_avatar_url: null,
+      speaker_avatar_url: data.speaker_avatar_url || null,
+      audience_guide: data.audience_guide || null,
+      preparation_guide: data.preparation_guide || null,
       meeting_platform:
         data.format === "online" ? data.meeting_platform || "Zoom Meeting" : null,
       meeting_url: data.format === "online" ? data.meeting_url || null : null,
@@ -223,6 +235,7 @@ export async function saveEventAction(
       learning_points: data.learning_points,
       speaker_name: data.speaker_name || null,
       speaker_role: data.speaker_role || null,
+      speaker_avatar_url: data.speaker_avatar_url || null,
       meeting_platform:
         data.format === "online" ? data.meeting_platform || "Zoom Meeting" : null,
       meeting_url: data.format === "online" ? data.meeting_url || null : null,
@@ -912,6 +925,111 @@ export async function deleteVoucherAction(
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : "Gagal menghapus voucher.",
+    };
+  }
+}
+
+const SaveMentorSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().trim().min(2, "Nama mentor minimal 2 karakter."),
+  role: z.string().trim().min(2, "Peran atau jabatan mentor wajib diisi."),
+  organization: z.string().trim().optional(),
+  avatar_url: z.string().trim().optional(),
+  bio: z.string().trim().min(10, "Profil singkat mentor minimal 10 karakter."),
+  expertise: z.array(z.string().trim()).default([]),
+  experience: z.string().trim().optional(),
+  linkedin_url: z.string().trim().optional(),
+  instagram_url: z.string().trim().optional(),
+  website_url: z.string().trim().optional(),
+});
+
+export async function saveMentorAction(
+  payload: z.input<typeof SaveMentorSchema>,
+): Promise<{ mentor?: MentorRecord; error?: string }> {
+  const parsed = SaveMentorSchema.safeParse(payload);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Data mentor belum lengkap.",
+    };
+  }
+
+  const data = parsed.data;
+  const id = data.id?.trim() || `mentor-${generateDemoId().slice(0, 8)}`;
+  const slug = slugifyMentorName(data.name);
+  const mentorRecord: MentorRecord = {
+    id,
+    slug,
+    name: data.name,
+    role: data.role,
+    organization: data.organization || "RuangAI by CODEPOLITAN",
+    avatar_url: data.avatar_url || null,
+    bio: data.bio,
+    expertise: data.expertise.filter(Boolean),
+    experience: data.experience || "",
+    linkedin_url: data.linkedin_url || null,
+    instagram_url: data.instagram_url || null,
+    website_url: data.website_url || null,
+    created_at: new Date().toISOString(),
+  };
+
+  if (!isSupabaseConfigured()) {
+    await upsertDemoMentor(mentorRecord);
+    revalidatePath("/admin/mentors");
+    revalidatePath("/admin/events", "layout");
+    revalidatePath("/mentors", "layout");
+    revalidatePath("/events", "layout");
+    return { mentor: mentorRecord };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { data: saved, error } = await supabase
+      .from("mentors")
+      .upsert(mentorRecord)
+      .select("*")
+      .single();
+    if (error) return { error: error.message };
+    revalidatePath("/admin/mentors");
+    revalidatePath("/admin/events", "layout");
+    revalidatePath("/mentors", "layout");
+    revalidatePath("/events", "layout");
+    return { mentor: saved as unknown as MentorRecord };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal menyimpan data mentor.",
+    };
+  }
+}
+
+export async function deleteMentorAction(
+  mentorId: string,
+): Promise<{ ok?: true; error?: string }> {
+  if (!mentorId.trim()) {
+    return { error: "ID mentor tidak valid." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    await deleteDemoMentor(mentorId);
+    revalidatePath("/admin/mentors");
+    revalidatePath("/admin/events", "layout");
+    revalidatePath("/mentors", "layout");
+    return { ok: true };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { error } = await supabase
+      .from("mentors")
+      .delete()
+      .eq("id", mentorId);
+    if (error) return { error: error.message };
+    revalidatePath("/admin/mentors");
+    revalidatePath("/admin/events", "layout");
+    revalidatePath("/mentors", "layout");
+    return { ok: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal menghapus mentor.",
     };
   }
 }

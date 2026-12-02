@@ -17,6 +17,8 @@ import {
   RotateCcw,
   Trash2,
   Upload,
+  UserPlus,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -43,6 +45,7 @@ import type {
   EventPromptItem,
   EventRecordingRecord,
   EventStatus,
+  MentorRecord,
 } from "@/types/database";
 
 const CATEGORY_OPTIONS: Array<SelectOption<EventCategory>> = [
@@ -117,6 +120,32 @@ interface EventEditorFormProps {
   initialMaterials?: EventMaterialRecord[];
   initialRecordings?: EventRecordingRecord[];
   confirmedCount?: number;
+  mentors?: MentorRecord[];
+}
+
+function getDefaultAudienceHint(category: EventCategory, format: EventFormat) {
+  if (category === "bootcamp") {
+    return {
+      audience: "Peserta yang ingin praktik langsung membuat workflow AI.",
+      prep: "Laptop, browser, dan akun Zoom aktif.",
+    };
+  }
+  if (category === "ai_update") {
+    return {
+      audience: "Siapa saja yang ingin tahu kabar AI terbaru tiap minggu.",
+      prep: "HP atau laptop dengan internet untuk YouTube Live.",
+    };
+  }
+  if (format === "offline") {
+    return {
+      audience: "Peserta yang ingin dibimbing langsung tatap muka di lokasi.",
+      prep: "Laptop pribadi, charger, dan tiket QR di lokasi.",
+    };
+  }
+  return {
+    audience: "Pemula hingga profesional yang ingin belajar AI dari dasar.",
+    prep: "HP atau laptop dengan internet serta Zoom aktif.",
+  };
 }
 
 export function EventEditorForm({
@@ -125,6 +154,7 @@ export function EventEditorForm({
   initialMaterials = [],
   initialRecordings = [],
   confirmedCount = 0,
+  mentors = [],
 }: EventEditorFormProps) {
   const router = useRouter();
 
@@ -155,15 +185,49 @@ export function EventEditorForm({
   const [endAt, setEndAt] = useState(() =>
     isoToLocalInput(initialEvent?.end_at, 7, "11:30"),
   );
-  const [speakerName, setSpeakerName] = useState(
-    initialEvent?.speaker_name ?? "",
+  const [selectedMentorId, setSelectedMentorId] = useState<string>(() => {
+    if (initialEvent?.mentor_id) return initialEvent.mentor_id;
+    if (initialEvent?.speaker_name) {
+      const norm = initialEvent.speaker_name.trim().toLowerCase();
+      const found = mentors.find((m) => m.name.trim().toLowerCase() === norm);
+      if (found) return found.id;
+    }
+    return mentors[0]?.id ?? "";
+  });
+  const [learningPoints, setLearningPoints] = useState<string[]>(() => {
+    const pts = initialEvent?.learning_points ?? [];
+    return pts.length > 0 ? pts : [""];
+  });
+  const [audienceGuide, setAudienceGuide] = useState(
+    initialEvent?.audience_guide ?? "",
   );
-  const [speakerRole, setSpeakerRole] = useState(
-    initialEvent?.speaker_role ?? "",
+  const [preparationGuide, setPreparationGuide] = useState(
+    initialEvent?.preparation_guide ?? "",
   );
-  const [learningPointsText, setLearningPointsText] = useState(
-    (initialEvent?.learning_points ?? []).join("\n"),
-  );
+
+  const selectedMentor =
+    mentors.find((m) => m.id === selectedMentorId) ?? null;
+  const mentorSelectOptions: Array<SelectOption<string>> = mentors.map((m) => ({
+    value: m.id,
+    label: m.name,
+    description: `${m.role}${m.organization ? ` · ${m.organization}` : ""}`,
+  }));
+  const defaultGuideHints = getDefaultAudienceHint(category, format);
+
+  function updateLearningPoint(idx: number, val: string) {
+    setLearningPoints((prev) => prev.map((p, i) => (i === idx ? val : p)));
+  }
+
+  function addLearningPoint() {
+    setLearningPoints((prev) => [...prev, ""]);
+  }
+
+  function removeLearningPoint(idx: number) {
+    setLearningPoints((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      return next.length > 0 ? next : [""];
+    });
+  }
 
   // Format-specific
   const [meetingPlatform, setMeetingPlatform] = useState(
@@ -423,10 +487,16 @@ export function EventEditorForm({
         banner_url: bannerUrl,
         start_at: startAt,
         end_at: endAt,
-        speaker_name: speakerName,
-        speaker_role: speakerRole,
-        learning_points: learningPointsText
-          .split("\n")
+        mentor_id: selectedMentor?.id ?? "",
+        speaker_name:
+          selectedMentor?.name ?? initialEvent?.speaker_name ?? "",
+        speaker_role:
+          selectedMentor?.role ?? initialEvent?.speaker_role ?? "",
+        speaker_avatar_url:
+          selectedMentor?.avatar_url ?? initialEvent?.speaker_avatar_url ?? "",
+        audience_guide: audienceGuide,
+        preparation_guide: preparationGuide,
+        learning_points: learningPoints
           .map((l) => l.trim())
           .filter(Boolean),
         meeting_platform: meetingPlatform,
@@ -436,19 +506,28 @@ export function EventEditorForm({
         venue_city: venueCity,
         venue_address: venueAddress,
         maps_url: mapsUrl,
-        tiers: tiers.map((t) => ({
-          id: t.id,
-          name: t.name,
-          price: parseThousandsId(t.priceInput),
-          quota: Math.max(1, parseThousandsId(t.quotaInput) || t.quota || 1),
-          benefits: t.benefitsText
+        tiers: tiers.map((t) => {
+          const benefitsList = t.benefitsText
             .split("\n")
             .map((l) => l.trim())
-            .filter(Boolean),
-          includes_materials: t.includes_materials,
-          includes_recording: t.includes_recording,
-          is_popular: Boolean(t.is_popular),
-        })),
+            .filter(Boolean);
+          const includesMaterials = benefitsList.some((b) =>
+            /materi|pdf|slide/i.test(b),
+          );
+          const includesRecording = benefitsList.some((b) =>
+            /rekaman|recording/i.test(b),
+          );
+          return {
+            id: t.id,
+            name: t.name,
+            price: parseThousandsId(t.priceInput),
+            quota: Math.max(1, parseThousandsId(t.quotaInput) || t.quota || 1),
+            benefits: benefitsList,
+            includes_materials: includesMaterials,
+            includes_recording: includesRecording,
+            is_popular: Boolean(t.is_popular),
+          };
+        }),
         prompts: prompts
           .map((p) => ({
             id: p.id,
@@ -568,25 +647,34 @@ export function EventEditorForm({
         </div>
 
         {mode === "edit" && initialEvent ? (
-          <button
-            type="button"
-            disabled={isCompleting || status === "completed"}
-            onClick={handleMarkCompleted}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-sm px-4 py-2 text-sm font-semibold transition-colors ${
-              status === "completed"
-                ? "bg-[#e7f4fa] text-cerulean-deep"
-                : "bg-status-success text-pure-white hover:bg-[#165c38]"
-            }`}
-          >
-            <Award className="h-4 w-4" aria-hidden="true" />
-            <span>
-              {status === "completed"
-                ? "Event selesai · Sertifikat aktif"
-                : isCompleting
-                  ? "Menerbitkan sertifikat..."
-                  : `Tandai selesai & terbitkan sertifikat (${confirmedCount})`}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={`/admin/events/${initialEvent.id}/participants`}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-2 text-sm font-semibold text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
+            >
+              <Users className="h-4 w-4" aria-hidden="true" />
+              <span>Lihat peserta ({confirmedCount})</span>
+            </Link>
+            <button
+              type="button"
+              disabled={isCompleting || status === "completed"}
+              onClick={handleMarkCompleted}
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                status === "completed"
+                  ? "bg-[#e7f4fa] text-cerulean-deep"
+                  : "bg-status-success text-pure-white hover:bg-[#165c38]"
+              }`}
+            >
+              <Award className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {status === "completed"
+                  ? "Event selesai · Sertifikat aktif"
+                  : isCompleting
+                    ? "Menerbitkan sertifikat..."
+                    : `Tandai selesai & terbitkan sertifikat (${confirmedCount})`}
+              </span>
+            </button>
+          </div>
         ) : null}
       </div>
 
@@ -816,54 +904,121 @@ export function EventEditorForm({
             </div>
 
             <div className="sm:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="block text-sm font-medium text-charcoal-ink">
+                  Apa yang akan dipelajari
+                </span>
+                <button
+                  type="button"
+                  onClick={addLearningPoint}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3 py-1 text-xs font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tambah poin</span>
+                </button>
+              </div>
+              <div className="mt-2 space-y-2.5">
+                {learningPoints.map((point, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="w-6 shrink-0 text-center tabular-nums text-xs font-semibold text-slate-body">
+                      {idx + 1}.
+                    </span>
+                    <input
+                      type="text"
+                      value={point}
+                      onChange={(e) => updateLearningPoint(idx, e.target.value)}
+                      placeholder={`Poin pembelajaran ${idx + 1}, misal: Kerangka menyusun prompt efektif`}
+                      className="h-10 flex-1 rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                    />
+                    {learningPoints.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => removeLearningPoint(idx)}
+                        aria-label={`Hapus poin ${idx + 1}`}
+                        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e3e0d8] text-slate-body transition-colors hover:border-status-danger/45 hover:text-status-danger"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Mentor Picker Dropdown + Quick Redirect to Add Mentor */}
+            <div className="sm:col-span-2">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-[240px] flex-1">
+                  <CustomSelect
+                    id="ev-mentor-select"
+                    label="Mentor"
+                    value={selectedMentorId}
+                    options={mentorSelectOptions}
+                    onChange={setSelectedMentorId}
+                    placeholder="Pilih mentor untuk event ini"
+                  />
+                </div>
+                <Link
+                  href={`/admin/mentors?new=1&returnTo=${encodeURIComponent(
+                    mode === "edit" && initialEvent
+                      ? `/admin/events/${initialEvent.id}`
+                      : "/admin/events/new",
+                  )}`}
+                  className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
+                >
+                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tambah mentor baru</span>
+                </Link>
+              </div>
+              {selectedMentor ? (
+                <p className="mt-2 text-xs text-slate-body">
+                  {selectedMentor.role}
+                  {selectedMentor.organization
+                    ? ` · ${selectedMentor.organization}`
+                    : ""}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Optional Audience & Preparation Guide (defaults preserved when blank) */}
+            <div>
               <label
-                htmlFor="ev-points"
+                htmlFor="ev-audience-guide"
                 className="block text-sm font-medium text-charcoal-ink"
               >
-                Apa yang akan dipelajari (satu poin per baris)
+                Cocok untuk siapa (opsional)
               </label>
-              <textarea
-                id="ev-points"
-                rows={3}
-                value={learningPointsText}
-                onChange={(e) => setLearningPointsText(e.target.value)}
-                placeholder={"Kerangka menyusun prompt efektif\nStudi kasus langsung untuk pekerjaan harian"}
-                className="mt-1.5 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+              <input
+                id="ev-audience-guide"
+                type="text"
+                value={audienceGuide}
+                onChange={(e) => setAudienceGuide(e.target.value)}
+                placeholder={`Default: ${defaultGuideHints.audience}`}
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
+              <p className="mt-1 text-[11px] text-slate-body">
+                Kosongkan untuk memakai teks bawaan otomatis.
+              </p>
             </div>
 
             <div>
               <label
-                htmlFor="ev-speaker"
+                htmlFor="ev-prep-guide"
                 className="block text-sm font-medium text-charcoal-ink"
               >
-                Nama pemateri
+                Yang perlu disiapkan (opsional)
               </label>
               <input
-                id="ev-speaker"
+                id="ev-prep-guide"
                 type="text"
-                value={speakerName}
-                onChange={(e) => setSpeakerName(e.target.value)}
-                placeholder="Nama mentor atau praktisi"
-                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+                value={preparationGuide}
+                onChange={(e) => setPreparationGuide(e.target.value)}
+                placeholder={`Default: ${defaultGuideHints.prep}`}
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
-            </div>
-
-            <div>
-              <label
-                htmlFor="ev-speaker-role"
-                className="block text-sm font-medium text-charcoal-ink"
-              >
-                Peran pemateri
-              </label>
-              <input
-                id="ev-speaker-role"
-                type="text"
-                value={speakerRole}
-                onChange={(e) => setSpeakerRole(e.target.value)}
-                placeholder="AI Educator, RuangAI by CODEPOLITAN"
-                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
-              />
+              <p className="mt-1 text-[11px] text-slate-body">
+                Kosongkan untuk memakai teks bawaan otomatis.
+              </p>
             </div>
           </div>
 
@@ -1199,47 +1354,23 @@ export function EventEditorForm({
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#e8e5dd] pt-3">
-                  <div className="flex flex-wrap gap-5 text-xs font-medium text-charcoal-ink">
-                    <label className="inline-flex cursor-pointer items-center gap-2">
-                      <CustomCheckbox
-                        checked={tier.includes_materials}
-                        onChange={(checked) =>
-                          updateTier(idx, {
-                            includes_materials: checked,
-                          })
-                        }
-                      />
-                      <span>Akses tab materi PDF</span>
-                    </label>
-                    <label className="inline-flex cursor-pointer items-center gap-2">
-                      <CustomCheckbox
-                        checked={tier.includes_recording}
-                        onChange={(checked) =>
-                          updateTier(idx, {
-                            includes_recording: checked,
-                          })
-                        }
-                      />
-                      <span>Akses tab rekaman video</span>
-                    </label>
-                    <label className="inline-flex cursor-pointer items-center gap-2">
-                      <CustomCheckbox
-                        tone="tangerine"
-                        checked={Boolean((tier as { is_popular?: boolean }).is_popular)}
-                        onChange={(checked) => {
-                          setTiers((prev) =>
-                            prev.map((item, i) => ({
-                              ...item,
-                              is_popular: i === idx ? checked : false,
-                            })),
-                          );
-                        }}
-                      />
-                      <span className="text-tangerine-deep">
-                        Tandai Paling Diminati
-                      </span>
-                    </label>
-                  </div>
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-charcoal-ink">
+                    <CustomCheckbox
+                      tone="tangerine"
+                      checked={Boolean((tier as { is_popular?: boolean }).is_popular)}
+                      onChange={(checked) => {
+                        setTiers((prev) =>
+                          prev.map((item, i) => ({
+                            ...item,
+                            is_popular: i === idx ? checked : false,
+                          })),
+                        );
+                      }}
+                    />
+                    <span className="text-tangerine-deep">
+                      Tandai Paling Diminati
+                    </span>
+                  </label>
 
                   {tiers.length > 1 ? (
                     <button

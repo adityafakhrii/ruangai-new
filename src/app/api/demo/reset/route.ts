@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { clearDemoAdminStore } from "@/lib/admin";
+import { clearDemoMentorsStore } from "@/lib/mentors";
 
 const ALL_DEMO_COOKIES = [
   "ruangai_mvp_session",
@@ -14,6 +15,7 @@ const ALL_DEMO_COOKIES = [
   "ruangai_mvp_admin_checkins",
   "ruangai_mvp_promo_banner",
   "ruangai_mvp_vouchers",
+  "ruangai_mvp_mentors",
 ] as const;
 
 export async function GET(request: Request) {
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
     );
   }
 
-  await clearDemoAdminStore();
+  await Promise.all([clearDemoAdminStore(), clearDemoMentorsStore()]);
 
   const redirectUrl = new URL("/", request.url);
   const response = NextResponse.redirect(redirectUrl);

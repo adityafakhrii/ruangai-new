@@ -79,7 +79,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         benefits: [
           "Semua manfaat paket Reguler",
           "Template SOP penggunaan AI untuk tim kerja",
-          "Prioritas sesi tanya jawab bersama pemateri",
+          "Prioritas sesi tanya jawab bersama mentor",
         ],
         includes_materials: true,
         includes_recording: true,

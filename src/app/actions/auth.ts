@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { readDemoProfile, writeDemoProfile } from "@/lib/demo-store";
 import { clearDemoAdminStore } from "@/lib/admin";
+import { clearDemoMentorsStore } from "@/lib/mentors";
 
 const DEMO_SESSION_COOKIE = "ruangai_mvp_session";
 
@@ -22,6 +23,7 @@ const ALL_DEMO_COOKIES = [
   "ruangai_mvp_admin_checkins",
   "ruangai_mvp_promo_banner",
   "ruangai_mvp_vouchers",
+  "ruangai_mvp_mentors",
 ] as const;
 
 function sanitizeNextPath(next: string | undefined): string {
@@ -90,7 +92,7 @@ export async function resetDemoStateAction() {
     return;
   }
 
-  await clearDemoAdminStore();
+  await Promise.all([clearDemoAdminStore(), clearDemoMentorsStore()]);
 
   const store = await cookies();
   for (const cookieName of ALL_DEMO_COOKIES) {

@@ -42,6 +42,22 @@ export interface EventPromptItem {
   notes?: string;
 }
 
+export interface MentorRecord {
+  id: string;
+  slug: string;
+  name: string;
+  role: string;
+  organization: string;
+  avatar_url: string | null;
+  bio: string;
+  expertise: string[];
+  experience: string;
+  linkedin_url: string | null;
+  instagram_url: string | null;
+  website_url: string | null;
+  created_at: string;
+}
+
 export interface EventRecord {
   id: string;
   slug: string;
@@ -56,9 +72,12 @@ export interface EventRecord {
   end_at: string;
   registration_closes_at: string | null;
   learning_points: string[];
+  mentor_id?: string | null;
   speaker_name: string | null;
   speaker_role: string | null;
   speaker_avatar_url: string | null;
+  audience_guide?: string | null;
+  preparation_guide?: string | null;
   meeting_platform: string | null;
   venue_name: string | null;
   venue_city: string | null;

@@ -456,11 +456,19 @@ export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
       byId.set(ev.id, ev);
     }
 
+    const nowMs = Date.now();
     return Array.from(byId.values())
       .map((ev) => applyAutoCompletedStatus(ev))
-      .sort(
-        (a, b) => new Date(b.start_at).getTime() - new Date(a.start_at).getTime(),
-      );
+      .sort((a, b) => {
+        const aTime = new Date(a.start_at).getTime();
+        const bTime = new Date(b.start_at).getTime();
+        const aUpcoming = aTime >= nowMs && a.status !== "completed" && a.status !== "archived";
+        const bUpcoming = bTime >= nowMs && b.status !== "completed" && b.status !== "archived";
+        if (aUpcoming && !bUpcoming) return -1;
+        if (!aUpcoming && bUpcoming) return 1;
+        if (aUpcoming && bUpcoming) return aTime - bTime;
+        return bTime - aTime;
+      });
   }
 
   const supabase = await createClient();
@@ -1065,6 +1073,20 @@ export async function getAdminParticipantsDatabase(): Promise<
   );
 }
 
+export interface AdminEventParticipantRow {
+  registrationId: string;
+  participantKey: string;
+  name: string;
+  email: string;
+  whatsapp: string;
+  occupation: string;
+  city: string;
+  organization: string;
+  tierName: string;
+  amountPaid: number;
+  registeredAt: string;
+}
+
 export async function getAdminParticipantByKey(
   rawKey: string,
 ): Promise<AdminParticipantRecord | null> {
@@ -1077,4 +1099,44 @@ export async function getAdminParticipantByKey(
         p.key.toLowerCase() === rawKey.toLowerCase(),
     ) ?? null
   );
+}
+
+export async function getAdminEventParticipants(eventId: string): Promise<{
+  event: AdminEventExtended;
+  participants: AdminEventParticipantRow[];
+} | null> {
+  const [events, allParticipants] = await Promise.all([
+    getAllAdminEvents(),
+    getAdminParticipantsDatabase(),
+  ]);
+  const event = events.find((e) => e.id === eventId);
+  if (!event) return null;
+
+  const rows: AdminEventParticipantRow[] = [];
+  for (const p of allParticipants) {
+    for (const reg of p.registrations) {
+      if (reg.registration.event_id === eventId) {
+        rows.push({
+          registrationId: reg.registration.id,
+          participantKey: p.key,
+          name: p.name,
+          email: p.email,
+          whatsapp: p.whatsapp,
+          occupation: p.occupation,
+          city: p.city,
+          organization: p.organization,
+          tierName: reg.tierName,
+          amountPaid: reg.amountPaid,
+          registeredAt: reg.registration.created_at,
+        });
+      }
+    }
+  }
+
+  rows.sort(
+    (a, b) =>
+      new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime(),
+  );
+
+  return { event, participants: rows };
 }

@@ -9,6 +9,7 @@ import {
   CalendarRange,
   CreditCard,
   ExternalLink,
+  GraduationCap,
   LayoutDashboard,
   Menu,
   Tag,
@@ -19,6 +20,7 @@ import {
 const ADMIN_NAV = [
   { href: "/admin", label: "Ringkasan", icon: LayoutDashboard, exact: true },
   { href: "/admin/events", label: "Kelola event", icon: CalendarRange, exact: false },
+  { href: "/admin/mentors", label: "Data mentor", icon: GraduationCap, exact: false },
   { href: "/admin/registrations", label: "Data peserta", icon: Users, exact: false },
   { href: "/admin/promo", label: "Voucher & Promo", icon: Tag, exact: false },
   { href: "/admin/finance", label: "Keuangan & revenue", icon: CreditCard, exact: false },

@@ -136,7 +136,7 @@ export function EventCatalogClient({
                   setQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Topik, kota, atau pemateri"
+                placeholder="Topik, kota, atau mentor"
                 className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-10 pr-4 text-sm text-charcoal-ink placeholder:text-cool-stone transition-[border-color,box-shadow] duration-150 hover:border-cerulean-sky focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
             </div>

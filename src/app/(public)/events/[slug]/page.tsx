@@ -16,6 +16,7 @@ import { EventCard } from "@/components/public/EventCard";
 import { EventCountdown } from "@/components/public/EventCountdown";
 import { EventDetailPurchase } from "@/components/public/EventDetailPurchase";
 import { getEventBySlug, getPublishedEvents } from "@/lib/events";
+import { findMentorForEvent } from "@/lib/mentors";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -62,9 +63,10 @@ export default async function EventDetailPage({
     notFound();
   }
 
-  const [{ events: allEvents }, auth] = await Promise.all([
+  const [{ events: allEvents }, auth, mentor] = await Promise.all([
     getPublishedEvents(),
     getAuthStatus(),
+    findMentorForEvent(event),
   ]);
   const relatedEvents = allEvents
     .filter((item) => item.slug !== event.slug)
@@ -255,6 +257,7 @@ export default async function EventDetailPage({
         <section className="mx-auto max-w-[1380px] px-6 py-12 lg:px-8 lg:py-16">
           <EventDetailPurchase
             event={event}
+            mentor={mentor}
             initialTierId={query.tier}
             isSignedIn={auth.isSignedIn}
             supabaseReady={isSupabaseConfigured()}

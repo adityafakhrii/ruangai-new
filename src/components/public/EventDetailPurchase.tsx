@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -19,43 +20,115 @@ import {
 import { startCheckoutAction } from "@/app/actions/checkout";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
-import type { EventRecord, EventTier } from "@/types/database";
+import type { EventRecord, EventTier, MentorRecord } from "@/types/database";
 
 interface EventDetailPurchaseProps {
   event: EventRecord;
+  mentor?: MentorRecord | null;
   initialTierId?: string;
   isSignedIn?: boolean;
   supabaseReady?: boolean;
   autoCheckout?: boolean;
 }
 
+function slugifyName(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-") || "mentor"
+  );
+}
+
 function getAudienceGuide(event: EventRecord) {
+  let defaultAudience =
+    "Pemula hingga profesional yang ingin belajar AI dari dasar.";
+  let defaultPrep = "HP atau laptop dengan internet serta Zoom aktif.";
+
   if (event.category === "bootcamp") {
+    defaultAudience =
+      "Peserta yang ingin praktik langsung membuat workflow AI.";
+    defaultPrep = "Laptop, browser, dan akun Zoom aktif.";
+  } else if (event.category === "ai_update") {
+    defaultAudience =
+      "Siapa saja yang ingin tahu kabar AI terbaru tiap minggu.";
+    defaultPrep = "HP atau laptop dengan internet untuk YouTube Live.";
+  } else if (event.format === "offline") {
+    defaultAudience =
+      "Peserta yang ingin dibimbing langsung tatap muka di lokasi.";
+    defaultPrep = `Laptop pribadi, charger, dan tiket QR di ${event.venue_city ?? "lokasi"}.`;
+  }
+
+  return {
+    audience: event.audience_guide?.trim() || defaultAudience,
+    prep: event.preparation_guide?.trim() || defaultPrep,
+  };
+}
+
+function getBenefitCardMeta(label: string, idx: number) {
+  const lower = label.toLowerCase();
+  if (lower.includes("sertifikat")) {
     return {
-      audience: "Peserta yang ingin praktik langsung membuat workflow AI.",
-      prep: "Laptop, browser, dan akun Zoom aktif.",
+      icon: Award,
+      tint: "bg-soft-mist text-cerulean-deep",
+      helper: "Tersedia di dashboard setelah sesi selesai.",
     };
   }
-  if (event.category === "ai_update") {
+  if (lower.includes("materi") || lower.includes("pdf") || lower.includes("slide")) {
     return {
-      audience: "Siapa saja yang ingin tahu kabar AI terbaru tiap minggu.",
-      prep: "HP atau laptop dengan internet untuk YouTube Live.",
+      icon: BookOpen,
+      tint: "bg-soft-mist text-cerulean-deep",
+      helper: "Panduan ringkas bisa diunduh ulang kapan saja.",
     };
   }
-  if (event.format === "offline") {
+  if (lower.includes("rekaman") || lower.includes("recording")) {
     return {
-      audience: "Peserta yang ingin dibimbing langsung tatap muka di lokasi.",
-      prep: `Laptop pribadi, charger, dan tiket QR di ${event.venue_city ?? "lokasi"}.`,
+      icon: PlayCircle,
+      tint: "bg-soft-apricot text-tangerine-deep",
+      helper: "Bisa diputar ulang langsung dari ruang event.",
+    };
+  }
+  if (
+    lower.includes("tanya jawab") ||
+    lower.includes("q&a") ||
+    lower.includes("konsultasi") ||
+    lower.includes("diskusi")
+  ) {
+    return {
+      icon: MessageSquare,
+      tint: "bg-soft-apricot text-tangerine-deep",
+      helper: "Interaktif langsung bersama mentor.",
+    };
+  }
+  if (lower.includes("prompt") || lower.includes("template")) {
+    return {
+      icon: FileText,
+      tint: "bg-soft-mist text-cerulean-deep",
+      helper: "Siap disalin dan langsung dipraktikkan.",
+    };
+  }
+  if (lower.includes("komunitas") || lower.includes("grup") || lower.includes("lokasi")) {
+    return {
+      icon: Users,
+      tint: "bg-soft-apricot text-tangerine-deep",
+      helper: "Terhubung bersama sesama peserta RuangAI.",
     };
   }
   return {
-    audience: "Pemula hingga profesional yang ingin belajar AI dari dasar.",
-    prep: "HP atau laptop dengan internet serta Zoom aktif.",
+    icon: Check,
+    tint:
+      idx % 2 === 0
+        ? "bg-soft-mist text-cerulean-deep"
+        : "bg-soft-apricot text-tangerine-deep",
+    helper: "Termasuk dalam fasilitas paket utama event ini.",
   };
 }
 
 export function EventDetailPurchase({
   event,
+  mentor = null,
   initialTierId,
   isSignedIn = false,
   supabaseReady = false,
@@ -206,74 +279,107 @@ export function EventDetailPurchase({
             </div>
           </section>
 
-          {/* 2x2 Key Benefits Grid (inspired by v5, clean & concise) */}
+          {/* Key Benefits Grid — synced to the first ticket tier's benefits */}
           <section className="border-t border-[#e8e5dd] pt-9">
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
               Manfaat untuk kamu
             </h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
-                  <Award className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-base font-bold text-charcoal-ink">
-                    Sertifikat Digital
-                  </p>
-                  <p className="mt-1 text-[15px] leading-snug text-slate-body">
-                    Otomatis terbit setelah acara selesai.
-                  </p>
-                </div>
+            {tiers[0]?.benefits && tiers[0].benefits.length > 0 ? (
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {tiers[0].benefits.map((benefit, idx) => {
+                  const meta = getBenefitCardMeta(benefit, idx);
+                  const Icon = meta.icon;
+                  return (
+                    <div
+                      key={`${benefit}-${idx}`}
+                      className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5"
+                    >
+                      <span
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${meta.tint}`}
+                      >
+                        <Icon
+                          className="h-5 w-5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-base font-bold leading-snug text-charcoal-ink">
+                          {benefit}
+                        </p>
+                        <p className="mt-1 text-sm leading-snug text-slate-body">
+                          {meta.helper}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+            ) : (
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                    <Award className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-base font-bold text-charcoal-ink">
+                      Sertifikat Digital
+                    </p>
+                    <p className="mt-1 text-[15px] leading-snug text-slate-body">
+                      Otomatis terbit setelah acara selesai.
+                    </p>
+                  </div>
+                </div>
 
-              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
-                  <BookOpen className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-base font-bold text-charcoal-ink">
-                    Materi PDF
-                  </p>
-                  <p className="mt-1 text-[15px] leading-snug text-slate-body">
-                    Panduan ringkas bisa diunduh ulang.
-                  </p>
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                    <BookOpen className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-base font-bold text-charcoal-ink">
+                      Materi PDF
+                    </p>
+                    <p className="mt-1 text-[15px] leading-snug text-slate-body">
+                      Panduan ringkas bisa diunduh ulang.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
-                  <MessageSquare className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-base font-bold text-charcoal-ink">
-                    Tanya Jawab Langsung
-                  </p>
-                  <p className="mt-1 text-[15px] leading-snug text-slate-body">
-                    Diskusi langsung bersama mentor.
-                  </p>
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
+                    <MessageSquare className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-base font-bold text-charcoal-ink">
+                      Tanya Jawab Langsung
+                    </p>
+                    <p className="mt-1 text-[15px] leading-snug text-slate-body">
+                      Diskusi langsung bersama mentor.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
-                  {isOnline ? (
-                    <PlayCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                  ) : (
-                    <Users className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                </span>
-                <div>
-                  <p className="text-base font-bold text-charcoal-ink">
-                    {isOnline ? "Rekaman Sesi" : "Praktik di Lokasi"}
-                  </p>
-                  <p className="mt-1 text-[15px] leading-snug text-slate-body">
-                    {isOnline
-                      ? "Bisa diputar ulang dari dashboard."
-                      : "Dibimbing langsung di tempat acara."}
-                  </p>
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-soft-apricot text-tangerine-deep">
+                    {isOnline ? (
+                      <PlayCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Users className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </span>
+                  <div>
+                    <p className="text-base font-bold text-charcoal-ink">
+                      {isOnline ? "Rekaman Sesi" : "Praktik di Lokasi"}
+                    </p>
+                    <p className="mt-1 text-[15px] leading-snug text-slate-body">
+                      {isOnline
+                        ? "Bisa diputar ulang dari dashboard."
+                        : "Dibimbing langsung di tempat acara."}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </section>
 
           {/* Learning Points as structured scannable cards */}
@@ -302,33 +408,60 @@ export function EventDetailPurchase({
             </section>
           ) : null}
 
-          {event.speaker_name ? (
+          {mentor || event.speaker_name ? (
             <section className="border-t border-[#e8e5dd] pt-9">
               <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
-                Pemateri
+                Mentor
               </h2>
-              <div className="mt-5 flex items-center gap-4 rounded-xl border border-[#e7e5de] bg-pure-white p-5">
-                <div
-                  aria-hidden="true"
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-soft-mist text-lg font-bold text-cerulean-deep"
-                >
-                  {event.speaker_name
-                    .split(" ")
-                    .slice(0, 2)
-                    .map((n) => n[0])
-                    .join("")}
-                </div>
-                <div>
-                  <p className="text-lg font-bold text-charcoal-ink">
-                    {event.speaker_name}
-                  </p>
-                  {event.speaker_role ? (
-                    <p className="text-base text-slate-body">
-                      {event.speaker_role}
+              <Link
+                href={`/mentors/${mentor?.slug ?? slugifyName(event.speaker_name ?? "mentor")}`}
+                className="group mt-5 flex items-center justify-between gap-4 rounded-xl border border-[#e7e5de] bg-pure-white p-5 transition-colors hover:border-cerulean-sky hover:bg-[#fcfbf9]"
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  {mentor?.avatar_url || event.speaker_avatar_url ? (
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#e3e0d8] bg-soft-mist">
+                      <Image
+                        src={
+                          mentor?.avatar_url ||
+                          event.speaker_avatar_url ||
+                          "/images/landing/mentor-1.jpg"
+                        }
+                        alt={mentor?.name ?? event.speaker_name ?? "Mentor"}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-soft-mist text-lg font-bold text-cerulean-deep"
+                    >
+                      {(mentor?.name ?? event.speaker_name ?? "MT")
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((n) => n[0])
+                        .join("")}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-lg font-bold text-charcoal-ink transition-colors group-hover:text-cerulean-deep">
+                      {mentor?.name ?? event.speaker_name}
                     </p>
-                  ) : null}
+                    {mentor?.role || event.speaker_role ? (
+                      <p className="text-sm text-slate-body sm:text-base">
+                        {mentor?.role ?? event.speaker_role}
+                        {mentor?.organization ? ` · ${mentor.organization}` : ""}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-cerulean-deep transition-transform group-hover:translate-x-0.5 sm:text-sm">
+                  <span>Lihat profil</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
             </section>
           ) : null}
 

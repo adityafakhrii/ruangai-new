@@ -47,10 +47,20 @@ async function getMergedDemoEvents(): Promise<EventRecord[]> {
     if (deletedSet.has(ev.id)) continue;
     byId.set(ev.id, ev);
   }
+  const nowMs = Date.now();
   return Array.from(byId.values())
+    .map(sortEventTiers)
     .filter((e) => e.status === "published" || e.status === "completed")
-    .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
-    .map(sortEventTiers);
+    .sort((a, b) => {
+      const aTime = new Date(a.start_at).getTime();
+      const bTime = new Date(b.start_at).getTime();
+      const aUpcoming = aTime >= nowMs && a.status === "published";
+      const bUpcoming = bTime >= nowMs && b.status === "published";
+      if (aUpcoming && !bUpcoming) return -1;
+      if (!aUpcoming && bUpcoming) return 1;
+      if (aUpcoming && bUpcoming) return aTime - bTime;
+      return bTime - aTime;
+    });
 }
 
 export async function getPublishedEvents(): Promise<{

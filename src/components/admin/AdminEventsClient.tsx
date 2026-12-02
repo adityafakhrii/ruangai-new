@@ -16,6 +16,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -166,7 +167,7 @@ export function AdminEventsClient({
   const [format, setFormat] = useState<"all" | EventFormat>("all");
   const [status, setStatus] = useState<"all" | EventStatus>("all");
   const [sortKey, setSortKey] = useState<SortKey>("start_at");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const [statusOverrides, setStatusOverrides] = useState<
     Record<string, EventStatus>
@@ -293,16 +294,26 @@ export function AdminEventsClient({
     });
 
     const factor = sortDir === "asc" ? 1 : -1;
+    const nowMs = Date.now();
     return [...list].sort((a, b) => {
       switch (sortKey) {
         case "title":
           return a.event.title.localeCompare(b.event.title, "id") * factor;
-        case "start_at":
-          return (
-            (new Date(a.event.start_at).getTime() -
-              new Date(b.event.start_at).getTime()) *
-            factor
-          );
+        case "start_at": {
+          const aTime = new Date(a.event.start_at).getTime();
+          const bTime = new Date(b.event.start_at).getTime();
+          if (sortDir === "asc") {
+            const sa = statusOverrides[a.event.id] ?? a.event.status;
+            const sb = statusOverrides[b.event.id] ?? b.event.status;
+            const aUpcoming = aTime >= nowMs && sa !== "completed" && sa !== "archived";
+            const bUpcoming = bTime >= nowMs && sb !== "completed" && sb !== "archived";
+            if (aUpcoming && !bUpcoming) return -1;
+            if (!aUpcoming && bUpcoming) return 1;
+            if (aUpcoming && bUpcoming) return aTime - bTime;
+            return bTime - aTime;
+          }
+          return (aTime - bTime) * factor;
+        }
         case "format":
           return (
             getEventPlaceLabel(a.event).primary.localeCompare(
@@ -686,11 +697,27 @@ export function AdminEventsClient({
                         ) : null}
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-charcoal-ink">
-                      {ticketsSold} / {totalQuota}
+                    <td className="px-5 py-4 text-right tabular-nums">
+                      <Link
+                        href={`/admin/events/${event.id}/participants`}
+                        title="Lihat daftar peserta event ini"
+                        className="inline-flex items-center gap-1 font-medium text-cerulean-deep hover:underline"
+                      >
+                        <span>
+                          {ticketsSold} / {totalQuota}
+                        </span>
+                      </Link>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/admin/events/${event.id}/participants`}
+                          title="Lihat peserta"
+                          aria-label={`Lihat peserta ${event.title}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e3e0d8] bg-pure-white text-slate-body transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
+                        >
+                          <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
                         {effectiveStatus === "published" ? (
                           <Link
                             href={`/events/${event.slug}`}
