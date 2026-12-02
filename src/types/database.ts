@@ -4,7 +4,7 @@ export type EventCategory = "webinar" | "bootcamp" | "ai_update" | "workshop";
 export type EventFormat = "online" | "offline";
 export type EventStatus = "draft" | "published" | "completed" | "archived";
 export type OrderStatus = "pending" | "paid" | "failed" | "expired" | "refunded";
-export type RegistrationStatus = "confirmed" | "cancelled";
+export type RegistrationStatus = "confirmed" | "pending_access" | "cancelled";
 export type VideoProvider = "youtube" | "bunny" | "vimeo";
 
 export interface Profile {
@@ -117,6 +117,7 @@ export interface RegistrationRecord {
   tier_id: string;
   order_id: string;
   status: RegistrationStatus;
+  access_code_used?: string | null;
   checked_in_at: string | null;
   created_at: string;
 }
@@ -184,6 +185,9 @@ export interface EventRoomData {
   certificate: CertificateRecord | null;
   feedback: EventFeedbackRecord | null;
   recipientName: string;
+  participantEmail?: string;
+  participantWhatsapp?: string;
+  externalPaymentUrl?: string;
   certificateNameLocked?: boolean;
   isDemoMode: boolean;
 }

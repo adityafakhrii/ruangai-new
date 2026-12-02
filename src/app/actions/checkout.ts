@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   applyVoucherToCheckout,
   createOrderForEvent,
+  redeemEventAccessCode,
   settleCheckoutOrder,
 } from "@/lib/checkout";
 import type { SimulatedPaymentMethod } from "@/lib/payments/provider";
@@ -29,7 +30,7 @@ const SettleSchema = z.object({
 export async function startCheckoutAction(input: {
   eventSlug: string;
   tierId: string;
-}): Promise<{ error?: string }> {
+}): Promise<{ redirectTo?: string; externalPaymentUrl?: string; error?: string }> {
   const parsed = StartCheckoutSchema.safeParse(input);
   if (!parsed.success) {
     return { error: "Data pendaftaran tidak valid." };
@@ -45,7 +46,45 @@ export async function startCheckoutAction(input: {
   }
 
   revalidatePath("/dashboard");
-  redirect(result.redirectTo);
+  return {
+    redirectTo: result.redirectTo,
+    externalPaymentUrl: result.externalPaymentUrl,
+  };
+}
+
+const AccessCodeSchema = z.object({
+  registrationId: z.string().min(1),
+  accessCode: z
+    .string()
+    .trim()
+    .min(4, "Masukkan kode akses event minimal 4 karakter dari email kamu.")
+    .max(64),
+});
+
+export async function redeemEventAccessCodeAction(input: {
+  registrationId: string;
+  accessCode: string;
+}): Promise<{ ok?: true; ticketCode?: string; error?: string }> {
+  const parsed = AccessCodeSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error:
+        parsed.error.issues[0]?.message ?? "Kode akses event belum valid.",
+    };
+  }
+
+  const result = await redeemEventAccessCode(
+    parsed.data.registrationId,
+    parsed.data.accessCode,
+  );
+
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/events/${parsed.data.registrationId}`);
+  revalidatePath("/dashboard");
+  return { ok: true, ticketCode: result.ticketCode };
 }
 
 export async function applyVoucherAction(input: {

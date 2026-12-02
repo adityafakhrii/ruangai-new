@@ -19,6 +19,7 @@ import { getEventBySlug, getPublishedEvents } from "@/lib/events";
 import { findMentorsForEvent } from "@/lib/mentors";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import { getAuthStatus } from "@/lib/auth-status";
+import { getParticipantProfile } from "@/lib/participant";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   formatEventDate,
@@ -68,6 +69,9 @@ export default async function EventDetailPage({
     getAuthStatus(),
     findMentorsForEvent(event),
   ]);
+  const participantProfile = auth.isSignedIn
+    ? (await getParticipantProfile()).profile
+    : null;
   const relatedEvents = allEvents
     .filter((item) => item.slug !== event.slug)
     .slice(0, 3);
@@ -262,6 +266,15 @@ export default async function EventDetailPage({
             isSignedIn={auth.isSignedIn}
             supabaseReady={isSupabaseConfigured()}
             autoCheckout={query.autoCheckout === "1"}
+            participantProfile={
+              participantProfile
+                ? {
+                    full_name: participantProfile.full_name,
+                    email: participantProfile.email,
+                    whatsapp_number: participantProfile.whatsapp_number,
+                  }
+                : null
+            }
           />
         </section>
 

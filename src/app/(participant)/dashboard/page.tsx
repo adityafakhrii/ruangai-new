@@ -48,13 +48,16 @@ export default async function ParticipantDashboardPage() {
       certRegIds.has(r.registration.id) || r.event.status === "completed",
   }));
 
-  const materialsCount = enrichedRegs.filter(
+  const confirmedRegs = enrichedRegs.filter(
+    (r) => r.registration.status !== "pending_access",
+  );
+  const materialsCount = confirmedRegs.filter(
     (r) => r.tier.includes_materials,
   ).length;
-  const recordingsCount = enrichedRegs.filter(
+  const recordingsCount = confirmedRegs.filter(
     (r) => r.tier.includes_recording,
   ).length;
-  const certificatesCount = enrichedRegs.filter((r) => r.hasCertificate).length;
+  const certificatesCount = confirmedRegs.filter((r) => r.hasCertificate).length;
 
   return (
     <div>
@@ -64,7 +67,7 @@ export default async function ParticipantDashboardPage() {
             Event saya
           </h1>
           <p className="mt-1.5 text-sm text-slate-body">
-            Kelola tiket event online dan tatap muka, lanjutkan pembayaran tertunda, dan buka ruang belajar.
+            Kelola tiket event online dan tatap muka, masukkan kode akses event, dan buka ruang belajar.
           </p>
         </div>
         <Link

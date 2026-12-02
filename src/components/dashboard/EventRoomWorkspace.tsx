@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Award,
@@ -12,7 +13,9 @@ import {
   Download,
   ExternalLink,
   FileText,
+  KeyRound,
   Lock,
+  MailCheck,
   MapPin,
   PlayCircle,
   Star,
@@ -20,10 +23,12 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { redeemEventAccessCodeAction } from "@/app/actions/checkout";
 import {
   submitEventFeedbackAction,
   unlockDemoCertificateAction,
 } from "@/app/actions/participant";
+import { CODEPOLITAN_PAYMENT_BASE_URL } from "@/lib/external-payment";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { CustomCheckbox } from "@/components/ui/CustomControls";
 import { formatEventDate, formatEventTime } from "@/lib/format";
@@ -65,6 +70,15 @@ export function EventRoomWorkspace({
   room,
   ticketQrDataUrl,
 }: EventRoomWorkspaceProps) {
+  const router = useRouter();
+  const [accessUnlocked, setAccessUnlocked] = useState<boolean>(
+    room.registration.status !== "pending_access",
+  );
+  const [justUnlocked, setJustUnlocked] = useState(false);
+  const [accessCodeInput, setAccessCodeInput] = useState("");
+  const [accessError, setAccessError] = useState<string | null>(null);
+  const [isRedeemingCode, startRedeemCode] = useTransition();
+
   const [activeTab, setActiveTab] = useState<RoomTabId>("access");
   const [selectedRecordingId, setSelectedRecordingId] = useState<string>(
     room.recordings[0]?.id ?? "",
@@ -226,8 +240,199 @@ export function EventRoomWorkspace({
     executeSubmitFeedback();
   }
 
+  function handleRedeemAccessCode(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isRedeemingCode) return;
+    setAccessError(null);
+
+    const trimmed = accessCodeInput.trim();
+    if (trimmed.length < 4) {
+      setAccessError(
+        "Masukkan kode akses event minimal 4 karakter yang dikirim ke email kamu.",
+      );
+      return;
+    }
+
+    startRedeemCode(async () => {
+      const res = await redeemEventAccessCodeAction({
+        registrationId: room.registration.id,
+        accessCode: trimmed,
+      });
+      if ("error" in res && res.error) {
+        setAccessError(res.error);
+        return;
+      }
+      setAccessUnlocked(true);
+      setJustUnlocked(true);
+      router.refresh();
+    });
+  }
+
+  if (!accessUnlocked) {
+    const paymentHref = room.externalPaymentUrl || CODEPOLITAN_PAYMENT_BASE_URL;
+    const quickCopyItems = [
+      { key: "copy-name", label: "Nama", value: room.recipientName },
+      { key: "copy-email", label: "Email", value: room.participantEmail ?? "" },
+      {
+        key: "copy-wa",
+        label: "WhatsApp",
+        value: room.participantWhatsapp ?? "",
+      },
+    ].filter((item) => item.value.trim().length > 0);
+
+    return (
+      <section
+        aria-labelledby="access-code-gate-title"
+        className="mt-6 overflow-hidden rounded-[26px] border-2 border-vibrant-tangerine/45 bg-pure-white shadow-[0_22px_56px_rgba(249,110,43,0.12)]"
+      >
+        <div className="flex flex-wrap items-center justify-center gap-2 bg-vibrant-tangerine px-6 py-3 text-center text-xs font-extrabold uppercase tracking-[0.12em] text-pure-white sm:text-[13px]">
+          <KeyRound className="h-4 w-4" aria-hidden="true" />
+          <span>Langkah Terakhir · Aktivasi Akses Event</span>
+        </div>
+
+        <div className="px-6 py-10 text-center sm:px-10 sm:py-12">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-soft-apricot text-tangerine-deep shadow-[0_10px_24px_rgba(249,110,43,0.16)]">
+            <MailCheck className="h-8 w-8" strokeWidth={1.85} aria-hidden="true" />
+          </span>
+
+          <h2
+            id="access-code-gate-title"
+            className="mx-auto mt-5 max-w-[28ch] text-2xl font-extrabold leading-[1.2] tracking-[-0.025em] text-charcoal-ink sm:text-3xl lg:text-[34px]"
+          >
+            Periksa email dan masukkan kode akses event yang diberikan setelah pembayaran berhasil
+          </h2>
+
+          <p className="mx-auto mt-3.5 max-w-[60ch] text-[15px] leading-[1.7] text-slate-body sm:text-base">
+            Setelah kamu menyelesaikan pembayaran di CODEPOLITAN Payment, kode akses event dikirim ke email kamu. Masukkan kode akses tersebut di bawah ini untuk langsung membuka tiket, link ruang kelas, materi PDF, rekaman video, prompt, dan sertifikat.
+          </p>
+
+          <form
+            onSubmit={handleRedeemAccessCode}
+            className="mx-auto mt-8 max-w-[520px] space-y-3.5 text-left"
+          >
+            <div>
+              <label
+                htmlFor="event-access-code-input"
+                className="block text-center text-sm font-bold text-charcoal-ink"
+              >
+                Masukkan kode akses event kamu
+              </label>
+              <input
+                id="event-access-code-input"
+                type="text"
+                autoComplete="off"
+                value={accessCodeInput}
+                onChange={(e) => {
+                  setAccessCodeInput(e.target.value.toUpperCase());
+                  if (accessError) setAccessError(null);
+                }}
+                placeholder="CONTOH: RAI-AKSES-2026"
+                className="mt-2 h-14 w-full rounded-2xl border-2 border-[#dcdfe4] bg-warm-alabaster/50 px-5 text-center font-mono text-lg font-bold uppercase tracking-[0.16em] text-charcoal-ink placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal placeholder:text-cool-stone focus:border-vibrant-tangerine focus:bg-pure-white focus:outline-none focus:ring-4 focus:ring-vibrant-tangerine/20"
+              />
+            </div>
+
+            {accessError ? (
+              <p
+                role="alert"
+                className="rounded-xl bg-status-danger-bg px-4 py-3 text-center text-sm font-medium text-status-danger"
+              >
+                {accessError}
+              </p>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={isRedeemingCode}
+              className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-3.5 text-base font-bold text-pure-white shadow-[0_10px_26px_rgba(249,110,43,0.24)] transition-colors hover:bg-tangerine-deep disabled:cursor-wait disabled:opacity-70"
+            >
+              <KeyRound className="h-5 w-5" aria-hidden="true" />
+              <span>
+                {isRedeemingCode
+                  ? "Memverifikasi kode akses..."
+                  : "Aktifkan Akses Event Sekarang"}
+              </span>
+            </button>
+
+            <p className="text-center text-xs text-slate-body">
+              Mode simulasi aktif: masukkan kode akses apa saja minimal 4 karakter untuk membuka seluruh tab ruang event.
+            </p>
+          </form>
+
+          <div className="mx-auto mt-8 max-w-[660px] rounded-2xl border border-[#e6e3db] bg-warm-alabaster/85 p-5 text-left">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-sm font-bold text-charcoal-ink">
+                  Belum menyelesaikan pembayaran?
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
+                  Selesaikan pembayaran melalui halaman resmi CODEPOLITAN Payment, lalu kembali ke halaman ini untuk memasukkan kode akses dari email.
+                </p>
+              </div>
+              <a
+                href={paymentHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-cerulean-deep px-5 py-2.5 text-xs font-bold text-pure-white transition-colors hover:bg-charcoal-ink sm:text-sm"
+              >
+                <span>Buka CODEPOLITAN Payment</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+
+            {quickCopyItems.length > 0 ? (
+              <div className="mt-4 border-t border-[#e6e3db] pt-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-body">
+                  Salin cepat data akun kamu untuk form pembayaran
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {quickCopyItems.map((item) => {
+                    const isCopied = copiedKey === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => copyToClipboard(item.key, item.value)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#dce1e7] bg-pure-white px-3.5 py-1.5 text-xs font-medium text-charcoal-ink transition-colors hover:border-cerulean-sky hover:text-cerulean-deep"
+                      >
+                        <span className="text-slate-body">{item.label}:</span>
+                        <span className="font-semibold">{item.value}</span>
+                        {isCopied ? (
+                          <Check className="h-3.5 w-3.5 text-status-success" aria-hidden="true" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 text-slate-body" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="mt-6">
+      {justUnlocked ? (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-3 rounded-xl border border-[#b9e1ca] bg-status-success-bg px-4 py-3.5 text-sm text-status-success"
+        >
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-semibold">Akses event berhasil diaktifkan!</p>
+            <p className="mt-0.5">
+              Seluruh tab tiket, link ruang kelas, materi PDF, rekaman video, prompt, dan sertifikat sekarang sudah terbuka.
+            </p>
+          </div>
+        </div>
+      ) : null}
       {/* Pill tablist matching dashboard status filter */}
       <div
         role="tablist"

@@ -106,14 +106,6 @@ export function SiteFooter() {
                   Masuk dengan Google
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/admin"
-                  className="transition-colors hover:text-cerulean-deep"
-                >
-                  Panel admin
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

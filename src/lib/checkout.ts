@@ -13,6 +13,8 @@ import {
   writeDemoRegistrations,
 } from "@/lib/demo-store";
 import { evaluateDemoVoucherDynamic } from "@/lib/vouchers";
+import { buildCodepolitanPaymentUrl } from "@/lib/external-payment";
+import { readDemoProfile } from "@/lib/demo-store";
 import {
   getPaymentProvider,
   type SimulatedPaymentMethod,
@@ -139,10 +141,12 @@ export async function getParticipantRegistrations(): Promise<{
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
 
+    const regOrderIds = new Set(regs.map((r) => r.order_id));
     const pendingOrders = orders
       .filter(
         (o) =>
           o.status === "pending" &&
+          !regOrderIds.has(o.id) &&
           new Date(o.expires_at).getTime() > Date.now(),
       )
       .map((order) => {
@@ -203,7 +207,7 @@ export async function createOrderForEvent(
   eventSlug: string,
   tierId: string,
 ): Promise<
-  | { redirectTo: string }
+  | { redirectTo: string; externalPaymentUrl?: string }
   | { error: string }
 > {
   const event = await getEventBySlug(eventSlug);
@@ -221,42 +225,34 @@ export async function createOrderForEvent(
   }
 
   if (!isSupabaseConfigured()) {
-    const orders = await readDemoOrders();
-    const regs = await readDemoRegistrations();
+    const [orders, regs, profile] = await Promise.all([
+      readDemoOrders(),
+      readDemoRegistrations(),
+      readDemoProfile(),
+    ]);
 
-    const existingReg = regs.find(
+    const existingConfirmed = regs.find(
       (r) => r.event_id === event.id && r.status === "confirmed",
     );
-    if (existingReg) {
-      return { redirectTo: `/dashboard/events/${existingReg.id}` };
+    if (existingConfirmed) {
+      return { redirectTo: `/dashboard/events/${existingConfirmed.id}` };
     }
 
-    const existingPending = orders.find(
-      (o) =>
-        o.event_id === event.id &&
-        o.tier_id === tier.id &&
-        o.status === "pending" &&
-        new Date(o.expires_at).getTime() > Date.now(),
+    const existingPendingAccess = regs.find(
+      (r) => r.event_id === event.id && r.status === "pending_access",
     );
-    if (existingPending) {
-      return { redirectTo: `/checkout/${existingPending.id}` };
+    if (existingPendingAccess) {
+      return {
+        redirectTo: `/dashboard/events/${existingPendingAccess.id}?awaiting_access=1`,
+        externalPaymentUrl: buildCodepolitanPaymentUrl(profile),
+      };
     }
 
     const orderId = generateDemoId();
     const invoiceNumber = generateInvoiceNumber();
     const nowIso = new Date().toISOString();
-    const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60_000).toISOString();
     const isFree = tier.price === 0;
-
-    const provider = getPaymentProvider();
-    const session = isFree
-      ? null
-      : await provider.createCheckoutSession({
-          orderId,
-          invoiceNumber,
-          amount: tier.price,
-          method: "qris",
-        });
 
     const newOrder: OrderRecord = {
       id: orderId,
@@ -268,9 +264,9 @@ export async function createOrderForEvent(
       discount_amount: 0,
       total_amount: tier.price,
       voucher_code: null,
-      payment_provider: isFree ? "free" : provider.name,
-      payment_method: isFree ? "free" : "qris",
-      provider_reference: session?.providerReference ?? null,
+      payment_provider: isFree ? "free" : "codepolitan_payment",
+      payment_method: isFree ? "free" : "external_codepolitan",
+      provider_reference: null,
       status: isFree ? "paid" : "pending",
       expires_at: expiresAt,
       paid_at: isFree ? nowIso : null,
@@ -279,24 +275,29 @@ export async function createOrderForEvent(
 
     await writeDemoOrders([newOrder, ...orders]);
 
+    const regId = generateDemoId();
+    const newReg: RegistrationRecord = {
+      id: regId,
+      ticket_code: generateTicketCode(),
+      user_id: DEMO_USER_ID,
+      event_id: event.id,
+      tier_id: tier.id,
+      order_id: orderId,
+      status: isFree ? "confirmed" : "pending_access",
+      access_code_used: null,
+      checked_in_at: null,
+      created_at: nowIso,
+    };
+    await writeDemoRegistrations([newReg, ...regs]);
+
     if (isFree) {
-      const regId = generateDemoId();
-      const newReg: RegistrationRecord = {
-        id: regId,
-        ticket_code: generateTicketCode(),
-        user_id: DEMO_USER_ID,
-        event_id: event.id,
-        tier_id: tier.id,
-        order_id: orderId,
-        status: "confirmed",
-        checked_in_at: null,
-        created_at: nowIso,
-      };
-      await writeDemoRegistrations([newReg, ...regs]);
       return { redirectTo: `/dashboard/events/${regId}?welcome=1` };
     }
 
-    return { redirectTo: `/checkout/${orderId}` };
+    return {
+      redirectTo: `/dashboard/events/${regId}?awaiting_access=1`,
+      externalPaymentUrl: buildCodepolitanPaymentUrl(profile),
+    };
   }
 
   const supabase = await createClient();
@@ -309,11 +310,23 @@ export async function createOrderForEvent(
     return { redirectTo: `/login?next=${encodeURIComponent(nextUrl)}` };
   }
 
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("full_name, email, whatsapp_number")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const paymentUrl = buildCodepolitanPaymentUrl({
+    full_name: profileRow?.full_name ?? user.user_metadata?.full_name ?? "",
+    email: profileRow?.email ?? user.email ?? "",
+    whatsapp_number: profileRow?.whatsapp_number ?? "",
+  });
+
   const { data, error } = await supabase.rpc("reserve_event_seat", {
     p_user_id: user.id,
     p_event_id: event.id,
     p_tier_id: tier.id,
-    p_payment_method: "qris",
+    p_payment_method: "external_codepolitan",
     p_voucher_code: null,
   });
 
@@ -339,11 +352,113 @@ export async function createOrderForEvent(
     };
   }
 
+  if (result.registration_id) {
+    return {
+      redirectTo: `/dashboard/events/${result.registration_id}?awaiting_access=1`,
+      externalPaymentUrl: paymentUrl,
+    };
+  }
+
   if (result.order_id) {
-    return { redirectTo: `/checkout/${result.order_id}` };
+    const regId = generateDemoId();
+    const { data: insertedReg } = await supabase
+      .from("registrations")
+      .insert({
+        id: regId,
+        ticket_code: generateTicketCode(),
+        user_id: user.id,
+        event_id: event.id,
+        tier_id: tier.id,
+        order_id: result.order_id,
+        status: "pending_access",
+      })
+      .select("id")
+      .maybeSingle();
+
+    return {
+      redirectTo: `/dashboard/events/${insertedReg?.id ?? result.order_id}?awaiting_access=1`,
+      externalPaymentUrl: paymentUrl,
+    };
   }
 
   return { error: "Status pendaftaran tidak dikenali." };
+}
+
+export async function redeemEventAccessCode(
+  registrationId: string,
+  rawAccessCode: string,
+): Promise<{ ok: true; ticketCode: string } | { error: string }> {
+  const accessCode = rawAccessCode.trim().toUpperCase();
+  if (accessCode.length < 4) {
+    return {
+      error: "Masukkan kode akses event minimal 4 karakter yang dikirim ke email kamu.",
+    };
+  }
+
+  if (!isSupabaseConfigured()) {
+    const [regs, orders] = await Promise.all([
+      readDemoRegistrations(),
+      readDemoOrders(),
+    ]);
+    const idx = regs.findIndex((r) => r.id === registrationId);
+    if (idx === -1) {
+      return { error: "Data pendaftaran event tidak ditemukan." };
+    }
+
+    const nowIso = new Date().toISOString();
+    const current = regs[idx];
+    regs[idx] = {
+      ...current,
+      status: "confirmed",
+      access_code_used: accessCode,
+    };
+    await writeDemoRegistrations(regs);
+
+    const orderIdx = orders.findIndex((o) => o.id === current.order_id);
+    if (orderIdx !== -1 && orders[orderIdx].status !== "paid") {
+      orders[orderIdx] = {
+        ...orders[orderIdx],
+        status: "paid",
+        provider_reference: accessCode,
+        paid_at: nowIso,
+      };
+      await writeDemoOrders(orders);
+    }
+
+    return { ok: true, ticketCode: current.ticket_code };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sesi login telah berakhir. Silakan masuk kembali." };
+
+  const { data: regRow, error: regError } = await supabase
+    .from("registrations")
+    .update({ status: "confirmed" })
+    .eq("id", registrationId)
+    .eq("user_id", user.id)
+    .select("ticket_code, order_id")
+    .single();
+
+  if (regError || !regRow) {
+    return { error: regError?.message ?? "Gagal mengaktifkan kode akses event." };
+  }
+
+  if (regRow.order_id) {
+    await supabase
+      .from("orders")
+      .update({
+        status: "paid",
+        provider_reference: accessCode,
+        paid_at: new Date().toISOString(),
+      })
+      .eq("id", regRow.order_id)
+      .eq("user_id", user.id);
+  }
+
+  return { ok: true, ticketCode: regRow.ticket_code };
 }
 
 export async function applyVoucherToCheckout(

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award, Clock } from "lucide-react";
+import { ArrowRight, Award, Clock, KeyRound } from "lucide-react";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import type {
@@ -37,10 +37,16 @@ export function ParticipantEventsBoard({
 }) {
   const [tab, setTab] = useState<BoardTab>("all");
 
-  const upcomingRegs = registrations.filter(
+  const pendingAccessRegs = registrations.filter(
+    (item) => item.registration.status === "pending_access",
+  );
+  const confirmedRegs = registrations.filter(
+    (item) => item.registration.status !== "pending_access",
+  );
+  const upcomingRegs = confirmedRegs.filter(
     (item) => item.event.status !== "completed" && !item.hasCertificate,
   );
-  const completedRegs = registrations.filter(
+  const completedRegs = confirmedRegs.filter(
     (item) => item.event.status === "completed" || item.hasCertificate,
   );
 
@@ -50,9 +56,11 @@ export function ParticipantEventsBoard({
       ? upcomingRegs
       : tab === "completed"
         ? completedRegs
-        : tab === "all"
-          ? registrations
-          : [];
+        : tab === "pending"
+          ? pendingAccessRegs
+          : tab === "all"
+            ? [...pendingAccessRegs, ...confirmedRegs]
+            : [];
 
   const tabs: Array<{ id: BoardTab; label: string; count: number }> = [
     {
@@ -61,7 +69,11 @@ export function ParticipantEventsBoard({
       count: registrations.length + pendingOrders.length,
     },
     { id: "upcoming", label: "Akan datang", count: upcomingRegs.length },
-    { id: "pending", label: "Menunggu bayar", count: pendingOrders.length },
+    {
+      id: "pending",
+      label: "Menunggu kode akses",
+      count: pendingAccessRegs.length + pendingOrders.length,
+    },
     { id: "completed", label: "Selesai", count: completedRegs.length },
   ];
 
@@ -168,10 +180,13 @@ export function ParticipantEventsBoard({
           <div className="divide-y divide-whisper-border rounded-xl border border-[#dcdad2] bg-pure-white shadow-[0_6px_20px_rgba(34,44,52,0.05)]">
             {visibleRegs.map(({ registration, event, tier, hasCertificate }) => {
               const isOnline = event.format === "online";
+              const isPendingAccess = registration.status === "pending_access";
               return (
                 <div
                   key={registration.id}
-                  className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                  className={`flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center ${
+                    isPendingAccess ? "bg-[#fffaf5]" : ""
+                  }`}
                 >
                   <div className="flex min-w-0 flex-1 flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4">
                     <Link
@@ -200,13 +215,20 @@ export function ParticipantEventsBoard({
                           />
                           {isOnline ? "Online" : "Offline"}
                         </span>
-                        <span className="rounded-full bg-status-success-bg px-2 py-0.5 tabular-nums font-medium text-status-success">
-                          Tiket {registration.ticket_code}
-                        </span>
+                        {isPendingAccess ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-soft-apricot px-2.5 py-0.5 font-bold text-tangerine-deep">
+                            <KeyRound className="h-3 w-3" aria-hidden="true" />
+                            Menunggu kode akses
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-status-success-bg px-2 py-0.5 tabular-nums font-medium text-status-success">
+                            Tiket {registration.ticket_code}
+                          </span>
+                        )}
                         <span className="rounded-full bg-warm-alabaster px-2 py-0.5 text-slate-body">
                           Paket {tier.name}
                         </span>
-                        {hasCertificate ? (
+                        {!isPendingAccess && hasCertificate ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-cerulean-deep">
                             <Award className="h-3.5 w-3.5" aria-hidden="true" />
                             Sertifikat siap
@@ -223,17 +245,24 @@ export function ParticipantEventsBoard({
                         </Link>
                       </h2>
                       <p className="mt-0.5 tabular-nums text-sm text-slate-body">
-                        {formatEventDate(event.start_at)} ·{" "}
-                        {formatEventTime(event.start_at)}
+                        {isPendingAccess
+                          ? "Periksa email setelah pembayaran berhasil untuk mengaktifkan akses event."
+                          : `${formatEventDate(event.start_at)} · ${formatEventTime(event.start_at)}`}
                       </p>
                     </div>
                   </div>
 
                   <Link
                     href={`/dashboard/events/${registration.id}`}
-                    className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full bg-cerulean-deep px-5 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
+                    className={`inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-pure-white transition-colors ${
+                      isPendingAccess
+                        ? "bg-vibrant-tangerine hover:bg-tangerine-deep"
+                        : "bg-cerulean-deep hover:bg-charcoal-ink"
+                    }`}
                   >
-                    <span>Buka ruang event</span>
+                    <span>
+                      {isPendingAccess ? "Masukkan kode akses" : "Buka ruang event"}
+                    </span>
                     <ArrowRight
                       className="h-4 w-4"
                       strokeWidth={1.75}

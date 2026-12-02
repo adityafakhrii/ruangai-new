@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  KeyRound,
   MapPin,
   Ticket,
   Video,
@@ -40,8 +41,10 @@ export default async function ParticipantEventRoomPage({
   }
 
   const isOnline = room.event.format === "online";
-  const ticketQrDataUrl = !isOnline
-    ? await QRCode.toDataURL(
+  const isAwaitingAccess = room.registration.status === "pending_access";
+  const ticketQrDataUrl =
+    !isOnline && !isAwaitingAccess
+      ? await QRCode.toDataURL(
         JSON.stringify({
           ticket: room.registration.ticket_code,
           event: room.event.slug,
@@ -65,7 +68,7 @@ export default async function ParticipantEventRoomPage({
         <span>Kembali ke event saya</span>
       </Link>
 
-      {query.welcome === "1" ? (
+      {query.welcome === "1" && !isAwaitingAccess ? (
         <div
           role="status"
           className="mt-5 flex items-start gap-3 rounded-md border border-[#b9e1ca] bg-status-success-bg px-4 py-3.5 text-sm text-status-success"
@@ -114,10 +117,17 @@ export default async function ParticipantEventRoomPage({
                 <span className="text-slate-body">Paket {room.tier.name}</span>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success-bg px-3 py-1 text-xs font-semibold tabular-nums text-status-success">
-                <Ticket className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>{room.registration.ticket_code}</span>
-              </span>
+              {isAwaitingAccess ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-soft-apricot px-3.5 py-1 text-xs font-bold text-tangerine-deep">
+                  <KeyRound className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                  <span>Menunggu kode akses</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success-bg px-3 py-1 text-xs font-semibold tabular-nums text-status-success">
+                  <Ticket className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{room.registration.ticket_code}</span>
+                </span>
+              )}
             </div>
 
             <h1 className="mt-4 text-2xl font-bold tracking-[-0.025em] text-charcoal-ink sm:text-[26px]">

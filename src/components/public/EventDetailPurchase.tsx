@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Award,
@@ -20,6 +21,10 @@ import {
 import { startCheckoutAction } from "@/app/actions/checkout";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { getTierDiscountPercent } from "@/lib/event-utils";
+import {
+  buildCodepolitanPaymentUrl,
+  type PaymentPrefillProfile,
+} from "@/lib/external-payment";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import type { EventRecord, EventTier, MentorRecord } from "@/types/database";
 
@@ -30,6 +35,7 @@ interface EventDetailPurchaseProps {
   isSignedIn?: boolean;
   supabaseReady?: boolean;
   autoCheckout?: boolean;
+  participantProfile?: PaymentPrefillProfile | null;
 }
 
 function slugifyName(name: string): string {
@@ -134,7 +140,9 @@ export function EventDetailPurchase({
   isSignedIn = false,
   supabaseReady = false,
   autoCheckout = false,
+  participantProfile = null,
 }: EventDetailPurchaseProps) {
+  const router = useRouter();
   const tiers = event.tiers ?? [];
   const requestedTier = initialTierId
     ? tiers.find((t) => t.id === initialTierId && t.quota - t.seats_reserved > 0)
@@ -183,7 +191,7 @@ export function EventDetailPurchase({
     setSignedIn(isSignedIn);
   }, [isSignedIn]);
 
-  function runCheckout(tierId: string) {
+  function runCheckout(tierId: string, openedExternalAlready = false) {
     if (isEventClosed || isPending) return;
     setErrorMessage(null);
 
@@ -194,6 +202,13 @@ export function EventDetailPurchase({
       });
       if (result?.error) {
         setErrorMessage(result.error);
+        return;
+      }
+      if (!openedExternalAlready && result?.externalPaymentUrl) {
+        window.open(result.externalPaymentUrl, "_blank", "noopener,noreferrer");
+      }
+      if (result?.redirectTo) {
+        router.push(result.redirectTo);
       }
     });
   }
@@ -207,7 +222,7 @@ export function EventDetailPurchase({
       !autoCheckoutRanRef.current
     ) {
       autoCheckoutRanRef.current = true;
-      runCheckout(selectedTier.id);
+      runCheckout(selectedTier.id, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoCheckout, signedIn]);
@@ -219,7 +234,15 @@ export function EventDetailPurchase({
       setLoginModalOpen(true);
       return;
     }
-    runCheckout(selectedTier.id);
+
+    let openedExternal = false;
+    if (selectedTier.price > 0) {
+      const paymentUrl = buildCodepolitanPaymentUrl(participantProfile);
+      window.open(paymentUrl, "_blank", "noopener,noreferrer");
+      openedExternal = true;
+    }
+
+    runCheckout(selectedTier.id, openedExternal);
   }
 
   const ctaLabel = isPending

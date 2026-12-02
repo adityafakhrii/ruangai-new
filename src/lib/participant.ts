@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getParticipantRegistrations } from "@/lib/checkout";
+import { buildCodepolitanPaymentUrl } from "@/lib/external-payment";
 import { SAMPLE_EVENTS } from "@/lib/sample-events";
 import {
   DEMO_USER_ID,
@@ -384,6 +385,9 @@ export async function getEventRoomData(
       certificate: cert,
       feedback,
       recipientName: profile.certificate_name,
+      participantEmail: profile.email,
+      participantWhatsapp: profile.whatsapp_number ?? "",
+      externalPaymentUrl: buildCodepolitanPaymentUrl(profile),
       certificateNameLocked,
       isDemoMode: true,
     };
@@ -446,6 +450,9 @@ export async function getEventRoomData(
     certificate: (certificate ?? null) as CertificateRecord | null,
     feedback,
     recipientName: profile.certificate_name,
+    participantEmail: profile.email,
+    participantWhatsapp: profile.whatsapp_number ?? "",
+    externalPaymentUrl: buildCodepolitanPaymentUrl(profile),
     certificateNameLocked,
     isDemoMode: false,
   };
