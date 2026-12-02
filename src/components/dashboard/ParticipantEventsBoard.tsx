@@ -3,9 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award, Clock, KeyRound } from "lucide-react";
+import { ArrowRight, Award, Clock, ExternalLink, KeyRound, Radio } from "lucide-react";
 import { getEventBannerUrl } from "@/lib/event-utils";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
+import type {
+  AiUpdateRecord,
+  AiUpdateRegistrationRecord,
+} from "@/lib/ai-updates";
 import type {
   EventRecord,
   EventTier,
@@ -26,14 +30,21 @@ export interface DashboardPendingItem {
   tier: EventTier;
 }
 
-type BoardTab = "all" | "upcoming" | "pending" | "completed";
+export interface DashboardAiUpdateItem {
+  registration: AiUpdateRegistrationRecord;
+  aiUpdate: AiUpdateRecord;
+}
+
+type BoardTab = "all" | "upcoming" | "pending" | "completed" | "ai_update";
 
 export function ParticipantEventsBoard({
   registrations,
   pendingOrders,
+  aiUpdates = [],
 }: {
   registrations: DashboardRegItem[];
   pendingOrders: DashboardPendingItem[];
+  aiUpdates?: DashboardAiUpdateItem[];
 }) {
   const [tab, setTab] = useState<BoardTab>("all");
 
@@ -50,6 +61,13 @@ export function ParticipantEventsBoard({
     (item) => item.event.status === "completed" || item.hasCertificate,
   );
 
+  const upcomingAiUpdates = aiUpdates.filter(
+    (item) => item.aiUpdate.status === "published",
+  );
+  const completedAiUpdates = aiUpdates.filter(
+    (item) => item.aiUpdate.status === "completed",
+  );
+
   const showPending = tab === "all" || tab === "pending";
   const visibleRegs =
     tab === "upcoming"
@@ -62,23 +80,47 @@ export function ParticipantEventsBoard({
             ? [...pendingAccessRegs, ...confirmedRegs]
             : [];
 
+  const visibleAiUpdates =
+    tab === "ai_update" || tab === "all"
+      ? aiUpdates
+      : tab === "upcoming"
+        ? upcomingAiUpdates
+        : tab === "completed"
+          ? completedAiUpdates
+          : [];
+
   const tabs: Array<{ id: BoardTab; label: string; count: number }> = [
     {
       id: "all",
       label: "Semua",
-      count: registrations.length + pendingOrders.length,
+      count: registrations.length + pendingOrders.length + aiUpdates.length,
     },
-    { id: "upcoming", label: "Akan datang", count: upcomingRegs.length },
+    {
+      id: "upcoming",
+      label: "Akan datang",
+      count: upcomingRegs.length + upcomingAiUpdates.length,
+    },
+    {
+      id: "ai_update",
+      label: "AI Update",
+      count: aiUpdates.length,
+    },
     {
       id: "pending",
       label: "Menunggu kode akses",
       count: pendingAccessRegs.length + pendingOrders.length,
     },
-    { id: "completed", label: "Selesai", count: completedRegs.length },
+    {
+      id: "completed",
+      label: "Selesai",
+      count: completedRegs.length + completedAiUpdates.length,
+    },
   ];
 
   const isEmpty =
-    visibleRegs.length === 0 && (!showPending || pendingOrders.length === 0);
+    visibleRegs.length === 0 &&
+    visibleAiUpdates.length === 0 &&
+    (!showPending || pendingOrders.length === 0);
 
   return (
     <section className="mt-5">
@@ -269,6 +311,100 @@ export function ParticipantEventsBoard({
                       aria-hidden="true"
                     />
                   </Link>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {visibleAiUpdates.length > 0 ? (
+          <div className="divide-y divide-whisper-border rounded-xl border border-[#dcdad2] bg-pure-white shadow-[0_6px_20px_rgba(34,44,52,0.05)]">
+            {visibleAiUpdates.map(({ registration, aiUpdate }) => {
+              const isCompleted = aiUpdate.status === "completed";
+              return (
+                <div
+                  key={registration.id}
+                  className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4">
+                    <a
+                      href={aiUpdate.youtube_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-[#e3e0d8] bg-soft-mist/40 sm:w-36"
+                    >
+                      <Image
+                        src={
+                          aiUpdate.banner_url ||
+                          "/images/events/poster-ai-update.jpg"
+                        }
+                        alt={aiUpdate.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 144px"
+                        className="object-cover"
+                      />
+                    </a>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-body">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-cerulean-deep">
+                          <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>AI Update · YouTube Live</span>
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                            isCompleted
+                              ? "bg-[#eef2f6] text-charcoal-ink"
+                              : "bg-status-success-bg text-status-success"
+                          }`}
+                        >
+                          {isCompleted ? "Event Selesai" : "Terdaftar"}
+                        </span>
+                        <span className="rounded-full bg-status-success-bg px-2 py-0.5 font-semibold text-status-success">
+                          Gratis
+                        </span>
+                      </div>
+
+                      <h2 className="mt-1.5 text-base font-semibold text-charcoal-ink">
+                        <a
+                          href={aiUpdate.youtube_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors hover:text-cerulean-deep"
+                        >
+                          {aiUpdate.title}
+                        </a>
+                      </h2>
+                      <p className="mt-0.5 tabular-nums text-sm text-slate-body">
+                        {formatEventDate(aiUpdate.start_at)} ·{" "}
+                        {formatEventTime(aiUpdate.start_at)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={aiUpdate.youtube_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-pure-white transition-colors ${
+                      isCompleted
+                        ? "bg-cerulean-deep hover:bg-charcoal-ink"
+                        : "bg-vibrant-tangerine hover:bg-tangerine-deep"
+                    }`}
+                  >
+                    <span>
+                      {isCompleted
+                        ? "Lihat Rekaman di YouTube"
+                        : "Tonton di YouTube"}
+                    </span>
+                    <ExternalLink
+                      className="h-4 w-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </a>
                 </div>
               );
             })}

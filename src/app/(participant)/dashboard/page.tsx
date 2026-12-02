@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, CalendarCheck, FileText, PlayCircle } from "lucide-react";
 import { getParticipantRegistrations } from "@/lib/checkout";
+import { getParticipantAiUpdateHistory } from "@/lib/ai-updates";
 import { readDemoCertificates } from "@/lib/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -36,8 +37,11 @@ async function getCertificateRegistrationIds(
 }
 
 export default async function ParticipantDashboardPage() {
-  const { registrations, pendingOrders, isDemoMode } =
-    await getParticipantRegistrations();
+  const [{ registrations, pendingOrders, isDemoMode }, aiUpdateHistory] =
+    await Promise.all([
+      getParticipantRegistrations(),
+      getParticipantAiUpdateHistory(),
+    ]);
   const certRegIds = await getCertificateRegistrationIds(isDemoMode);
 
   const enrichedRegs = registrations.map((r) => ({
@@ -83,7 +87,7 @@ export default async function ParticipantDashboardPage() {
         {[
           {
             label: "Event terdaftar",
-            value: String(enrichedRegs.length),
+            value: String(enrichedRegs.length + aiUpdateHistory.length),
             icon: CalendarCheck,
           },
           {
@@ -129,6 +133,7 @@ export default async function ParticipantDashboardPage() {
       <ParticipantEventsBoard
         registrations={enrichedRegs}
         pendingOrders={pendingOrders}
+        aiUpdates={aiUpdateHistory}
       />
     </div>
   );

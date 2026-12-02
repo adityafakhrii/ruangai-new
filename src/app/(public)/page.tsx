@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Code2,
+  ExternalLink,
   FileSpreadsheet,
   Layers,
   Lightbulb,
@@ -19,19 +20,23 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
-import { LandingEventCard } from "@/components/public/LandingEventCard";
 import { LandingEventsUnified } from "@/components/public/LandingEventsUnified";
 import { TrustedPartnersMarquee } from "@/components/public/TrustedPartnersMarquee";
-import { AiUpdateSpotlight } from "@/components/public/AiUpdateSpotlight";
+import { AiUpdateShowcase } from "@/components/public/AiUpdateShowcase";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HeroAmbientCanvas } from "@/components/motion/HeroAmbientCanvas";
 import { LandingMotionChoreographer } from "@/components/motion/LandingMotionChoreographer";
 import { getPublishedEvents } from "@/lib/events";
+import {
+  DEFAULT_AI_UPDATE_YOUTUBE_URL,
+  getPublishedAiUpdates,
+} from "@/lib/ai-updates";
 import { getPromoBannerConfig } from "@/lib/promo-banner";
 import { getLowestTierPrice } from "@/lib/event-utils";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import { getAuthStatus } from "@/lib/auth-status";
+import { getParticipantProfile } from "@/lib/participant";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 const JOURNEY_STEPS = [
@@ -76,24 +81,24 @@ const MENTOR_IMAGES = [
   { src: "/images/landing/mentor-5.jpg", alt: "Mentor RuangAI Vira Indah Amelia" },
 ];
 
-export default async function HomePage() {
-  const [{ events }, auth, promoBanner] = await Promise.all([
-    getPublishedEvents(),
-    getAuthStatus(),
-    getPromoBannerConfig(),
-  ]);
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ watchAi?: string }>;
+}) {
+  const [params, { events }, { upcoming: aiUpdates, completed: completedAiUpdates }, auth, promoBanner] =
+    await Promise.all([
+      searchParams,
+      getPublishedEvents(),
+      getPublishedAiUpdates(),
+      getAuthStatus(),
+      getPromoBannerConfig(),
+    ]);
 
-  const nonAiEvents = events.filter((e) => e.category !== "ai_update");
-  const mainEvents =
-    nonAiEvents.length >= 6
-      ? nonAiEvents
-      : [
-          ...nonAiEvents,
-          ...events.filter((e) => e.category === "ai_update"),
-        ];
-  const aiUpdates = events
-    .filter((e) => e.category === "ai_update")
-    .slice(0, 2);
+  const participant = auth.isSignedIn ? await getParticipantProfile() : null;
+  const onboardingCompleted = Boolean(participant?.profile.onboarding_completed);
+
+  const mainEvents = events;
   const nextEvent = events[0] ?? null;
   const nextEventPrice = nextEvent ? getLowestTierPrice(nextEvent) : 0;
 
@@ -598,7 +603,7 @@ export default async function HomePage() {
         </section>
 
         {/* 4. AI UPDATE */}
-        {aiUpdates.length > 0 ? (
+        {aiUpdates.length > 0 || completedAiUpdates.length > 0 ? (
           <section
             id="ai-update"
             className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
@@ -616,38 +621,40 @@ export default async function HomePage() {
                     Jangan sampai ketinggalan perkembangan AI pekan ini.
                   </h2>
                 </div>
-                <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
-                  Berita, tools, dan pembaruan AI tujuh hari terakhir yang dikurasi dan dibahas gratis bersama praktisi secara langsung di YouTube Live.
-                </p>
-              </div>
-
-              <div className="mt-10">
-                {aiUpdates.length === 1 ? (
-                  <div data-reveal="banner">
-                    <AiUpdateSpotlight event={aiUpdates[0]} />
-                  </div>
-                ) : (
-                  <div
-                    data-stagger-group
-                    className="grid gap-6 md:grid-cols-2"
+                <div className="max-w-[440px]">
+                  <p className="text-[15px] leading-[1.7] text-slate-body">
+                    Berita, tools, dan pembaruan AI tujuh hari terakhir yang dikurasi dan dibahas gratis bersama praktisi secara langsung di YouTube Live.
+                  </p>
+                  <a
+                    href={DEFAULT_AI_UPDATE_YOUTUBE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-vibrant-tangerine transition-colors hover:text-tangerine-deep"
                   >
-                    {aiUpdates.map((event) => (
-                      <div key={event.id} data-stagger-item className="flex">
-                        <div className="flex w-full flex-col">
-                          <LandingEventCard event={event} variant="wide" />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                    <span>Kunjungi YouTube CODEPOLITAN</span>
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
 
-              <div className="mt-10 text-center">
+              <AiUpdateShowcase
+                upcoming={aiUpdates.slice(0, 2)}
+                completed={completedAiUpdates}
+                isSignedIn={auth.isSignedIn}
+                onboardingCompleted={onboardingCompleted}
+                initialProfile={participant?.profile ?? null}
+                supabaseReady={isSupabaseConfigured()}
+                initialWatchAiId={params.watchAi}
+                showCompletedSection
+                maxCompleted={3}
+              />
+
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-center">
                 <Link
-                  href="/events?category=webinar"
+                  href="/ai-update"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-mist px-6 py-2.5 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
                 >
-                  <span>Lihat semua jadwal webinar</span>
+                  <span>Lihat semua jadwal &amp; rekaman AI Update</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                 </Link>
               </div>

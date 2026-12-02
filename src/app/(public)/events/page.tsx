@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import {
@@ -25,8 +26,12 @@ const VALID_PRICINGS = new Set<PricingFilter>(["free", "paid"]);
 const VALID_CATEGORIES = new Set<EventCategory>(["webinar", "workshop"]);
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
-  const [params, { events }, auth] = await Promise.all([
-    searchParams,
+  const params = await searchParams;
+  if (params.category === "ai_update") {
+    redirect("/ai-update");
+  }
+
+  const [{ events }, auth] = await Promise.all([
     getPublishedEvents(),
     getAuthStatus(),
   ]);

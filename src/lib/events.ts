@@ -50,7 +50,11 @@ async function getMergedDemoEvents(): Promise<EventRecord[]> {
   const nowMs = Date.now();
   return Array.from(byId.values())
     .map(sortEventTiers)
-    .filter((e) => e.status === "published" || e.status === "completed")
+    .filter(
+      (e) =>
+        (e.status === "published" || e.status === "completed") &&
+        e.category !== "ai_update",
+    )
     .sort((a, b) => {
       const aTime = new Date(a.start_at).getTime();
       const bTime = new Date(b.start_at).getTime();
@@ -81,17 +85,21 @@ export async function getPublishedEvents(): Promise<{
 
     if (error || !data || data.length === 0) {
       const sorted = [...SAMPLE_EVENTS]
+        .filter((e) => e.category !== "ai_update")
         .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
         .map(sortEventTiers);
       return { events: sorted, source: "sample" };
     }
 
     return {
-      events: (data as unknown as EventRecord[]).map(sortEventTiers),
+      events: (data as unknown as EventRecord[])
+        .map(sortEventTiers)
+        .filter((e) => e.category !== "ai_update"),
       source: "supabase",
     };
   } catch {
     const sorted = [...SAMPLE_EVENTS]
+      .filter((e) => e.category !== "ai_update")
       .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
       .map(sortEventTiers);
     return { events: sorted, source: "sample" };

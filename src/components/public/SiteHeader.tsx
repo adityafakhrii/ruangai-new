@@ -1,16 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, CalendarRange, ChevronDown, Menu, Radio, X } from "lucide-react";
 import { GoogleGIcon, LoginModal } from "@/components/auth/LoginModal";
+
+const EVENT_DROPDOWN_ITEMS = [
+  {
+    href: "/events",
+    label: "Webinar & Workshop",
+    desc: "Kelas interaktif online dan tatap muka bersama mentor.",
+    icon: CalendarRange,
+  },
+  {
+    href: "/ai-update",
+    label: "AI Update Mingguan",
+    desc: "Siaran YouTube Live gratis membahas tren AI pekan ini.",
+    icon: Radio,
+  },
+];
 
 const NAV_ITEMS = [
   { href: "/#journey", label: "Mulai Belajar", sectionId: "journey" },
-  { href: "/events", label: "Jadwal Event" },
-  { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
+  { href: "/events", label: "Jadwal Event", hasDropdown: true },
   { href: "/layanan", label: "Layanan" },
   { href: "/tentang-kami", label: "Tentang Kami" },
   { href: "/hubungi-kami", label: "Hubungi Kami" },
@@ -28,7 +42,40 @@ export function SiteHeader({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [eventMenuOpen, setEventMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    setEventMenuOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!eventMenuOpen) return;
+
+    function handleOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setEventMenuOpen(false);
+      }
+    }
+
+    function handleEsc(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setEventMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [eventMenuOpen]);
 
   useEffect(() => {
     if (pathname !== "/") {
@@ -76,6 +123,14 @@ export function SiteHeader({
   }, [pathname]);
 
   function isItemActive(item: (typeof NAV_ITEMS)[number]) {
+    if (item.hasDropdown) {
+      return (
+        pathname === "/events" ||
+        pathname.startsWith("/events/") ||
+        pathname === "/ai-update" ||
+        pathname.startsWith("/ai-update/")
+      );
+    }
     if (item.sectionId) {
       return pathname === "/" && activeSection === item.sectionId;
     }
@@ -105,6 +160,84 @@ export function SiteHeader({
             <ul className="flex items-center gap-7">
               {NAV_ITEMS.map((item) => {
                 const isCurrent = isItemActive(item);
+                if (item.hasDropdown) {
+                  return (
+                    <li
+                      key={item.href}
+                      ref={dropdownRef}
+                      className="relative"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={eventMenuOpen}
+                        aria-haspopup="menu"
+                        onClick={() => setEventMenuOpen((prev) => !prev)}
+                        className={`group relative inline-flex cursor-pointer items-center gap-1 py-1 text-[13.5px] font-semibold transition-colors duration-200 ${
+                          isCurrent || eventMenuOpen
+                            ? "text-cerulean-deep"
+                            : "text-slate-body hover:text-charcoal-ink"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            eventMenuOpen ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 -bottom-1 h-[2.5px] origin-left rounded-full transition-transform duration-200 ease-out ${
+                            isCurrent
+                              ? "scale-x-100 bg-vibrant-tangerine"
+                              : "scale-x-0 bg-cerulean-sky group-hover:scale-x-100"
+                          }`}
+                        />
+                      </button>
+
+                      {eventMenuOpen ? (
+                        <div
+                          role="menu"
+                          aria-label="Submenu jadwal event"
+                          className="absolute left-0 top-[calc(100%+14px)] z-40 w-[310px] rounded-2xl border border-[#e6e3db] bg-pure-white p-2.5 shadow-[0_18px_46px_rgba(34,44,52,0.14)]"
+                        >
+                          {EVENT_DROPDOWN_ITEMS.map((sub) => {
+                            const SubIcon = sub.icon;
+                            const subActive =
+                              pathname === sub.href ||
+                              pathname.startsWith(`${sub.href}/`);
+                            return (
+                              <Link
+                                key={sub.href}
+                                role="menuitem"
+                                href={sub.href}
+                                onClick={() => setEventMenuOpen(false)}
+                                className={`flex items-start gap-3 rounded-xl p-3 transition-colors ${
+                                  subActive
+                                    ? "bg-[#eef7fb]"
+                                    : "hover:bg-warm-alabaster"
+                                }`}
+                              >
+                                <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft-mist text-cerulean-deep">
+                                  <SubIcon className="h-4 w-4" aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[13.5px] font-bold text-charcoal-ink">
+                                    {sub.label}
+                                  </span>
+                                  <span className="mt-0.5 block text-xs leading-snug text-slate-body">
+                                    {sub.desc}
+                                  </span>
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                }
+
                 return (
                   <li key={item.href}>
                     <Link
@@ -184,6 +317,36 @@ export function SiteHeader({
           >
             <ul className="space-y-1">
               {NAV_ITEMS.map((item) => {
+                if (item.hasDropdown) {
+                  return (
+                    <li key={item.href} className="space-y-1 py-1">
+                      <span className="block px-3 py-1 text-xs font-bold uppercase tracking-wide text-slate-body">
+                        {item.label}
+                      </span>
+                      {EVENT_DROPDOWN_ITEMS.map((sub) => {
+                        const subActive =
+                          pathname === sub.href ||
+                          pathname.startsWith(`${sub.href}/`);
+                        return (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={() => setMobileOpen(false)}
+                            aria-current={subActive ? "page" : undefined}
+                            className={`block rounded-sm py-2 pl-6 pr-3 text-sm font-semibold transition-colors ${
+                              subActive
+                                ? "bg-[#eef7fb] text-cerulean-deep"
+                                : "text-charcoal-ink hover:bg-warm-alabaster hover:text-cerulean-deep"
+                            }`}
+                          >
+                            {sub.label}
+                          </Link>
+                        );
+                      })}
+                    </li>
+                  );
+                }
+
                 const isCurrent = isItemActive(item);
                 return (
                   <li key={item.href}>

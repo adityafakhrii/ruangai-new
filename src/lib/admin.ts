@@ -458,6 +458,7 @@ export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
 
     const nowMs = Date.now();
     return Array.from(byId.values())
+      .filter((ev) => ev.category !== "ai_update")
       .map((ev) => applyAutoCompletedStatus(ev))
       .sort((a, b) => {
         const aTime = new Date(a.start_at).getTime();
@@ -477,9 +478,9 @@ export async function getAllAdminEvents(): Promise<AdminEventExtended[]> {
     .select("*, tiers:event_tiers(*)")
     .order("created_at", { ascending: false });
 
-  return ((data ?? []) as unknown as AdminEventExtended[]).map((ev) =>
-    applyAutoCompletedStatus(ev),
-  );
+  return ((data ?? []) as unknown as AdminEventExtended[])
+    .filter((ev) => ev.category !== "ai_update")
+    .map((ev) => applyAutoCompletedStatus(ev));
 }
 
 export async function getAdminEventDetail(id: string): Promise<{

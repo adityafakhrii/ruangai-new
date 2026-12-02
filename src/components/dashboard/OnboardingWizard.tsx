@@ -35,6 +35,7 @@ function initDropdownState(
 interface OnboardingWizardProps {
   initialProfile: DemoProfile;
   contextLabel?: string;
+  onCompleted?: () => Promise<void> | void;
 }
 
 type WizardStep = 1 | 2 | 3 | 4;
@@ -42,6 +43,7 @@ type WizardStep = 1 | 2 | 3 | 4;
 export function OnboardingWizard({
   initialProfile,
   contextLabel = "Biar kami makin kenal dan bisa menyiapkan materi belajar yang paling pas untuk kamu.",
+  onCompleted,
 }: OnboardingWizardProps) {
   const router = useRouter();
   const [step, setStep] = useState<WizardStep>(1);
@@ -179,6 +181,9 @@ export function OnboardingWizard({
       if (res.error) {
         setError(res.error);
         return;
+      }
+      if (onCompleted) {
+        await onCompleted();
       }
       router.refresh();
     });

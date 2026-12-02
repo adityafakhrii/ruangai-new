@@ -10,6 +10,7 @@ import {
   MapPin,
   Megaphone,
   Plus,
+  Radio,
   Tag,
   Users,
   Video,
@@ -43,6 +44,11 @@ export interface AdminOverviewV2Props {
   promoBanner: PromoBannerConfig;
   vouchers: AdminVoucherRecord[];
   currentMonthKey: string;
+  aiUpdateStats?: {
+    totalSessions: number;
+    upcomingCount: number;
+    totalRegistrants: number;
+  };
 }
 
 function formatTimeRange(startIso: string, endIso: string): string {
@@ -78,6 +84,7 @@ export function AdminOverviewV2({
   promoBanner,
   vouchers,
   currentMonthKey,
+  aiUpdateStats,
 }: AdminOverviewV2Props) {
   const publishedEvents = events
     .filter((ev) => ev.status === "published")
@@ -331,6 +338,35 @@ export function AdminOverviewV2({
           </p>
         </Link>
       </div>
+
+      {/* AI Update Monitoring Strip */}
+      {aiUpdateStats ? (
+        <Link
+          href="/admin/ai-updates"
+          className="flex flex-col justify-between gap-3 rounded-xl border border-[#dce6ec] bg-[#f4fafd] px-5 py-4 transition-colors hover:border-cerulean-sky sm:flex-row sm:items-center"
+        >
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pure-white text-cerulean-deep shadow-2xs">
+              <Radio className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-charcoal-ink">
+                Monitoring AI Update YouTube Live
+              </p>
+              <p className="mt-0.5 tabular-nums text-xs text-slate-body">
+                {aiUpdateStats.totalSessions} sesi ({aiUpdateStats.upcomingCount} akan tayang) ·{" "}
+                <strong className="font-bold text-cerulean-deep">
+                  {aiUpdateStats.totalRegistrants.toLocaleString("id-ID")} pendaftar tercatat
+                </strong>
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-cerulean-deep">
+            <span>Kelola &amp; lihat pendaftar AI Update</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </Link>
+      ) : null}
 
       {/* Main 2-Column Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">
