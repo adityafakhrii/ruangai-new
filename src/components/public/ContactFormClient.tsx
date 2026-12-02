@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
+import { buildWhatsAppCsUrl, WHATSAPP_CS_NAME } from "@/lib/contacts";
 
 export function ContactFormClient() {
   const [name, setName] = useState("");
@@ -16,9 +17,9 @@ export function ContactFormClient() {
     setSubmitted(true);
   }
 
-  const waHref = `https://wa.me/62895324105731?text=${encodeURIComponent(
-    `Halo tim RuangAI, saya ${name || "(Nama)"}${organization ? ` dari ${organization}` : ""}.\n\nYang saya butuhkan:\n${need}`,
-  )}`;
+  const waHref = buildWhatsAppCsUrl(
+    `Halo ${WHATSAPP_CS_NAME}, saya ${name || "(Nama)"}${organization ? ` dari ${organization}` : ""}.\n\nYang saya butuhkan:\n${need}`,
+  );
 
   if (submitted) {
     return (

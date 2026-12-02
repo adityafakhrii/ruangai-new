@@ -573,6 +573,9 @@ export async function addEventRecordingAction(input: {
     };
     await writeDemoAdminAssets(assetsMap);
     revalidatePath(`/admin/events/${input.eventId}`);
+    revalidatePath(`/admin/events/${input.eventId}/recordings`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
     return { ok: true };
   }
 
@@ -588,6 +591,9 @@ export async function addEventRecordingAction(input: {
     });
     if (error) return { error: error.message };
     revalidatePath(`/admin/events/${input.eventId}`);
+    revalidatePath(`/admin/events/${input.eventId}/recordings`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
     return {
@@ -612,6 +618,9 @@ export async function deleteEventRecordingAction(
       await writeDemoAdminAssets(assetsMap);
     }
     revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath(`/admin/events/${eventId}/recordings`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
     return { ok: true };
   }
 
@@ -623,6 +632,9 @@ export async function deleteEventRecordingAction(
       .eq("id", recordingId);
     if (error) return { error: error.message };
     revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath(`/admin/events/${eventId}/recordings`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
     return {
@@ -699,10 +711,50 @@ export async function addEventMaterialAction(
 
     if (insertError) return { error: insertError.message };
     revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : "Gagal mengunggah PDF.",
+    };
+  }
+}
+
+export async function deleteEventMaterialAction(
+  eventId: string,
+  materialId: string,
+): Promise<{ ok?: true; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    const assetsMap = await readDemoAdminAssets();
+    const current = assetsMap[eventId];
+    if (current) {
+      assetsMap[eventId] = {
+        ...current,
+        materials: current.materials.filter((m) => m.id !== materialId),
+      };
+      await writeDemoAdminAssets(assetsMap);
+    }
+    revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
+    return { ok: true };
+  }
+
+  try {
+    const { supabase } = await assertSupabaseAdmin();
+    const { error } = await supabase
+      .from("event_materials")
+      .delete()
+      .eq("id", materialId);
+    if (error) return { error: error.message };
+    revalidatePath(`/admin/events/${eventId}`);
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Gagal menghapus materi PDF.",
     };
   }
 }

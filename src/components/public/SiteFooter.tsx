@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { SOCIAL_LINKS } from "@/lib/contacts";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-[#e8e5dd] bg-pure-white">
       <div className="mx-auto max-w-[1380px] px-6 py-14 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <Link href="/" className="inline-flex items-center">
               <Image
                 src="/images/logo.png"
@@ -16,7 +18,7 @@ export function SiteFooter() {
                 className="h-12 w-auto"
               />
             </Link>
-            <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-slate-body">
+            <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-slate-body">
               Program pembelajaran dan jadwal event AI praktis secara online maupun tatap muka dari ekosistem pendidikan teknologi CODEPOLITAN.
             </p>
           </div>
@@ -63,13 +65,13 @@ export function SiteFooter() {
                   href="/layanan"
                   className="transition-colors hover:text-cerulean-deep"
                 >
-                  Layanan & Corporate Training
+                  Layanan &amp; Corporate Training
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="md:col-span-4">
+          <div className="md:col-span-2">
             <h2 className="text-sm font-semibold text-charcoal-ink">
               RuangAI
             </h2>
@@ -106,6 +108,30 @@ export function SiteFooter() {
                   Masuk dengan Google
                 </Link>
               </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <h2 className="text-sm font-semibold text-charcoal-ink">
+              Komunitas &amp; Sosmed
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-slate-body">
+              {SOCIAL_LINKS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-cerulean-deep"
+                  >
+                    <span>{item.label}</span>
+                    <ExternalLink
+                      className="h-3 w-3 shrink-0 opacity-65"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

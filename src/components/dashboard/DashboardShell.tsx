@@ -9,6 +9,7 @@ import {
   Compass,
   LogOut,
   Menu,
+  MessageCircle,
   Receipt,
   RotateCcw,
   ShieldCheck,
@@ -16,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { resetDemoStateAction, signOutAction } from "@/app/actions/auth";
+import { buildWhatsAppCsUrl, WHATSAPP_CS_NAME } from "@/lib/contacts";
 
 const PARTICIPANT_NAV = [
   { href: "/dashboard", label: "Event saya", icon: CalendarCheck, exact: true },
@@ -244,11 +246,26 @@ export function DashboardShell({
           key={pathname}
           id="main-content"
           tabIndex={-1}
-          className="animate-page-enter mx-auto w-full max-w-[1380px] flex-1 px-6 py-8 lg:px-10 lg:py-10"
+          className="animate-page-enter mx-auto w-full max-w-[1380px] flex-1 px-6 pb-24 pt-8 lg:px-10 lg:pb-24 lg:py-10"
         >
           {children}
         </main>
       </div>
+
+      {/* Floating CS WhatsApp Help Button (Kak Vira) */}
+      <a
+        href={buildWhatsAppCsUrl(
+          `Halo ${WHATSAPP_CS_NAME}, saya ${userName} butuh bantuan terkait event/dashboard RuangAI.`,
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Butuh bantuan? Hubungi ${WHATSAPP_CS_NAME} via WhatsApp`}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#1f7a4c] px-4 py-3 text-sm font-bold text-pure-white shadow-[0_12px_30px_rgba(31,122,76,0.34)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-[#165e3a]"
+      >
+        <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span className="hidden sm:inline">Bantuan CS · {WHATSAPP_CS_NAME}</span>
+        <span className="sm:hidden">Bantuan CS</span>
+      </a>
     </div>
   );
 }

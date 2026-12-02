@@ -28,6 +28,7 @@ import {
   submitEventFeedbackAction,
   unlockDemoCertificateAction,
 } from "@/app/actions/participant";
+import { WhatsAppChannelBanner } from "@/components/public/WhatsAppChannelBanner";
 import { CODEPOLITAN_PAYMENT_BASE_URL } from "@/lib/external-payment";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { CustomCheckbox } from "@/components/ui/CustomControls";
@@ -1184,6 +1185,14 @@ export function EventRoomWorkspace({
             </div>
           )}
         </div>
+      </div>
+
+      {/* Info Terupdate via Saluran WhatsApp */}
+      <div className="mt-6">
+        <WhatsAppChannelBanner
+          compact
+          description="Dapatkan pengingat sesi, update link meeting, dan rangkuman materi langsung dari Saluran WhatsApp RuangAI."
+        />
       </div>
 
       {/* First-Time Certificate Name Lock Confirmation Dialog */}

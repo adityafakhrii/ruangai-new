@@ -12,6 +12,11 @@ import {
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { TrustedPartnersMarquee } from "@/components/public/TrustedPartnersMarquee";
+import {
+  buildWhatsAppCsUrl,
+  WHATSAPP_CS_DISPLAY,
+  WHATSAPP_CS_NAME,
+} from "@/lib/contacts";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -133,13 +138,13 @@ export default async function LayananPage() {
 
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-7">
                     <a
-                      href={`https://wa.me/62895324105731?text=${encodeURIComponent(svc.waText)}`}
+                      href={buildWhatsAppCsUrl(svc.waText)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vibrant-tangerine px-5 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      <span>Diskusi via WhatsApp</span>
+                      <span>Chat {WHATSAPP_CS_NAME} via WhatsApp</span>
                     </a>
                     <a
                       href={`mailto:temanrai@codepolitan.com?subject=${encodeURIComponent(svc.inquirySubject)}`}
@@ -208,7 +213,9 @@ export default async function LayananPage() {
                 </a>
 
                 <a
-                  href="https://wa.me/62895324105731?text=Halo%20tim%20RuangAI%2C%20saya%20ingin%20bertanya%20tentang%20layanan%20Konsultan%20AI%20%2F%20Corporate%20Training."
+                  href={buildWhatsAppCsUrl(
+                    "Halo Kak Vira, saya ingin bertanya tentang layanan Konsultan AI / Corporate Training.",
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 rounded-2xl bg-vibrant-tangerine px-5 py-4 text-pure-white transition-colors hover:bg-tangerine-deep"
@@ -219,10 +226,10 @@ export default async function LayananPage() {
                     </span>
                     <div className="min-w-0">
                       <span className="block text-[11px] font-medium text-pure-white/85">
-                        WhatsApp Fast Response
+                        WhatsApp Fast Response · {WHATSAPP_CS_DISPLAY}
                       </span>
                       <span className="block truncate text-sm font-bold">
-                        Chat tim RuangAI via WhatsApp
+                        Hubungi {WHATSAPP_CS_NAME} via WhatsApp
                       </span>
                     </div>
                   </div>

@@ -138,15 +138,22 @@ export function AdminOverviewV2({
     detail: string;
     cta: string;
   }> = [
-    ...missingAssetAlerts.map((item) => ({
-      id: `missing-${item.eventId}`,
-      href: `/admin/events/${item.eventId}`,
-      tag: "Lengkapi materi",
-      tagCls: "bg-[#fff1ea] text-tangerine-deep",
-      title: item.title,
-      detail: `Belum ada: ${item.missing.join(", ")}`,
-      cta: "Isi sekarang",
-    })),
+    ...missingAssetAlerts.map((item) => {
+      const lacksRec = item.missing.includes("rekaman");
+      return {
+        id: `missing-${item.eventId}`,
+        href: lacksRec
+          ? `/admin/events/${item.eventId}/recordings`
+          : `/admin/events/${item.eventId}`,
+        tag: lacksRec ? "Belum isi rekaman" : "Lengkapi materi",
+        tagCls: lacksRec
+          ? "bg-vibrant-tangerine text-pure-white font-bold"
+          : "bg-[#fff1ea] text-tangerine-deep",
+        title: item.title,
+        detail: `Belum ada: ${item.missing.join(", ")}`,
+        cta: lacksRec ? "Isi rekaman" : "Isi sekarang",
+      };
+    }),
     ...nearlyFullEvents.map((ev) => {
       const quota = (ev.tiers ?? []).reduce((s, t) => s + t.quota, 0);
       const reserved = (ev.tiers ?? []).reduce((s, t) => s + t.seats_reserved, 0);

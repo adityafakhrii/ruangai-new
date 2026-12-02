@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { startCheckoutAction } from "@/app/actions/checkout";
 import { LoginModal } from "@/components/auth/LoginModal";
+import { WhatsAppChannelBanner } from "@/components/public/WhatsAppChannelBanner";
+import { buildWhatsAppCsUrl, WHATSAPP_CS_NAME } from "@/lib/contacts";
 import { getTierDiscountPercent } from "@/lib/event-utils";
 import {
   buildCodepolitanPaymentUrl,
@@ -864,16 +866,22 @@ export function EventDetailPurchase({
                 <p className="mt-1 text-sm leading-relaxed text-slate-body">
                   Kami bantu pendaftaran kolektif kantor atau komunitas.
                 </p>
-                <Link
-                  href="/hubungi-kami"
+                <a
+                  href={buildWhatsAppCsUrl(
+                    `Halo ${WHATSAPP_CS_NAME}, saya ingin bertanya mengenai pendaftaran grup atau event "${event.title}".`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
                 >
-                  <span>Hubungi tim kami</span>
+                  <span>Hubungi {WHATSAPP_CS_NAME} via WhatsApp</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-                </Link>
+                </a>
               </div>
             </div>
           </div>
+
+          <WhatsAppChannelBanner compact />
         </aside>
       </div>
 

@@ -7,6 +7,7 @@ import { readDemoCertificates } from "@/lib/demo-store";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { ParticipantEventsBoard } from "@/components/dashboard/ParticipantEventsBoard";
+import { WhatsAppChannelBanner } from "@/components/public/WhatsAppChannelBanner";
 
 export const metadata: Metadata = {
   title: "Event Saya | Dashboard Peserta",
@@ -128,6 +129,10 @@ export default async function ParticipantDashboardPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-5">
+        <WhatsAppChannelBanner compact />
       </div>
 
       <ParticipantEventsBoard

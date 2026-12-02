@@ -11,21 +11,18 @@ import {
   CheckCircle2,
   FileText,
   ImagePlus,
-  Lock,
   PlayCircle,
   Plus,
   RotateCcw,
   Trash2,
-  Upload,
   UserPlus,
   Users,
   X,
 } from "lucide-react";
 import {
   addEventMaterialAction,
-  addEventRecordingAction,
   completeEventAction,
-  deleteEventRecordingAction,
+  deleteEventMaterialAction,
   saveEventAction,
 } from "@/app/actions/admin";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
@@ -223,8 +220,8 @@ export function EventEditorForm({
     .filter((m): m is MentorRecord => m !== null);
   const mentorSelectOptions: Array<SelectOption<string>> = mentors.map((m) => ({
     value: m.id,
-    label: m.name,
-    description: `${m.role}${m.organization ? ` · ${m.organization}` : ""}`,
+    label: m.role ? `${m.name} - ${m.role}` : m.name,
+    description: m.organization || undefined,
   }));
   const defaultGuideHints = getDefaultAudienceHint(category, format);
 
@@ -416,22 +413,59 @@ export function EventEditorForm({
     setPrompts((prev) => prev.filter((_, i) => i !== index));
   }
 
-  // Materials & Recordings (edit mode)
-  const [recTitle, setRecTitle] = useState("");
-  const [recUrl, setRecUrl] = useState("");
-  const [recDuration, setRecDuration] = useState("");
-  const [matTitle, setMatTitle] = useState("");
-  const [matDesc, setMatDesc] = useState("");
-  const [matFileName, setMatFileName] = useState<string | null>(null);
+  interface MaterialDraft {
+    id: string;
+    title: string;
+    description: string;
+    file: File | null;
+    fileName: string | null;
+  }
+
+  // Materi PDF Peserta (terintegrasi di tombol simpan utama)
+  const [savedMaterials, setSavedMaterials] =
+    useState<EventMaterialRecord[]>(initialMaterials);
+  const [pendingMaterials, setPendingMaterials] = useState<MaterialDraft[]>([]);
 
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
-  const [assetError, setAssetError] = useState<string | null>(null);
-  const [assetMessage, setAssetMessage] = useState<string | null>(null);
 
   const [isSaving, startSave] = useTransition();
   const [isCompleting, startComplete] = useTransition();
-  const [isAssetBusy, startAsset] = useTransition();
+  const [isRemovingMaterial, startRemoveMaterial] = useTransition();
+
+  function addMaterialDraft() {
+    setPendingMaterials((prev) => [
+      ...prev,
+      {
+        id: `mat-draft-${Date.now()}-${prev.length + 1}`,
+        title: "",
+        description: "",
+        file: null,
+        fileName: null,
+      },
+    ]);
+  }
+
+  function updateMaterialDraft(idx: number, patch: Partial<MaterialDraft>) {
+    setPendingMaterials((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)),
+    );
+  }
+
+  function removeMaterialDraft(idx: number) {
+    setPendingMaterials((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  function handleDeleteSavedMaterial(materialId: string) {
+    if (!initialEvent?.id || isRemovingMaterial) return;
+    startRemoveMaterial(async () => {
+      const res = await deleteEventMaterialAction(initialEvent.id, materialId);
+      if (!res.error) {
+        setSavedMaterials((prev) => prev.filter((m) => m.id !== materialId));
+        router.refresh();
+      }
+    });
+  }
 
   function handleTitleChange(nextTitle: string) {
     setTitle(nextTitle);
@@ -645,13 +679,40 @@ export function EventEditorForm({
         return;
       }
 
-      if (res.eventId) {
-        setSavedEventId(res.eventId);
+      const targetEventId = res.eventId ?? initialEvent?.id;
+      if (targetEventId) {
+        setSavedEventId(targetEventId);
+        const readyMaterials = pendingMaterials.filter((m) => m.title.trim());
+        const failedMaterialErrors: string[] = [];
+
+        for (const draft of readyMaterials) {
+          const formData = new FormData();
+          formData.set("eventId", targetEventId);
+          formData.set("title", draft.title.trim());
+          formData.set("description", draft.description.trim());
+          if (draft.file) {
+            formData.set("file", draft.file);
+          }
+          const matRes = await addEventMaterialAction(formData);
+          if (matRes.error) {
+            failedMaterialErrors.push(`${draft.title}: ${matRes.error}`);
+          }
+        }
+
+        if (failedMaterialErrors.length > 0) {
+          setSaveError(
+            `Event tersimpan, tetapi sebagian materi PDF gagal diunggah: ${failedMaterialErrors.join("; ")}`,
+          );
+          router.refresh();
+          return;
+        }
+        setPendingMaterials([]);
       }
+
       setSaveMessage(
         mode === "create"
-          ? "Event baru berhasil dibuat."
-          : "Perubahan event berhasil disimpan.",
+          ? "Event, prompt, dan materi berhasil dibuat."
+          : "Perubahan event, prompt, dan materi berhasil disimpan.",
       );
       setSaveModalOpen(true);
       router.refresh();
@@ -671,63 +732,8 @@ export function EventEditorForm({
       }
       setStatus("completed");
       setSaveMessage(
-        `Event ditandai selesai. ${res.issuedCount ?? 0} sertifikat partisipasi baru diterbitkan otomatis untuk peserta terkonfirmasi.`,
+        `Event ditandai selesai. ${res.issuedCount ?? 0} sertifikat partisipasi baru diterbitkan otomatis dan pengisian rekaman video kini terbuka.`,
       );
-      router.refresh();
-    });
-  }
-
-  function handleAddRecording(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!initialEvent?.id || isAssetBusy) return;
-    setAssetError(null);
-    setAssetMessage(null);
-
-    startAsset(async () => {
-      const res = await addEventRecordingAction({
-        eventId: initialEvent.id,
-        title: recTitle,
-        rawUrl: recUrl,
-        durationLabel: recDuration,
-      });
-      if (res.error) {
-        setAssetError(res.error);
-        return;
-      }
-      setRecTitle("");
-      setRecUrl("");
-      setRecDuration("");
-      setAssetMessage("Rekaman video embed berhasil ditambahkan.");
-      router.refresh();
-    });
-  }
-
-  function handleDeleteRecording(recId: string) {
-    if (!initialEvent?.id || isAssetBusy) return;
-    startAsset(async () => {
-      await deleteEventRecordingAction(initialEvent.id, recId);
-      router.refresh();
-    });
-  }
-
-  function handleAddMaterial(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!initialEvent?.id || isAssetBusy) return;
-    setAssetError(null);
-    setAssetMessage(null);
-    const formData = new FormData(e.currentTarget);
-    formData.set("eventId", initialEvent.id);
-
-    startAsset(async () => {
-      const res = await addEventMaterialAction(formData);
-      if (res.error) {
-        setAssetError(res.error);
-        return;
-      }
-      setMatTitle("");
-      setMatDesc("");
-      setMatFileName(null);
-      setAssetMessage("Materi PDF berhasil ditambahkan.");
       router.refresh();
     });
   }
@@ -757,6 +763,23 @@ export function EventEditorForm({
               <Users className="h-4 w-4" aria-hidden="true" />
               <span>Lihat peserta ({confirmedCount})</span>
             </Link>
+            {status === "completed" ? (
+              <Link
+                href={`/admin/events/${initialEvent.id}/recordings`}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  initialRecordings.length === 0
+                    ? "bg-vibrant-tangerine text-pure-white shadow-[0_6px_16px_rgba(249,110,43,0.22)] hover:bg-tangerine-deep"
+                    : "border border-[#dce1e7] bg-pure-white text-cerulean-deep hover:border-cerulean-sky"
+                }`}
+              >
+                <PlayCircle className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {initialRecordings.length === 0
+                    ? "Isi rekaman video"
+                    : `Kelola rekaman (${initialRecordings.length})`}
+                </span>
+              </Link>
+            ) : null}
             <button
               type="button"
               disabled={isCompleting || status === "completed"}
@@ -1562,15 +1585,16 @@ export function EventEditorForm({
             ))}
           </div>
 
-          {mode === "edit" ? (
-            <div className="mt-6 border-t border-whisper-border pt-6">
+          {/* Prompt Praktik & Materi PDF Peserta (terintegrasi langsung dengan tombol simpan utama) */}
+          <div className="mt-6 space-y-6 border-t border-whisper-border pt-6">
+            <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold text-charcoal-ink">
                     Prompt Praktik Peserta
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-body">
-                    Prompt di sini langsung tampil pada tab Prompt di ruang event peserta agar mudah disalin.
+                    Prompt langsung tampil pada tab Prompt di ruang event peserta agar mudah disalin.
                   </p>
                 </div>
                 <button
@@ -1670,20 +1694,170 @@ export function EventEditorForm({
                 </p>
               )}
             </div>
-          ) : (
-            <p className="mt-5 rounded-xl border border-[#cde1ec] bg-[#eef7fb] px-4 py-3 text-xs text-cerulean-deep">
-              Prompt praktik dan materi PDF dapat ditambahkan setelah event disimpan. Rekaman sesi otomatis terbuka untuk diisi saat event sudah selesai.
-            </p>
-          )}
 
-          <div className="mt-6 flex items-center gap-3">
+            <div className="border-t border-whisper-border pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
+                    <FileText className="h-4 w-4 text-tangerine-deep" aria-hidden="true" />
+                    <span>
+                      Materi PDF Peserta ({savedMaterials.length + pendingMaterials.length})
+                    </span>
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-body">
+                    Tambahkan modul atau slide PDF agar ikut tersimpan saat kamu klik simpan event di bawah.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addMaterialDraft}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:bg-warm-alabaster"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tambah materi PDF</span>
+                </button>
+              </div>
+
+              {savedMaterials.length > 0 ? (
+                <ul className="mt-4 divide-y divide-whisper-border rounded-xl border border-[#e6e3db] bg-warm-alabaster/30 px-4">
+                  {savedMaterials.map((mat) => (
+                    <li
+                      key={mat.id}
+                      className="flex items-center justify-between gap-3 py-3 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-charcoal-ink">
+                          {mat.title}
+                        </p>
+                        {mat.description ? (
+                          <p className="truncate text-xs text-slate-body">
+                            {mat.description}
+                          </p>
+                        ) : null}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isRemovingMaterial}
+                        onClick={() => handleDeleteSavedMaterial(mat.id)}
+                        aria-label={`Hapus materi ${mat.title}`}
+                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-body hover:bg-status-danger-bg hover:text-status-danger"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              {pendingMaterials.length > 0 ? (
+                <div className="mt-4 space-y-3">
+                  {pendingMaterials.map((draft, idx) => (
+                    <div
+                      key={draft.id}
+                      className="rounded-xl border border-[#e6e3db] bg-warm-alabaster/40 p-4"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-tangerine-deep">
+                          Materi PDF Baru #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeMaterialDraft(idx)}
+                          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-status-danger hover:underline"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor={`mat-draft-title-${idx}`}
+                            className="block text-xs font-medium text-slate-body"
+                          >
+                            Judul dokumen PDF *
+                          </label>
+                          <input
+                            id={`mat-draft-title-${idx}`}
+                            type="text"
+                            value={draft.title}
+                            onChange={(e) =>
+                              updateMaterialDraft(idx, { title: e.target.value })
+                            }
+                            placeholder="Contoh: Slide Presentasi & Prompt Kit"
+                            className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor={`mat-draft-desc-${idx}`}
+                            className="block text-xs font-medium text-slate-body"
+                          >
+                            Keterangan singkat (opsional)
+                          </label>
+                          <input
+                            id={`mat-draft-desc-${idx}`}
+                            type="text"
+                            value={draft.description}
+                            onChange={(e) =>
+                              updateMaterialDraft(idx, {
+                                description: e.target.value,
+                              })
+                            }
+                            placeholder="Opsional"
+                            className="mt-1 h-10 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                        <label
+                          htmlFor={`mat-draft-file-${idx}`}
+                          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#dce6ec] bg-soft-mist/60 px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist"
+                        >
+                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Pilih file PDF</span>
+                          <input
+                            id={`mat-draft-file-${idx}`}
+                            type="file"
+                            accept="application/pdf"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] ?? null;
+                              updateMaterialDraft(idx, {
+                                file,
+                                fileName: file ? file.name : null,
+                              });
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
+                        <span className="max-w-[260px] truncate text-xs text-slate-body">
+                          {draft.fileName ?? "Belum ada file dipilih"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : savedMaterials.length === 0 ? (
+                <p className="mt-3 rounded-lg border border-dashed border-[#dcdad2] px-4 py-3 text-xs text-slate-body">
+                  Belum ada materi PDF ditambahkan. Klik Tambah materi PDF jika ingin langsung mengunggah modul peserta.
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-whisper-border pt-5">
+            <p className="text-xs text-slate-body">
+              Rekaman video diunggah di menu terpisah setelah event selesai.
+            </p>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
             >
               {isSaving
-                ? "Menyimpan..."
+                ? "Menyimpan event, prompt & materi..."
                 : mode === "create"
                   ? "Simpan & buat event"
                   : "Simpan perubahan event"}
@@ -1692,252 +1866,55 @@ export function EventEditorForm({
         </section>
       </form>
 
-      {/* Materials PDF & Embedded Video Recordings Manager (Edit Mode) */}
-      {mode === "edit" && initialEvent ? (
-        <div className="space-y-5">
-          {status === "completed" &&
-          (initialRecordings.length === 0 ||
-            initialMaterials.length === 0 ||
-            prompts.length === 0) ? (
-            <div
-              role="status"
-              className="flex items-start gap-3 rounded-xl border border-status-warning/35 bg-status-warning-bg px-5 py-4 text-sm text-charcoal-ink"
-            >
+      {/* Highlighted Separate Recording Notice when Event Selesai */}
+      {mode === "edit" && initialEvent && status === "completed" ? (
+        <div
+          role="status"
+          className={`flex flex-col justify-between gap-4 rounded-2xl border-2 px-5 py-4 text-sm sm:flex-row sm:items-center ${
+            initialRecordings.length === 0
+              ? "border-vibrant-tangerine/50 bg-[#fff7ed]"
+              : "border-[#dce6ec] bg-[#f4fafd]"
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            {initialRecordings.length === 0 ? (
               <AlertTriangle
-                className="mt-0.5 h-5 w-5 shrink-0 text-status-warning"
+                className="mt-0.5 h-5 w-5 shrink-0 text-vibrant-tangerine"
                 aria-hidden="true"
               />
-              <div>
-                <p className="font-bold">Event sudah selesai</p>
-                <p className="mt-0.5 text-xs text-slate-body">
-                  Silakan isi rekaman sesi dan materi lain yang belum masuk seperti prompt praktik atau materi PDF agar peserta bisa langsung mengaksesnya di dashboard.
-                </p>
-              </div>
-            </div>
-          ) : null}
-
-          <div className="grid gap-6 lg:grid-cols-2">
-          {/* PDF Materials Manager */}
-          <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
-              <FileText className="h-4 w-4 text-tangerine-deep" aria-hidden="true" />
-              <span>Materi PDF peserta ({initialMaterials.length})</span>
-            </h2>
-
-            {initialMaterials.length > 0 ? (
-              <ul className="mt-4 divide-y divide-whisper-border border-y border-whisper-border">
-                {initialMaterials.map((mat) => (
-                  <li key={mat.id} className="py-3 text-sm">
-                    <p className="font-medium text-charcoal-ink">{mat.title}</p>
-                    {mat.description ? (
-                      <p className="text-xs text-slate-body">{mat.description}</p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            <form onSubmit={handleAddMaterial} className="mt-4 space-y-3">
-              <div>
-                <label
-                  htmlFor="mat-title"
-                  className="block text-xs font-medium text-slate-body"
-                >
-                  Judul dokumen PDF *
-                </label>
-                <input
-                  id="mat-title"
-                  name="title"
-                  type="text"
-                  required
-                  value={matTitle}
-                  onChange={(e) => setMatTitle(e.target.value)}
-                  placeholder="Slide Presentasi & Prompt Kit"
-                  className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="mat-desc"
-                  className="block text-xs font-medium text-slate-body"
-                >
-                  Keterangan singkat
-                </label>
-                <input
-                  id="mat-desc"
-                  name="description"
-                  type="text"
-                  value={matDesc}
-                  onChange={(e) => setMatDesc(e.target.value)}
-                  placeholder="Opsional"
-                  className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                />
-              </div>
-              <div>
-                <span className="block text-xs font-medium text-slate-body">
-                  File PDF (bucket privat Supabase)
-                </span>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-                  <label
-                    htmlFor="mat-file"
-                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#dce6ec] bg-soft-mist/60 px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist"
-                  >
-                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Pilih file PDF</span>
-                    <input
-                      id="mat-file"
-                      name="file"
-                      type="file"
-                      accept="application/pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        setMatFileName(file ? file.name : null);
-                      }}
-                      className="sr-only"
-                    />
-                  </label>
-                  <span className="max-w-[220px] truncate text-xs text-slate-body">
-                    {matFileName ?? "Belum ada file dipilih"}
-                  </span>
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={isAssetBusy}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-cerulean-deep px-5 text-xs font-semibold text-pure-white transition-colors hover:bg-charcoal-ink disabled:opacity-70"
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tambah materi PDF</span>
-              </button>
-            </form>
-          </section>
-
-          {/* Video Recordings Embed Manager */}
-          <section className="rounded-lg border border-[#e6e3db] bg-pure-white p-6">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-charcoal-ink">
-              <PlayCircle className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
-              <span>Rekaman video embed ({initialRecordings.length})</span>
-            </h2>
-            <p className="mt-1 text-xs text-slate-body">
-              Tempel tautan YouTube, Bunny Stream, atau Vimeo untuk disematkan otomatis di ruang peserta.
-            </p>
-
-            {initialRecordings.length > 0 ? (
-              <ul className="mt-4 divide-y divide-whisper-border border-y border-whisper-border">
-                {initialRecordings.map((rec) => (
-                  <li
-                    key={rec.id}
-                    className="flex items-center justify-between gap-3 py-3 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-charcoal-ink">
-                        {rec.title}
-                      </p>
-                      <p className="truncate text-xs text-slate-body">
-                        {rec.provider.toUpperCase()} · {rec.embed_url}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteRecording(rec.id)}
-                      aria-label={`Hapus rekaman ${rec.title}`}
-                      className="text-slate-body hover:text-status-danger"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            {status !== "completed" && initialEvent.status !== "completed" ? (
-              <div className="mt-4 rounded-xl border border-[#e6e3db] bg-warm-alabaster/70 p-4 text-xs leading-relaxed text-slate-body">
-                <p className="flex items-center gap-2 font-semibold text-charcoal-ink">
-                  <Lock className="h-4 w-4 text-cerulean-deep" aria-hidden="true" />
-                  <span>Menunggu event selesai</span>
-                </p>
-                <p className="mt-1">
-                  Rekaman sesi hanya bisa ditambahkan setelah jadwal event lewat dan status otomatis berubah menjadi Selesai, atau setelah ditandai selesai.
-                </p>
-              </div>
             ) : (
-              <form onSubmit={handleAddRecording} className="mt-4 space-y-3">
-                <div>
-                  <label
-                    htmlFor="rec-title"
-                    className="block text-xs font-medium text-slate-body"
-                  >
-                    Judul rekaman *
-                  </label>
-                  <input
-                    id="rec-title"
-                    type="text"
-                    required
-                    value={recTitle}
-                    onChange={(e) => setRecTitle(e.target.value)}
-                    placeholder="Sesi Utama — Full Recording"
-                    className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                  />
-                </div>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="rec-url"
-                      className="block text-xs font-medium text-slate-body"
-                    >
-                      Link YouTube / Bunny / Vimeo *
-                    </label>
-                    <input
-                      id="rec-url"
-                      type="url"
-                      required
-                      value={recUrl}
-                      onChange={(e) => setRecUrl(e.target.value)}
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="rec-dur"
-                      className="block text-xs font-medium text-slate-body"
-                    >
-                      Durasi
-                    </label>
-                    <input
-                      id="rec-dur"
-                      type="text"
-                      value={recDuration}
-                      onChange={(e) => setRecDuration(e.target.value)}
-                      placeholder="01:30:00"
-                      className="mt-1 h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white px-3 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {assetError ? (
-                  <p role="alert" className="text-xs text-status-danger">
-                    {assetError}
-                  </p>
-                ) : null}
-                {assetMessage ? (
-                  <p role="status" className="text-xs font-medium text-status-success">
-                    {assetMessage}
-                  </p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={isAssetBusy}
-                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-cerulean-deep px-5 text-xs font-semibold text-pure-white hover:bg-charcoal-ink disabled:opacity-70"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Simpan tautan rekaman</span>
-                </button>
-              </form>
+              <PlayCircle
+                className="mt-0.5 h-5 w-5 shrink-0 text-cerulean-deep"
+                aria-hidden="true"
+              />
             )}
-          </section>
+            <div>
+              <p className="font-bold text-charcoal-ink">
+                {initialRecordings.length === 0
+                  ? "Event sudah selesai — Rekaman video belum diisi"
+                  : `Event sudah selesai · ${initialRecordings.length} rekaman video tersimpan`}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-body">
+                Pengisian tautan rekaman video dikelola di halaman khusus rekaman agar terpisah dari form edit event.
+              </p>
+            </div>
           </div>
+
+          <Link
+            href={`/admin/events/${initialEvent.id}/recordings`}
+            className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition-colors ${
+              initialRecordings.length === 0
+                ? "bg-vibrant-tangerine text-pure-white hover:bg-tangerine-deep"
+                : "bg-cerulean-deep text-pure-white hover:bg-charcoal-ink"
+            }`}
+          >
+            <PlayCircle className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {initialRecordings.length === 0
+                ? "Isi Rekaman Sekarang"
+                : "Kelola Rekaman"}
+            </span>
+          </Link>
         </div>
       ) : null}
 
@@ -1981,7 +1958,7 @@ export function EventEditorForm({
 
           <p className="mt-2 text-sm leading-relaxed text-slate-body">
             {mode === "create"
-              ? `Event "${title}" sudah tersimpan rapi. Sekarang kamu bisa menambahkan materi PDF dan prompt praktik untuk peserta.`
+              ? `Event "${title}" beserta prompt dan materi PDF sudah tersimpan rapi.`
               : `Seluruh perubahan pada "${title}" sudah diperbarui dan tersimpan.`}
           </p>
 
@@ -2000,9 +1977,9 @@ export function EventEditorForm({
                   setSaveModalOpen(false);
                   router.push(`/admin/events/${savedEventId}`);
                 }}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-cerulean-deep px-6 py-2 text-sm font-semibold text-pure-white transition-colors hover:bg-charcoal-ink"
               >
-                Isi materi &amp; prompt
+                Lihat detail event
               </button>
             ) : (
               <button

@@ -13,6 +13,11 @@ import {
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { ContactFormClient } from "@/components/public/ContactFormClient";
+import {
+  buildWhatsAppCsUrl,
+  WHATSAPP_CS_DISPLAY,
+  WHATSAPP_CS_NAME,
+} from "@/lib/contacts";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -73,7 +78,9 @@ export default async function HubungiKamiPage() {
             {/* Left 5 Columns: Direct Channels + Studio Info */}
             <div className="space-y-4 lg:col-span-5">
               <a
-                href="https://wa.me/62895324105731?text=Halo%20tim%20RuangAI%2C%20saya%20ingin%20bertanya%20tentang%20RuangAI."
+                href={buildWhatsAppCsUrl(
+                  "Halo Kak Vira, saya ingin bertanya tentang program RuangAI.",
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-start gap-4 rounded-2xl border border-[#e6e3db] bg-pure-white p-5 transition-colors hover:border-cerulean-sky"
@@ -83,13 +90,16 @@ export default async function HubungiKamiPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-bold text-charcoal-ink group-hover:text-cerulean-deep">
-                    WhatsApp Admin RuangAI
+                    WhatsApp Admin ({WHATSAPP_CS_NAME})
                   </p>
-                  <p className="mt-0.5 text-sm text-slate-body">
+                  <p className="mt-0.5 text-sm font-medium text-charcoal-ink">
+                    {WHATSAPP_CS_DISPLAY}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-body">
                     Respon tercepat untuk pertanyaan pendaftaran, tiket, dan konsultasi kelas.
                   </p>
                   <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-tangerine-deep">
-                    <span>Chat WhatsApp sekarang</span>
+                    <span>Chat {WHATSAPP_CS_NAME} sekarang</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>

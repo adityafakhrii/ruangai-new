@@ -126,25 +126,34 @@ export function AdminOverviewV1({
                 Jadwal event berikut sudah lewat dan otomatis berstatus Selesai. Silakan isi rekaman sesi, materi PDF, atau prompt yang belum masuk:
               </p>
               <ul className="mt-2.5 space-y-1.5">
-                {missingAssetAlerts.map((item) => (
-                  <li
-                    key={item.eventId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pure-white/80 px-3 py-2 text-xs"
-                  >
-                    <span className="font-semibold text-charcoal-ink">
-                      {item.title}{" "}
-                      <span className="font-normal text-status-warning">
-                        (belum ada: {item.missing.join(", ")})
-                      </span>
-                    </span>
-                    <Link
-                      href={`/admin/events/${item.eventId}`}
-                      className="font-semibold text-cerulean-deep hover:underline"
+                {missingAssetAlerts.map((item) => {
+                  const lacksRec = item.missing.includes("rekaman");
+                  return (
+                    <li
+                      key={item.eventId}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs ${
+                        lacksRec ? "border border-vibrant-tangerine/35 bg-[#fff7ed]" : "bg-pure-white/80"
+                      }`}
                     >
-                      Lengkapi sekarang →
-                    </Link>
-                  </li>
-                ))}
+                      <span className="font-semibold text-charcoal-ink">
+                        {item.title}{" "}
+                        <span className="font-bold text-tangerine-deep">
+                          (belum ada: {item.missing.join(", ")})
+                        </span>
+                      </span>
+                      <Link
+                        href={
+                          lacksRec
+                            ? `/admin/events/${item.eventId}/recordings`
+                            : `/admin/events/${item.eventId}`
+                        }
+                        className="font-bold text-tangerine-deep hover:underline"
+                      >
+                        {lacksRec ? "Isi rekaman sekarang →" : "Lengkapi sekarang →"}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  PlayCircle,
   Plus,
   Search,
   Trash2,
@@ -352,6 +353,10 @@ export function AdminEventsClient({
     return filteredAndSorted.slice(start, start + EVENTS_PER_PAGE);
   }, [filteredAndSorted, safePage]);
 
+  const missingMap = useMemo(
+    () => new Map(visibleMissingAlerts.map((a) => [a.eventId, a])),
+    [visibleMissingAlerts],
+  );
   const missingIds = useMemo(
     () => new Set(visibleMissingAlerts.map((a) => a.eventId)),
     [visibleMissingAlerts],
@@ -378,39 +383,48 @@ export function AdminEventsClient({
         </Link>
       </div>
 
-      {/* Auto-completed events missing assets notification */}
+      {/* Auto-completed events missing assets notification — Highlighted for recordings */}
       {visibleMissingAlerts.length > 0 ? (
         <section
           aria-label="Pengingat kelengkapan event selesai"
-          className="rounded-lg border border-vibrant-tangerine/35 bg-[#fff8f4] p-4"
+          className="rounded-xl border-2 border-vibrant-tangerine/50 bg-[#fff7ed] p-4 sm:p-5"
         >
           <div className="flex items-start gap-3">
             <AlertCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-tangerine-deep"
+              className="mt-0.5 h-5 w-5 shrink-0 text-vibrant-tangerine"
               aria-hidden="true"
             />
             <div className="min-w-0 flex-1 space-y-2.5">
               <div>
                 <p className="text-sm font-bold text-charcoal-ink">
-                  {visibleMissingAlerts.length} event sudah selesai — silakan isi rekaman sesi dan materi lain yang belum masuk
+                  {visibleMissingAlerts.length} event sudah selesai dan perlu dilengkapi (terutama rekaman video)
                 </p>
                 <p className="mt-0.5 text-xs text-slate-body">
-                  Status event yang tanggal dan waktunya sudah lewat otomatis berubah menjadi Selesai. Lengkapi rekaman, prompt, atau materi PDF supaya peserta bisa langsung mengaksesnya.
+                  Klik tombol di bawah untuk langsung masuk ke halaman khusus pengisian rekaman video atau kelengkapan materi.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {visibleMissingAlerts.map((item) => (
-                  <Link
-                    key={item.eventId}
-                    href={`/admin/events/${item.eventId}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-vibrant-tangerine/35 bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-charcoal-ink transition-colors hover:border-tangerine-deep hover:text-tangerine-deep"
-                  >
-                    <span className="max-w-[220px] truncate">{item.title}</span>
-                    <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[11px] font-medium text-tangerine-deep">
-                      Belum ada: {item.missing.join(", ")}
-                    </span>
-                  </Link>
-                ))}
+                {visibleMissingAlerts.map((item) => {
+                  const lacksRec = item.missing.includes("rekaman");
+                  return (
+                    <Link
+                      key={item.eventId}
+                      href={
+                        lacksRec
+                          ? `/admin/events/${item.eventId}/recordings`
+                          : `/admin/events/${item.eventId}`
+                      }
+                      className="inline-flex items-center gap-2 rounded-full border border-vibrant-tangerine/45 bg-pure-white px-3.5 py-1.5 text-xs font-semibold text-charcoal-ink shadow-2xs transition-colors hover:border-vibrant-tangerine hover:text-tangerine-deep"
+                    >
+                      <span className="max-w-[220px] truncate">{item.title}</span>
+                      <span className="rounded-full bg-soft-apricot px-2.5 py-0.5 text-[11px] font-bold text-tangerine-deep">
+                        {lacksRec
+                          ? "Isi rekaman sekarang →"
+                          : `Belum ada: ${item.missing.join(", ")}`}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -621,11 +635,22 @@ export function AdminEventsClient({
                 const effectiveStatus = getEffectiveStatus(event);
                 const isOnline = event.format === "online";
                 const place = getEventPlaceLabel(event);
+                const missingInfo = missingMap.get(event.id);
                 const needsAssets =
                   effectiveStatus === "completed" && missingIds.has(event.id);
+                const needsRecording =
+                  effectiveStatus === "completed" &&
+                  Boolean(missingInfo?.missing.includes("rekaman"));
                 const isBusy = busyEventId === event.id;
                 return (
-                  <tr key={event.id} className="hover:bg-[#fcfbf9]">
+                  <tr
+                    key={event.id}
+                    className={
+                      needsRecording
+                        ? "bg-[#fff8ee] hover:bg-[#fff3e2]"
+                        : "hover:bg-[#fcfbf9]"
+                    }
+                  >
                     <td className="px-5 py-4">
                       <Link
                         href={`/admin/events/${event.id}`}
@@ -679,7 +704,7 @@ export function AdminEventsClient({
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="flex flex-col items-start gap-1">
+                      <div className="flex flex-col items-start gap-1.5">
                         <CustomStatusSelect
                           ariaLabel={`Ubah status ${event.title}`}
                           disabled={isBusy}
@@ -689,9 +714,17 @@ export function AdminEventsClient({
                             handleQuickStatusChange(event, nextStatus)
                           }
                         />
-                        {needsAssets ? (
-                          <span className="text-[11px] font-medium text-tangerine-deep">
-                            Perlu lengkapi materi/rekaman
+                        {needsRecording ? (
+                          <Link
+                            href={`/admin/events/${event.id}/recordings`}
+                            className="inline-flex items-center gap-1 rounded-full border border-vibrant-tangerine/40 bg-soft-apricot px-2.5 py-0.5 text-[11px] font-bold text-tangerine-deep transition-colors hover:bg-vibrant-tangerine hover:text-pure-white"
+                          >
+                            <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            <span>Belum isi rekaman!</span>
+                          </Link>
+                        ) : needsAssets && missingInfo ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-status-warning-bg px-2.5 py-0.5 text-[11px] font-semibold text-status-warning">
+                            Belum ada: {missingInfo.missing.join(", ")}
                           </span>
                         ) : null}
                       </div>
@@ -709,6 +742,24 @@ export function AdminEventsClient({
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex items-center gap-2">
+                        {effectiveStatus === "completed" ? (
+                          <Link
+                            href={`/admin/events/${event.id}/recordings`}
+                            title={
+                              needsRecording
+                                ? "Isi rekaman video event selesai"
+                                : "Kelola rekaman video"
+                            }
+                            className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-bold transition-colors ${
+                              needsRecording
+                                ? "bg-vibrant-tangerine text-pure-white shadow-xs hover:bg-tangerine-deep"
+                                : "border border-[#e3e0d8] bg-pure-white text-cerulean-deep hover:border-cerulean-sky"
+                            }`}
+                          >
+                            <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{needsRecording ? "Isi Rekaman" : "Rekaman"}</span>
+                          </Link>
+                        ) : null}
                         <Link
                           href={`/admin/events/${event.id}/participants`}
                           title="Lihat peserta"
