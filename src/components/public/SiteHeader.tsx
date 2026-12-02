@@ -9,11 +9,10 @@ import { GoogleGIcon, LoginModal } from "@/components/auth/LoginModal";
 
 const NAV_ITEMS = [
   { href: "/#journey", label: "Jalur Belajar", sectionId: "journey" },
-  { href: "/#webinar", label: "Event Online", sectionId: "webinar" },
-  { href: "/#offline", label: "Workshop Offline", sectionId: "offline" },
-  { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
   { href: "/events", label: "Jadwal Event" },
+  { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
   { href: "/tentang-kami", label: "Tentang Kami" },
+  { href: "/hubungi-kami", label: "Hubungi Kami" },
 ];
 
 interface SiteHeaderProps {

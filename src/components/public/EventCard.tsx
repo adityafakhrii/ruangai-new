@@ -9,7 +9,7 @@ import {
 } from "@/lib/format";
 import {
   getEventBannerUrl,
-  getLowestTierPrice,
+  getLowestTierPricing,
   getTotalRemainingSeats,
 } from "@/lib/event-utils";
 import type { EventRecord } from "@/types/database";
@@ -20,7 +20,11 @@ interface EventCardProps {
 
 export function EventCard({ event }: EventCardProps) {
   const isOnline = event.format === "online";
-  const lowestPrice = getLowestTierPrice(event);
+  const {
+    price: lowestPrice,
+    originalPrice,
+    discountPercent,
+  } = getLowestTierPricing(event);
   const remainingSeats = getTotalRemainingSeats(event);
   const isSoldOut = remainingSeats === 0;
   const posterSrc = getEventBannerUrl(event);
@@ -134,8 +138,20 @@ export function EventCard({ event }: EventCardProps) {
               <span className="block text-[11px] font-medium text-slate-body">
                 {lowestPrice === 0 ? "Biaya kelas" : "Mulai dari"}
               </span>
+              {originalPrice ? (
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  <span className="tabular-nums text-[11px] text-cool-stone line-through">
+                    {formatRupiah(originalPrice)}
+                  </span>
+                  {discountPercent ? (
+                    <span className="rounded-full bg-soft-apricot px-1.5 py-0.5 text-[10px] font-bold text-tangerine-deep">
+                      -{discountPercent}%
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               <span
-                className={`tabular-nums text-[17px] font-bold ${
+                className={`block tabular-nums text-[17px] font-bold ${
                   lowestPrice === 0 ? "text-status-success" : "text-charcoal-ink"
                 }`}
               >

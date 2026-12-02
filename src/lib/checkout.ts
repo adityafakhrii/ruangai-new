@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getEventBySlug } from "@/lib/events";
-import { SAMPLE_EVENTS } from "@/lib/sample-events";
+import { getAllAdminEvents } from "@/lib/admin";
 import {
   DEMO_USER_ID,
   generateDemoId,
@@ -39,7 +39,8 @@ export async function getCheckoutOrder(
       order.status = "expired";
     }
 
-    const event = SAMPLE_EVENTS.find((e) => e.id === order.event_id);
+    const allEvents = await getAllAdminEvents();
+    const event = allEvents.find((e) => e.id === order.event_id);
     const tier = event?.tiers?.find((t) => t.id === order.tier_id);
     if (!event || !tier) return null;
 
@@ -122,12 +123,15 @@ export async function getParticipantRegistrations(): Promise<{
   isDemoMode: boolean;
 }> {
   if (!isSupabaseConfigured()) {
-    const orders = await readDemoOrders();
-    const regs = await readDemoRegistrations();
+    const [orders, regs, allEvents] = await Promise.all([
+      readDemoOrders(),
+      readDemoRegistrations(),
+      getAllAdminEvents(),
+    ]);
 
     const registrations = regs
       .map((registration) => {
-        const event = SAMPLE_EVENTS.find((e) => e.id === registration.event_id);
+        const event = allEvents.find((e) => e.id === registration.event_id);
         const tier = event?.tiers?.find((t) => t.id === registration.tier_id);
         const order = orders.find((o) => o.id === registration.order_id) ?? null;
         if (!event || !tier) return null;
@@ -142,7 +146,7 @@ export async function getParticipantRegistrations(): Promise<{
           new Date(o.expires_at).getTime() > Date.now(),
       )
       .map((order) => {
-        const event = SAMPLE_EVENTS.find((e) => e.id === order.event_id);
+        const event = allEvents.find((e) => e.id === order.event_id);
         const tier = event?.tiers?.find((t) => t.id === order.tier_id);
         if (!event || !tier) return null;
         return { order, event, tier };
@@ -348,13 +352,18 @@ export async function applyVoucherToCheckout(
 ): Promise<
   | {
       voucherCode: string;
+      basePrice: number;
       discountAmount: number;
       totalAmount: number;
+      usedOriginalPrice: boolean;
     }
   | { error: string }
 > {
   if (!isSupabaseConfigured()) {
-    const orders = await readDemoOrders();
+    const [orders, allEvents] = await Promise.all([
+      readDemoOrders(),
+      getAllAdminEvents(),
+    ]);
     const idx = orders.findIndex((o) => o.id === orderId);
     if (idx === -1 || orders[idx].status !== "pending") {
       return { error: "Pesanan tidak ditemukan atau sudah diproses." };
@@ -363,13 +372,23 @@ export async function applyVoucherToCheckout(
       return { error: "Batas waktu pembayaran sudah habis." };
     }
 
+    const event = allEvents.find((e) => e.id === orders[idx].event_id);
+    const tier = event?.tiers?.find((t) => t.id === orders[idx].tier_id);
+    const hasOriginalPrice = Boolean(
+      tier?.original_price && tier.original_price > (tier.price ?? 0),
+    );
+    const voucherBasePrice = hasOriginalPrice
+      ? (tier!.original_price as number)
+      : (tier?.price ?? orders[idx].unit_price);
+
     try {
       const evaluated = await evaluateDemoVoucherDynamic(
         voucherCode,
-        orders[idx].unit_price,
+        voucherBasePrice,
       );
       orders[idx] = {
         ...orders[idx],
+        unit_price: voucherBasePrice,
         voucher_code: evaluated.code,
         discount_amount: evaluated.discountAmount,
         total_amount: evaluated.totalAmount,
@@ -377,8 +396,10 @@ export async function applyVoucherToCheckout(
       await writeDemoOrders(orders);
       return {
         voucherCode: evaluated.code,
+        basePrice: voucherBasePrice,
         discountAmount: evaluated.discountAmount,
         totalAmount: evaluated.totalAmount,
+        usedOriginalPrice: hasOriginalPrice,
       };
     } catch (err) {
       return {
@@ -406,13 +427,16 @@ export async function applyVoucherToCheckout(
 
   const res = data as {
     voucher_code: string;
+    unit_price?: number;
     discount_amount: number;
     total_amount: number;
   };
   return {
     voucherCode: res.voucher_code,
+    basePrice: res.unit_price ?? res.total_amount + res.discount_amount,
     discountAmount: res.discount_amount,
     totalAmount: res.total_amount,
+    usedOriginalPrice: false,
   };
 }
 

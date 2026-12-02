@@ -52,7 +52,13 @@ export async function applyVoucherAction(input: {
   orderId: string;
   voucherCode: string;
 }): Promise<
-  | { voucherCode: string; discountAmount: number; totalAmount: number }
+  | {
+      voucherCode: string;
+      basePrice: number;
+      discountAmount: number;
+      totalAmount: number;
+      usedOriginalPrice: boolean;
+    }
   | { error: string }
 > {
   const parsed = VoucherSchema.safeParse(input);

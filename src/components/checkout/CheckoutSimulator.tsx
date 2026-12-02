@@ -68,10 +68,18 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
   const [appliedVoucher, setAppliedVoucher] = useState<string | null>(
     initial.order.voucher_code,
   );
+  const [unitPrice, setUnitPrice] = useState(initial.order.unit_price);
   const [discountAmount, setDiscountAmount] = useState(
     initial.order.discount_amount,
   );
   const [totalAmount, setTotalAmount] = useState(initial.order.total_amount);
+  const [usedOriginalForVoucher, setUsedOriginalForVoucher] = useState(
+    Boolean(
+      initial.order.voucher_code &&
+        initial.tier.original_price &&
+        initial.tier.original_price > initial.tier.price,
+    ),
+  );
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [voucherMessage, setVoucherMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -110,10 +118,14 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
         return;
       }
       setAppliedVoucher(res.voucherCode);
+      setUnitPrice(res.basePrice);
       setDiscountAmount(res.discountAmount);
       setTotalAmount(res.totalAmount);
+      setUsedOriginalForVoucher(res.usedOriginalPrice);
       setVoucherMessage(
-        `Voucher ${res.voucherCode} berhasil diterapkan. Hemat ${formatRupiah(res.discountAmount)}.`,
+        res.usedOriginalPrice
+          ? `Voucher ${res.voucherCode} memotong ${formatRupiah(res.discountAmount)} dari harga asli ${formatRupiah(res.basePrice)}.`
+          : `Voucher ${res.voucherCode} berhasil diterapkan. Hemat ${formatRupiah(res.discountAmount)}.`,
       );
     });
   }
@@ -516,6 +528,17 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                 </p>
               ) : null}
 
+              {initial.tier.original_price &&
+              initial.tier.original_price > initial.tier.price ? (
+                <p className="mt-2 text-xs text-slate-body">
+                  Potongan voucher dihitung dari Harga Asli{" "}
+                  <span className="font-semibold text-charcoal-ink">
+                    {formatRupiah(initial.tier.original_price)}
+                  </span>
+                  .
+                </p>
+              ) : null}
+
               {voucherMessage ? (
                 <p
                   id="voucher-status"
@@ -566,9 +589,20 @@ export function CheckoutSimulator({ initial }: { initial: CheckoutOrderView }) {
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-body">Harga paket</dt>
-                <dd className="tabular-nums text-charcoal-ink">
-                  {formatRupiah(initial.order.unit_price)}
+                <dt className="text-slate-body">
+                  {usedOriginalForVoucher
+                    ? "Harga asli (dasar voucher)"
+                    : "Harga paket"}
+                </dt>
+                <dd className="text-right tabular-nums text-charcoal-ink">
+                  {!usedOriginalForVoucher &&
+                  initial.tier.original_price &&
+                  initial.tier.original_price > unitPrice ? (
+                    <span className="mr-2 text-xs text-cool-stone line-through">
+                      {formatRupiah(initial.tier.original_price)}
+                    </span>
+                  ) : null}
+                  <span>{formatRupiah(unitPrice)}</span>
                 </dd>
               </div>
               {discountAmount > 0 ? (

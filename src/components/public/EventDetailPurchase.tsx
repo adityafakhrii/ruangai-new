@@ -19,12 +19,13 @@ import {
 } from "lucide-react";
 import { startCheckoutAction } from "@/app/actions/checkout";
 import { LoginModal } from "@/components/auth/LoginModal";
+import { getTierDiscountPercent } from "@/lib/event-utils";
 import { formatEventDate, formatEventTime, formatRupiah } from "@/lib/format";
 import type { EventRecord, EventTier, MentorRecord } from "@/types/database";
 
 interface EventDetailPurchaseProps {
   event: EventRecord;
-  mentor?: MentorRecord | null;
+  mentors?: MentorRecord[];
   initialTierId?: string;
   isSignedIn?: boolean;
   supabaseReady?: boolean;
@@ -128,7 +129,7 @@ function getBenefitCardMeta(label: string, idx: number) {
 
 export function EventDetailPurchase({
   event,
-  mentor = null,
+  mentors = [],
   initialTierId,
   isSignedIn = false,
   supabaseReady = false,
@@ -163,13 +164,6 @@ export function EventDetailPurchase({
 
   const gimmickMins = String(Math.floor(gimmickSeconds / 60)).padStart(2, "0");
   const gimmickSecs = String(gimmickSeconds % 60).padStart(2, "0");
-
-  function getGimmickOriginalPrice(price: number) {
-    if (price <= 0) return null;
-    const original = Math.round(price / 0.65 / 1000) * 1000;
-    const offPercent = Math.round(((original - price) / original) * 100);
-    return { original, offPercent };
-  }
 
   const selectedTier: EventTier | null =
     tiers.find((t) => t.id === selectedTierId) ?? defaultTier;
@@ -408,60 +402,77 @@ export function EventDetailPurchase({
             </section>
           ) : null}
 
-          {mentor || event.speaker_name ? (
+          {mentors.length > 0 || event.speaker_name ? (
             <section className="border-t border-[#e8e5dd] pt-9">
               <h2 className="text-2xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-[28px]">
                 Mentor
               </h2>
-              <Link
-                href={`/mentors/${mentor?.slug ?? slugifyName(event.speaker_name ?? "mentor")}`}
-                className="group mt-5 flex items-center justify-between gap-4 rounded-xl border border-[#e7e5de] bg-pure-white p-5 transition-colors hover:border-cerulean-sky hover:bg-[#fcfbf9]"
+              <div
+                className={`mt-5 grid gap-4 ${
+                  mentors.length > 1 ? "sm:grid-cols-2" : ""
+                }`}
               >
-                <div className="flex min-w-0 items-center gap-4">
-                  {mentor?.avatar_url || event.speaker_avatar_url ? (
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#e3e0d8] bg-soft-mist">
-                      <Image
-                        src={
-                          mentor?.avatar_url ||
-                          event.speaker_avatar_url ||
-                          "/images/landing/mentor-1.jpg"
-                        }
-                        alt={mentor?.name ?? event.speaker_name ?? "Mentor"}
-                        fill
-                        sizes="56px"
-                        className="object-cover"
-                      />
+                {(mentors.length > 0
+                  ? mentors
+                  : [
+                      {
+                        id: "fallback",
+                        slug: slugifyName(event.speaker_name ?? "mentor"),
+                        name: event.speaker_name ?? "Tim Pengajar RuangAI",
+                        role: event.speaker_role ?? "",
+                        organization: "",
+                        avatar_url: event.speaker_avatar_url,
+                      },
+                    ]
+                ).map((m) => (
+                  <Link
+                    key={m.id}
+                    href={`/mentors/${m.slug}`}
+                    className="group flex items-center justify-between gap-4 rounded-xl border border-[#e7e5de] bg-pure-white p-5 transition-colors hover:border-cerulean-sky hover:bg-[#fcfbf9]"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      {m.avatar_url ? (
+                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#e3e0d8] bg-soft-mist">
+                          <Image
+                            src={m.avatar_url}
+                            alt={m.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-soft-mist text-lg font-bold text-cerulean-deep"
+                        >
+                          {m.name
+                            .split(" ")
+                            .slice(0, 2)
+                            .map((n) => n[0])
+                            .join("")}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate text-lg font-bold text-charcoal-ink transition-colors group-hover:text-cerulean-deep">
+                          {m.name}
+                        </p>
+                        {m.role ? (
+                          <p className="truncate text-sm text-slate-body">
+                            {m.role}
+                            {m.organization ? ` · ${m.organization}` : ""}
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-soft-mist text-lg font-bold text-cerulean-deep"
-                    >
-                      {(mentor?.name ?? event.speaker_name ?? "MT")
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((n) => n[0])
-                        .join("")}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-lg font-bold text-charcoal-ink transition-colors group-hover:text-cerulean-deep">
-                      {mentor?.name ?? event.speaker_name}
-                    </p>
-                    {mentor?.role || event.speaker_role ? (
-                      <p className="text-sm text-slate-body sm:text-base">
-                        {mentor?.role ?? event.speaker_role}
-                        {mentor?.organization ? ` · ${mentor.organization}` : ""}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-cerulean-deep transition-transform group-hover:translate-x-0.5 sm:text-sm">
-                  <span>Lihat profil</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </Link>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-cerulean-deep transition-transform group-hover:translate-x-0.5">
+                      <span>Profil</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </section>
           ) : null}
 
@@ -535,13 +546,25 @@ export function EventDetailPurchase({
                         </div>
 
                         <div className="shrink-0 text-right">
-                          {tier.price > 0 ? (
-                            <span className="block tabular-nums text-xs text-cool-stone line-through">
-                              {formatRupiah(
-                                getGimmickOriginalPrice(tier.price)?.original ??
-                                  tier.price,
-                              )}
-                            </span>
+                          {tier.original_price && tier.original_price > tier.price ? (
+                            <div className="flex items-center justify-end gap-1.5">
+                              <span className="tabular-nums text-xs text-cool-stone line-through">
+                                {formatRupiah(tier.original_price)}
+                              </span>
+                              {getTierDiscountPercent(
+                                tier.price,
+                                tier.original_price,
+                              ) ? (
+                                <span className="rounded-full bg-soft-apricot px-1.5 py-0.5 text-[10px] font-bold text-tangerine-deep">
+                                  -
+                                  {getTierDiscountPercent(
+                                    tier.price,
+                                    tier.original_price,
+                                  )}
+                                  %
+                                </span>
+                              ) : null}
+                            </div>
                           ) : null}
                           <span
                             className={`whitespace-nowrap tabular-nums text-lg font-bold sm:text-xl ${
@@ -688,23 +711,29 @@ export function EventDetailPurchase({
                 </dt>
                 {(selectedTier?.price ?? 0) > 0 ? (
                   <dd className="mt-1">
-                    <span className="block tabular-nums text-sm text-cool-stone line-through">
-                      {formatRupiah(
-                        getGimmickOriginalPrice(selectedTier?.price ?? 0)
-                          ?.original ?? 0,
-                      )}
-                    </span>
+                    {selectedTier?.original_price &&
+                    selectedTier.original_price > selectedTier.price ? (
+                      <span className="block tabular-nums text-sm text-cool-stone line-through">
+                        {formatRupiah(selectedTier.original_price)}
+                      </span>
+                    ) : null}
                     <div className="mt-0.5 flex flex-wrap items-center gap-2">
                       <span className="tabular-nums text-2xl font-extrabold text-charcoal-ink">
                         {formatRupiah(selectedTier?.price ?? 0)}
                       </span>
-                      <span className="rounded-md bg-soft-apricot px-2 py-0.5 text-xs font-extrabold text-tangerine-deep">
-                        {
-                          getGimmickOriginalPrice(selectedTier?.price ?? 0)
-                            ?.offPercent
-                        }
-                        % OFF
-                      </span>
+                      {getTierDiscountPercent(
+                        selectedTier?.price ?? 0,
+                        selectedTier?.original_price,
+                      ) ? (
+                        <span className="rounded-md bg-soft-apricot px-2 py-0.5 text-xs font-extrabold text-tangerine-deep">
+                          Hemat{" "}
+                          {getTierDiscountPercent(
+                            selectedTier?.price ?? 0,
+                            selectedTier?.original_price,
+                          )}
+                          %
+                        </span>
+                      ) : null}
                     </div>
                   </dd>
                 ) : (
@@ -813,7 +842,7 @@ export function EventDetailPurchase({
                   Kami bantu pendaftaran kolektif kantor atau komunitas.
                 </p>
                 <Link
-                  href="/tentang-kami#organisasi"
+                  href="/hubungi-kami"
                   className="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
                 >
                   <span>Hubungi tim kami</span>

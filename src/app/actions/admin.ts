@@ -44,7 +44,8 @@ import type { EventTier, MentorRecord } from "@/types/database";
 const TierSchema = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, "Nama paket wajib diisi."),
-  price: z.coerce.number().int().min(0, "Harga tidak boleh negatif."),
+  price: z.coerce.number().int().min(0, "Harga promo tidak boleh negatif."),
+  original_price: z.coerce.number().int().min(0).nullable().optional(),
   quota: z.coerce.number().int().min(1, "Kuota minimal 1 kursi."),
   benefits: z.array(z.string()).default([]),
   includes_materials: z.boolean().default(true),
@@ -76,6 +77,7 @@ const SaveEventSchema = z.object({
   start_at: z.string().min(10, "Jadwal mulai wajib diisi."),
   end_at: z.string().min(10, "Jadwal selesai wajib diisi."),
   mentor_id: z.string().trim().optional(),
+  mentor_ids: z.array(z.string().trim()).default([]),
   speaker_name: z.string().trim().optional(),
   speaker_role: z.string().trim().optional(),
   speaker_avatar_url: z.string().trim().optional(),
@@ -151,6 +153,10 @@ export async function saveEventAction(
         event_id: eventId,
         name: t.name,
         price: t.price,
+        original_price:
+          t.original_price && t.original_price > t.price
+            ? t.original_price
+            : null,
         quota: t.quota,
         seats_reserved: prevTier?.seats_reserved ?? 0,
         benefits: t.benefits,
@@ -178,7 +184,16 @@ export async function saveEventAction(
       end_at: endIso,
       registration_closes_at: null,
       learning_points: data.learning_points,
-      mentor_id: data.mentor_id || null,
+      mentor_id: data.mentor_ids[0] || data.mentor_id || null,
+      mentor_ids: Array.from(
+        new Set(
+          data.mentor_ids.length > 0
+            ? data.mentor_ids.filter(Boolean)
+            : data.mentor_id
+              ? [data.mentor_id]
+              : [],
+        ),
+      ),
       speaker_name: data.speaker_name || "Tim Pengajar RuangAI",
       speaker_role: data.speaker_role || "RuangAI by CODEPOLITAN",
       speaker_avatar_url: data.speaker_avatar_url || null,

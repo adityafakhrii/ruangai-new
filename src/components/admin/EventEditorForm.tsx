@@ -31,7 +31,7 @@ import {
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { CustomDateTimeInput } from "@/components/ui/CustomDateTimeInput";
 import { CustomCheckbox } from "@/components/ui/CustomControls";
-import { getEventBannerUrl } from "@/lib/event-utils";
+import { getEventBannerUrl, getTierDiscountPercent } from "@/lib/event-utils";
 import { formatThousandsId, parseThousandsId } from "@/lib/format";
 import {
   compressImageToWebp,
@@ -106,6 +106,8 @@ interface TierDraft {
   name: string;
   price: number;
   priceInput: string;
+  originalPrice: number | null;
+  originalPriceInput: string;
   quota: number;
   quotaInput: string;
   benefitsText: string;
@@ -185,14 +187,25 @@ export function EventEditorForm({
   const [endAt, setEndAt] = useState(() =>
     isoToLocalInput(initialEvent?.end_at, 7, "11:30"),
   );
-  const [selectedMentorId, setSelectedMentorId] = useState<string>(() => {
-    if (initialEvent?.mentor_id) return initialEvent.mentor_id;
-    if (initialEvent?.speaker_name) {
-      const norm = initialEvent.speaker_name.trim().toLowerCase();
-      const found = mentors.find((m) => m.name.trim().toLowerCase() === norm);
-      if (found) return found.id;
+  const [selectedMentorIds, setSelectedMentorIds] = useState<string[]>(() => {
+    if (initialEvent?.mentor_ids && initialEvent.mentor_ids.length > 0) {
+      return initialEvent.mentor_ids;
     }
-    return mentors[0]?.id ?? "";
+    if (initialEvent?.mentor_id) return [initialEvent.mentor_id];
+    if (initialEvent?.speaker_name) {
+      const names = initialEvent.speaker_name
+        .split(",")
+        .map((n) => n.trim().toLowerCase())
+        .filter(Boolean);
+      const foundIds = names
+        .map(
+          (norm) =>
+            mentors.find((m) => m.name.trim().toLowerCase() === norm)?.id,
+        )
+        .filter((id): id is string => Boolean(id));
+      if (foundIds.length > 0) return foundIds;
+    }
+    return mentors[0]?.id ? [mentors[0].id] : [""];
   });
   const [learningPoints, setLearningPoints] = useState<string[]>(() => {
     const pts = initialEvent?.learning_points ?? [];
@@ -205,14 +218,33 @@ export function EventEditorForm({
     initialEvent?.preparation_guide ?? "",
   );
 
-  const selectedMentor =
-    mentors.find((m) => m.id === selectedMentorId) ?? null;
+  const selectedMentors = selectedMentorIds
+    .map((id) => mentors.find((m) => m.id === id) ?? null)
+    .filter((m): m is MentorRecord => m !== null);
   const mentorSelectOptions: Array<SelectOption<string>> = mentors.map((m) => ({
     value: m.id,
     label: m.name,
     description: `${m.role}${m.organization ? ` · ${m.organization}` : ""}`,
   }));
   const defaultGuideHints = getDefaultAudienceHint(category, format);
+
+  function updateMentorRow(index: number, mentorId: string) {
+    setSelectedMentorIds((prev) =>
+      prev.map((id, i) => (i === index ? mentorId : id)),
+    );
+  }
+
+  function addMentorRow() {
+    const unused = mentors.find((m) => !selectedMentorIds.includes(m.id));
+    setSelectedMentorIds((prev) => [...prev, unused?.id ?? mentors[0]?.id ?? ""]);
+  }
+
+  function removeMentorRow(index: number) {
+    setSelectedMentorIds((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      return next.length > 0 ? next : [mentors[0]?.id ?? ""];
+    });
+  }
 
   function updateLearningPoint(idx: number, val: string) {
     setLearningPoints((prev) => prev.map((p, i) => (i === idx ? val : p)));
@@ -252,6 +284,10 @@ export function EventEditorForm({
         name: t.name,
         price: t.price,
         priceInput: formatThousandsId(t.price),
+        originalPrice: t.original_price ?? null,
+        originalPriceInput: t.original_price
+          ? formatThousandsId(t.original_price)
+          : "",
         quota: t.quota,
         quotaInput: String(t.quota),
         benefitsText: (t.benefits ?? []).join("\n"),
@@ -265,6 +301,8 @@ export function EventEditorForm({
         name: "Reguler",
         price: 79000,
         priceInput: formatThousandsId(79000),
+        originalPrice: 129000,
+        originalPriceInput: formatThousandsId(129000),
         quota: 100,
         quotaInput: "100",
         benefitsText:
@@ -456,6 +494,8 @@ export function EventEditorForm({
         name: `Paket ${prev.length + 1}`,
         price: 149000,
         priceInput: formatThousandsId(149000),
+        originalPrice: 229000,
+        originalPriceInput: formatThousandsId(229000),
         quota: 50,
         quotaInput: "50",
         benefitsText: "Semua manfaat paket Reguler\nAkses rekaman penuh",
@@ -487,13 +527,18 @@ export function EventEditorForm({
         banner_url: bannerUrl,
         start_at: startAt,
         end_at: endAt,
-        mentor_id: selectedMentor?.id ?? "",
+        mentor_id: selectedMentors[0]?.id ?? "",
+        mentor_ids: Array.from(new Set(selectedMentors.map((m) => m.id))),
         speaker_name:
-          selectedMentor?.name ?? initialEvent?.speaker_name ?? "",
+          selectedMentors.length > 0
+            ? selectedMentors.map((m) => m.name).join(", ")
+            : (initialEvent?.speaker_name ?? ""),
         speaker_role:
-          selectedMentor?.role ?? initialEvent?.speaker_role ?? "",
+          selectedMentors[0]?.role ?? initialEvent?.speaker_role ?? "",
         speaker_avatar_url:
-          selectedMentor?.avatar_url ?? initialEvent?.speaker_avatar_url ?? "",
+          selectedMentors[0]?.avatar_url ??
+          initialEvent?.speaker_avatar_url ??
+          "",
         audience_guide: audienceGuide,
         preparation_guide: preparationGuide,
         learning_points: learningPoints
@@ -517,10 +562,16 @@ export function EventEditorForm({
           const includesRecording = benefitsList.some((b) =>
             /rekaman|recording/i.test(b),
           );
+          const promoPrice = parseThousandsId(t.priceInput);
+          const origParsed = t.originalPriceInput.trim()
+            ? parseThousandsId(t.originalPriceInput)
+            : null;
           return {
             id: t.id,
             name: t.name,
-            price: parseThousandsId(t.priceInput),
+            price: promoPrice,
+            original_price:
+              origParsed && origParsed > promoPrice ? origParsed : null,
             quota: Math.max(1, parseThousandsId(t.quotaInput) || t.quota || 1),
             benefits: benefitsList,
             includes_materials: includesMaterials,
@@ -945,39 +996,60 @@ export function EventEditorForm({
               </div>
             </div>
 
-            {/* Mentor Picker Dropdown + Quick Redirect to Add Mentor */}
+            {/* Multi-Mentor Picker + Reliable Redirect to Add New Mentor */}
             <div className="sm:col-span-2">
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="min-w-[240px] flex-1">
-                  <CustomSelect
-                    id="ev-mentor-select"
-                    label="Mentor"
-                    value={selectedMentorId}
-                    options={mentorSelectOptions}
-                    onChange={setSelectedMentorId}
-                    placeholder="Pilih mentor untuk event ini"
-                  />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="block text-sm font-medium text-charcoal-ink">
+                  Mentor event (bisa lebih dari 1 mentor)
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={addMentorRow}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#dce1e7] bg-pure-white px-3 text-xs font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Tambah mentor lain</span>
+                  </button>
+                  <a
+                    href={`/admin/mentors?new=1&returnTo=${encodeURIComponent(
+                      mode === "edit" && initialEvent
+                        ? `/admin/events/${initialEvent.id}`
+                        : "/admin/events/new",
+                    )}`}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-soft-mist px-3.5 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/40"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Tambah mentor baru</span>
+                  </a>
                 </div>
-                <Link
-                  href={`/admin/mentors?new=1&returnTo=${encodeURIComponent(
-                    mode === "edit" && initialEvent
-                      ? `/admin/events/${initialEvent.id}`
-                      : "/admin/events/new",
-                  )}`}
-                  className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#dce1e7] bg-pure-white px-4 text-xs font-semibold text-cerulean-deep transition-colors hover:border-cerulean-sky hover:bg-warm-alabaster"
-                >
-                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Tambah mentor baru</span>
-                </Link>
               </div>
-              {selectedMentor ? (
-                <p className="mt-2 text-xs text-slate-body">
-                  {selectedMentor.role}
-                  {selectedMentor.organization
-                    ? ` · ${selectedMentor.organization}`
-                    : ""}
-                </p>
-              ) : null}
+
+              <div className="mt-2.5 space-y-2.5">
+                {selectedMentorIds.map((mentorId, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <CustomSelect
+                        id={`ev-mentor-select-${idx}`}
+                        value={mentorId}
+                        options={mentorSelectOptions}
+                        onChange={(val) => updateMentorRow(idx, val)}
+                        placeholder={`Pilih mentor ${idx + 1}`}
+                      />
+                    </div>
+                    {selectedMentorIds.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => removeMentorRow(idx)}
+                        aria-label={`Hapus mentor ${idx + 1}`}
+                        className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e3e0d8] text-slate-body transition-colors hover:border-status-danger/45 hover:text-status-danger"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Optional Audience & Preparation Guide (defaults preserved when blank) */}
@@ -1179,7 +1251,7 @@ export function EventEditorForm({
                 key={tier.id ?? idx}
                 className="rounded-md border border-[#e6e3db] bg-warm-alabaster/50 p-4"
               >
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-body">
                       Nama paket
@@ -1194,8 +1266,60 @@ export function EventEditorForm({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-body">
-                      Harga (IDR)
+                      Harga asli / dicoret (opsional)
                     </label>
+                    <div className="relative mt-1">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-body">
+                        Rp
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={tier.originalPriceInput}
+                        onFocus={(e) => {
+                          if (tier.originalPriceInput === "0") {
+                            e.currentTarget.select();
+                          }
+                        }}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\D/g, "");
+                          if (!raw) {
+                            updateTier(idx, {
+                              originalPrice: null,
+                              originalPriceInput: "",
+                            });
+                            return;
+                          }
+                          const num = parseThousandsId(raw);
+                          updateTier(idx, {
+                            originalPrice: num,
+                            originalPriceInput: formatThousandsId(num),
+                          });
+                        }}
+                        placeholder="129.000"
+                        className="h-10 w-full rounded-[8px] border border-[#dcdfe4] bg-pure-white pl-9 pr-3 text-sm tabular-nums text-charcoal-ink placeholder:text-cool-stone focus:border-cerulean-deep focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-1">
+                      <label className="block text-xs font-medium text-slate-body">
+                        Harga promo / jual (IDR)
+                      </label>
+                      {getTierDiscountPercent(
+                        tier.price,
+                        tier.originalPrice,
+                      ) ? (
+                        <span className="rounded-full bg-soft-apricot px-2 py-0.5 text-[10px] font-bold text-tangerine-deep">
+                          Hemat{" "}
+                          {getTierDiscountPercent(
+                            tier.price,
+                            tier.originalPrice,
+                          )}
+                          %
+                        </span>
+                      ) : null}
+                    </div>
                     <div className="relative mt-1">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-body">
                         Rp

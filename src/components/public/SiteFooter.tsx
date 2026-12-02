@@ -76,6 +76,14 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
+                  href="/hubungi-kami"
+                  className="transition-colors hover:text-cerulean-deep"
+                >
+                  Hubungi kami
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/dashboard"
                   className="transition-colors hover:text-cerulean-deep"
                 >

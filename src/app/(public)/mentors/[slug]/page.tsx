@@ -56,13 +56,17 @@ export default async function MentorDetailPage({
     notFound();
   }
 
-  const mentorEvents = events.filter(
-    (ev) =>
-      (ev.mentor_id && ev.mentor_id === mentor.id) ||
-      (ev.speaker_name &&
-        ev.speaker_name.trim().toLowerCase() ===
-          mentor.name.trim().toLowerCase()),
-  );
+  const mentorEvents = events.filter((ev) => {
+    if (ev.mentor_ids?.includes(mentor.id)) return true;
+    if (ev.mentor_id && ev.mentor_id === mentor.id) return true;
+    if (ev.speaker_name) {
+      const names = ev.speaker_name
+        .split(",")
+        .map((n) => n.trim().toLowerCase());
+      if (names.includes(mentor.name.trim().toLowerCase())) return true;
+    }
+    return false;
+  });
 
   const socialLinks = [
     mentor.linkedin_url

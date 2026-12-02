@@ -288,17 +288,48 @@ export async function getMentorBySlug(
 
 export async function findMentorForEvent(event: {
   mentor_id?: string | null;
+  mentor_ids?: string[];
   speaker_name?: string | null;
 }): Promise<MentorRecord | null> {
+  const list = await findMentorsForEvent(event);
+  return list[0] ?? null;
+}
+
+export async function findMentorsForEvent(event: {
+  mentor_id?: string | null;
+  mentor_ids?: string[];
+  speaker_name?: string | null;
+}): Promise<MentorRecord[]> {
   const all = await getAllMentors();
-  if (event.mentor_id) {
-    const byId = all.find((m) => m.id === event.mentor_id);
-    if (byId) return byId;
+  const matched: MentorRecord[] = [];
+  const seen = new Set<string>();
+
+  const idList = [
+    ...(Array.isArray(event.mentor_ids) ? event.mentor_ids : []),
+    ...(event.mentor_id ? [event.mentor_id] : []),
+  ].filter(Boolean);
+
+  for (const id of idList) {
+    const found = all.find((m) => m.id === id);
+    if (found && !seen.has(found.id)) {
+      seen.add(found.id);
+      matched.push(found);
+    }
   }
-  if (event.speaker_name) {
-    const norm = event.speaker_name.trim().toLowerCase();
-    const byName = all.find((m) => m.name.trim().toLowerCase() === norm);
-    if (byName) return byName;
+
+  if (matched.length === 0 && event.speaker_name) {
+    const names = event.speaker_name
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    for (const norm of names) {
+      const found = all.find((m) => m.name.trim().toLowerCase() === norm);
+      if (found && !seen.has(found.id)) {
+        seen.add(found.id);
+        matched.push(found);
+      }
+    }
   }
-  return null;
+
+  return matched;
 }

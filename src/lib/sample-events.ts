@@ -57,6 +57,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111101",
         name: "Reguler",
         price: 79000,
+        original_price: 129000,
         quota: 150,
         seats_reserved: 94,
         benefits: [
@@ -74,6 +75,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111101",
         name: "Reguler + Workbook Tim",
         price: 129000,
+        original_price: 199000,
         quota: 50,
         seats_reserved: 28,
         benefits: [
@@ -139,6 +141,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111103",
         name: "Early Bird Offline",
         price: 249000,
+        original_price: 399000,
         quota: 20,
         seats_reserved: 17,
         benefits: [
@@ -156,6 +159,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111103",
         name: "Reguler Offline",
         price: 299000,
+        original_price: 449000,
         quota: 25,
         seats_reserved: 9,
         benefits: [
@@ -352,6 +356,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111102",
         name: "Bootcamp Reguler",
         price: 145000,
+        original_price: 225000,
         quota: 80,
         seats_reserved: 47,
         benefits: [
@@ -418,6 +423,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111105",
         name: "Tiket Tatap Muka",
         price: 199000,
+        original_price: 299000,
         quota: 35,
         seats_reserved: 29,
         benefits: [
@@ -484,6 +490,7 @@ export const SAMPLE_EVENTS: EventRecord[] = [
         event_id: "11111111-1111-4111-8111-111111111108",
         name: "Tiket Tatap Muka",
         price: 229000,
+        original_price: 349000,
         quota: 40,
         seats_reserved: 26,
         benefits: [

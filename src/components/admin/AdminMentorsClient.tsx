@@ -80,6 +80,15 @@ export function AdminMentorsClient({
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
+    if (openCreateOnLoad) {
+      setForm(EMPTY_FORM);
+      setFormError(null);
+      setPhotoError(null);
+      setEditorOpen(true);
+    }
+  }, [openCreateOnLoad]);
+
+  useEffect(() => {
     const dialog = editorDialogRef.current;
     if (!dialog) return;
     if (editorOpen && !dialog.open) dialog.showModal();

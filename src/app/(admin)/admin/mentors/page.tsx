@@ -22,17 +22,23 @@ export default async function AdminMentorsPage({
 
   const eventCountByMentor = new Map<string, number>();
   for (const ev of events) {
-    const match = mentors.find(
-      (m) =>
-        (ev.mentor_id && m.id === ev.mentor_id) ||
-        (ev.speaker_name &&
-          m.name.trim().toLowerCase() === ev.speaker_name.trim().toLowerCase()),
-    );
-    if (match) {
-      eventCountByMentor.set(
-        match.id,
-        (eventCountByMentor.get(match.id) ?? 0) + 1,
-      );
+    const matchedIds = new Set<string>();
+    for (const id of ev.mentor_ids ?? []) {
+      if (id) matchedIds.add(id);
+    }
+    if (ev.mentor_id) matchedIds.add(ev.mentor_id);
+    if (matchedIds.size === 0 && ev.speaker_name) {
+      const names = ev.speaker_name
+        .split(",")
+        .map((n) => n.trim().toLowerCase());
+      for (const m of mentors) {
+        if (names.includes(m.name.trim().toLowerCase())) {
+          matchedIds.add(m.id);
+        }
+      }
+    }
+    for (const mid of matchedIds) {
+      eventCountByMentor.set(mid, (eventCountByMentor.get(mid) ?? 0) + 1);
     }
   }
 

@@ -17,6 +17,7 @@ import {
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { LandingEventCard } from "@/components/public/LandingEventCard";
+import { LandingEventsUnified } from "@/components/public/LandingEventsUnified";
 import { AiUpdateSpotlight } from "@/components/public/AiUpdateSpotlight";
 import { FaqAccordion } from "@/components/public/FaqAccordion";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -78,16 +79,7 @@ export default async function HomePage() {
     getPromoBannerConfig(),
   ]);
 
-  const webinarAndBootcamp = events
-    .filter(
-      (e) =>
-        e.format === "online" &&
-        (e.category === "webinar" || e.category === "bootcamp"),
-    )
-    .slice(0, 3);
-  const offlineWorkshops = events
-    .filter((e) => e.format === "offline")
-    .slice(0, 3);
+  const mainEvents = events.filter((e) => e.category !== "ai_update");
   const aiUpdates = events
     .filter((e) => e.category === "ai_update")
     .slice(0, 2);
@@ -424,7 +416,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. EVENT ONLINE (WEBINAR & BOOTCAMP) */}
+        {/* 3. EVENT ONLINE & TATAP MUKA (UNIFIED SECTION) */}
         <section
           id="webinar"
           className="border-t border-[#ece9e1] bg-pure-white py-20 lg:py-24"
@@ -434,93 +426,24 @@ export default async function HomePage() {
               data-reveal="heading"
               className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10"
             >
-              <div className="max-w-[560px]">
+              <div className="max-w-[580px]">
                 <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
-                  Event Online
+                  Event Online & Tatap Muka
                 </p>
                 <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
-                  Webinar dan bootcamp online yang akan datang.
+                  Event online dan workshop tatap muka yang akan datang.
                 </h2>
               </div>
               <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
-                Ikuti sesi online interaktif bersama praktisi AI. Setiap pendaftaran dilengkapi materi PDF, rekaman, dan sertifikat.
+                Pilih sesi online interaktif atau praktik langsung di kotamu. Setiap kelas dilengkapi panduan praktis, pendampingan mentor, dan sertifikat.
               </p>
             </div>
 
-            <div
-              data-stagger-group
-              className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {webinarAndBootcamp.map((event) => (
-                <div key={event.id} data-stagger-item className="flex">
-                  <div className="flex w-full flex-col">
-                    <LandingEventCard event={event} />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-10 text-center">
-              <Link
-                href="/events?format=online"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-mist px-6 py-2.5 text-sm font-semibold text-cerulean-deep transition-colors hover:bg-cerulean-sky/50"
-              >
-                <span>Lihat semua event online</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </div>
+            <LandingEventsUnified events={mainEvents} />
           </div>
         </section>
 
-        {/* 4. WORKSHOP OFFLINE / TATAP MUKA */}
-        <section
-          id="offline"
-          className="border-t border-[#ece9e1] bg-warm-alabaster py-20 lg:py-24"
-        >
-          <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-            <div
-              data-reveal="heading"
-              className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end lg:gap-10"
-            >
-              <div className="max-w-[540px]">
-                <p className="text-xs font-semibold tracking-wide text-tangerine-deep">
-                  Workshop Tatap Muka
-                </p>
-                <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
-                  Workshop tatap muka di kotamu.
-                </h2>
-              </div>
-              <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
-                Praktik langsung di lokasi dengan kuota terbatas, E-Ticket QR untuk check-in, pendampingan mentor, dan jejaring peserta.
-              </p>
-            </div>
-
-            <div
-              data-stagger-group
-              className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {offlineWorkshops.map((event) => (
-                <div key={event.id} data-stagger-item className="flex">
-                  <div className="flex w-full flex-col">
-                    <LandingEventCard event={event} />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-10 text-center">
-              <Link
-                href="/events?format=offline"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-apricot px-6 py-2.5 text-sm font-semibold text-tangerine-deep transition-colors hover:bg-vibrant-tangerine hover:text-pure-white"
-              >
-                <span>Lihat semua workshop offline</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. AI UPDATE */}
+        {/* 4. AI UPDATE */}
         {aiUpdates.length > 0 ? (
           <section
             id="ai-update"

@@ -26,6 +26,7 @@ export interface EventTier {
   event_id: string;
   name: string;
   price: number;
+  original_price?: number | null;
   quota: number;
   seats_reserved: number;
   benefits: string[];
@@ -73,6 +74,7 @@ export interface EventRecord {
   registration_closes_at: string | null;
   learning_points: string[];
   mentor_id?: string | null;
+  mentor_ids?: string[];
   speaker_name: string | null;
   speaker_role: string | null;
   speaker_avatar_url: string | null;
