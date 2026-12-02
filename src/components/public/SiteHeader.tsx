@@ -10,6 +10,7 @@ import { GoogleGIcon, LoginModal } from "@/components/auth/LoginModal";
 const NAV_ITEMS = [
   { href: "/#journey", label: "Jalur Belajar", sectionId: "journey" },
   { href: "/events", label: "Jadwal Event" },
+  { href: "/layanan", label: "Layanan" },
   { href: "/#ai-update", label: "AI Update", sectionId: "ai-update" },
   { href: "/tentang-kami", label: "Tentang Kami" },
   { href: "/hubungi-kami", label: "Hubungi Kami" },

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
-import { EventCatalogClient } from "@/components/public/EventCatalogClient";
+import {
+  EventCatalogClient,
+  type PricingFilter,
+} from "@/components/public/EventCatalogClient";
 import { getPublishedEvents } from "@/lib/events";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -14,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 interface EventsPageProps {
-  searchParams: Promise<{ format?: string; category?: string }>;
+  searchParams: Promise<{ format?: string; category?: string; pricing?: string }>;
 }
 
 const VALID_FORMATS = new Set<EventFormat>(["online", "offline"]);
+const VALID_PRICINGS = new Set<PricingFilter>(["free", "paid"]);
 const VALID_CATEGORIES = new Set<EventCategory>([
   "webinar",
   "bootcamp",
@@ -40,6 +44,11 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   const initialCategory =
     params.category && VALID_CATEGORIES.has(params.category as EventCategory)
       ? (params.category as EventCategory)
+      : "all";
+
+  const initialPricing =
+    params.pricing && VALID_PRICINGS.has(params.pricing as PricingFilter)
+      ? (params.pricing as PricingFilter)
       : "all";
 
   return (
@@ -71,6 +80,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             events={events}
             initialFormat={initialFormat}
             initialCategory={initialCategory}
+            initialPricing={initialPricing}
           />
         </div>
       </main>

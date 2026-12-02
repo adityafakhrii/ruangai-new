@@ -31,6 +31,7 @@ import {
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { CustomDateTimeInput } from "@/components/ui/CustomDateTimeInput";
 import { CustomCheckbox } from "@/components/ui/CustomControls";
+import { PosterCropModal } from "@/components/admin/PosterCropModal";
 import { getEventBannerUrl, getTierDiscountPercent } from "@/lib/event-utils";
 import { formatThousandsId, parseThousandsId } from "@/lib/format";
 import {
@@ -181,6 +182,7 @@ export function EventEditorForm({
   const [posterUploading, setPosterUploading] = useState(false);
   const [posterStats, setPosterStats] = useState<string | null>(null);
   const [posterError, setPosterError] = useState<string | null>(null);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [startAt, setStartAt] = useState(() =>
     isoToLocalInput(initialEvent?.start_at, 7, "09:00"),
   );
@@ -440,21 +442,19 @@ export function EventEditorForm({
     }
   }
 
-  async function handlePosterFileChange(
-    e: React.ChangeEvent<HTMLInputElement>,
+  async function uploadPosterBlob(
+    blob: Blob,
+    fileName: string,
+    originalBytes: number,
+    width: number,
+    height: number,
   ) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
     setPosterError(null);
     setPosterStats(null);
     setPosterUploading(true);
-
     try {
-      const compressed = await compressImageToWebp(file);
       const body = new FormData();
-      body.append("file", compressed.blob, compressed.fileName);
+      body.append("file", blob, fileName);
       body.append("slug", slug || slugify(title) || "event");
 
       const res = await fetch("/api/admin/upload-poster", {
@@ -470,13 +470,66 @@ export function EventEditorForm({
 
       setBannerUrl(json.url);
       setPosterStats(
-        `WebP siap: ${formatFileSize(compressed.originalBytes)} -> ${formatFileSize(compressed.compressedBytes)} (${compressed.width}x${compressed.height})`,
+        `WebP siap: ${formatFileSize(originalBytes)} -> ${formatFileSize(blob.size)} (${width}x${height})`,
       );
     } catch (err) {
       setPosterError(
         err instanceof Error ? err.message : "Gagal memproses gambar poster.",
       );
     } finally {
+      setPosterUploading(false);
+    }
+  }
+
+  async function handlePosterFileChange(
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPosterError(null);
+    setPosterStats(null);
+
+    // Check aspect ratio: if not close to 16:9, open interactive crop modal first
+    try {
+      const dims = await new Promise<{ w: number; h: number }>((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new window.Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve({ w: img.naturalWidth, h: img.naturalHeight });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Gagal membaca dimensi gambar."));
+        };
+        img.src = url;
+      });
+
+      const aspectDiff = Math.abs(dims.w / dims.h - 16 / 9);
+      if (aspectDiff > 0.04) {
+        setPendingCropFile(file);
+        return;
+      }
+    } catch {
+      // fallback directly to compress & upload if dimension probe fails
+    }
+
+    setPosterUploading(true);
+    try {
+      const compressed = await compressImageToWebp(file);
+      await uploadPosterBlob(
+        compressed.blob,
+        compressed.fileName,
+        compressed.originalBytes,
+        compressed.width,
+        compressed.height,
+      );
+    } catch (err) {
+      setPosterError(
+        err instanceof Error ? err.message : "Gagal memproses gambar poster.",
+      );
       setPosterUploading(false);
     }
   }
@@ -832,7 +885,7 @@ export function EventEditorForm({
                       </span>
                     ) : (
                       <span>
-                        Pilih gambar JPG, PNG, atau WebP. Gambar otomatis diubah ke WebP ringan tanpa mengurangi ketajaman.
+                        Pilih gambar JPG, PNG, atau WebP. Jika rasio gambar belum 16:9, editor crop otomatis terbuka agar poster rapi sebelum diubah ke WebP.
                       </span>
                     )}
                   </p>
@@ -1965,6 +2018,17 @@ export function EventEditorForm({
           </div>
         </div>
       </dialog>
+
+      {/* Interactive 16:9 Poster Crop Modal */}
+      <PosterCropModal
+        file={pendingCropFile}
+        onCancel={() => setPendingCropFile(null)}
+        onConfirm={(blob, fileName, width, height) => {
+          const originalBytes = pendingCropFile?.size ?? blob.size;
+          setPendingCropFile(null);
+          void uploadPosterBlob(blob, fileName, originalBytes, width, height);
+        }}
+      />
     </div>
   );
 }

@@ -58,6 +58,14 @@ export function SiteFooter() {
                   AI Update mingguan
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/layanan"
+                  className="transition-colors hover:text-cerulean-deep"
+                >
+                  Layanan & Corporate Training
+                </Link>
+              </li>
             </ul>
           </div>
 

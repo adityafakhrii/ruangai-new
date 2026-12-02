@@ -1,7 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { EventCard } from "@/components/public/EventCard";
 import {
   CustomSelect,
@@ -10,22 +18,37 @@ import {
 import { getLowestTierPrice, getTotalRemainingSeats } from "@/lib/event-utils";
 import type { EventCategory, EventFormat, EventRecord } from "@/types/database";
 
+export type PricingFilter = "all" | "free" | "paid";
+
 interface EventCatalogClientProps {
   events: EventRecord[];
   initialFormat?: "all" | EventFormat;
   initialCategory?: "all" | EventCategory;
+  initialPricing?: PricingFilter;
 }
 
 type SortOption = "soonest" | "lowest_price" | "fewest_seats";
 
 const EVENTS_PER_PAGE = 20;
 
-const CATEGORY_OPTIONS: Array<SelectOption<"all" | EventCategory>> = [
+const FORMAT_OPTIONS: Array<{ value: "all" | EventFormat; label: string }> = [
+  { value: "all", label: "Semua format" },
+  { value: "online", label: "Online" },
+  { value: "offline", label: "Tatap Muka" },
+];
+
+const PRICING_OPTIONS: Array<{ value: PricingFilter; label: string }> = [
+  { value: "all", label: "Semua biaya" },
+  { value: "free", label: "Gratis" },
+  { value: "paid", label: "Berbayar" },
+];
+
+const CATEGORY_OPTIONS: Array<{ value: "all" | EventCategory; label: string }> = [
   { value: "all", label: "Semua kategori" },
   { value: "webinar", label: "Webinar" },
+  { value: "workshop", label: "Workshop" },
   { value: "bootcamp", label: "Bootcamp" },
   { value: "ai_update", label: "AI Update" },
-  { value: "workshop", label: "Workshop" },
 ];
 
 const SORT_OPTIONS: Array<SelectOption<SortOption>> = [
@@ -34,18 +57,61 @@ const SORT_OPTIONS: Array<SelectOption<SortOption>> = [
   { value: "fewest_seats", label: "Kursi paling terbatas" },
 ];
 
+const CATEGORY_LABELS: Record<EventCategory, string> = {
+  webinar: "Webinar",
+  workshop: "Workshop",
+  bootcamp: "Bootcamp",
+  ai_update: "AI Update",
+};
+
 export function EventCatalogClient({
   events,
   initialFormat = "all",
   initialCategory = "all",
+  initialPricing = "all",
 }: EventCatalogClientProps) {
   const [query, setQuery] = useState("");
   const [format, setFormat] = useState<"all" | EventFormat>(initialFormat);
+  const [pricing, setPricing] = useState<PricingFilter>(initialPricing);
   const [category, setCategory] = useState<"all" | EventCategory>(
     initialCategory,
   );
   const [sortBy, setSortBy] = useState<SortOption>("soonest");
   const [currentPage, setCurrentPage] = useState(1);
+  const [filterOpen, setFilterOpen] = useState(false);
+
+  const filterPopoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        filterPopoverRef.current &&
+        !filterPopoverRef.current.contains(event.target as Node)
+      ) {
+        setFilterOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setFilterOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [filterOpen]);
+
+  const activeFilterCount =
+    (format !== "all" ? 1 : 0) +
+    (pricing !== "all" ? 1 : 0) +
+    (category !== "all" ? 1 : 0);
 
   const filteredEvents = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,6 +119,12 @@ export function EventCatalogClient({
     const list = events.filter((event) => {
       if (format !== "all" && event.format !== format) return false;
       if (category !== "all" && event.category !== category) return false;
+
+      if (pricing !== "all") {
+        const lowestPrice = getLowestTierPrice(event);
+        if (pricing === "free" && lowestPrice > 0) return false;
+        if (pricing === "paid" && lowestPrice <= 0) return false;
+      }
 
       if (q) {
         const haystack = [
@@ -80,10 +152,9 @@ export function EventCatalogClient({
       }
       return new Date(a.start_at).getTime() - new Date(b.start_at).getTime();
     });
-  }, [events, query, format, category, sortBy]);
+  }, [events, query, format, pricing, category, sortBy]);
 
-  const hasActiveFilter =
-    query.trim() !== "" || format !== "all" || category !== "all";
+  const hasActiveFilter = query.trim() !== "" || activeFilterCount > 0;
 
   const totalPages = Math.max(
     1,
@@ -98,8 +169,16 @@ export function EventCatalogClient({
   function handleReset() {
     setQuery("");
     setFormat("all");
+    setPricing("all");
     setCategory("all");
     setSortBy("soonest");
+    setCurrentPage(1);
+  }
+
+  function handleResetFiltersOnly() {
+    setFormat("all");
+    setPricing("all");
+    setCategory("all");
     setCurrentPage(1);
   }
 
@@ -110,12 +189,46 @@ export function EventCatalogClient({
     }
   }
 
+  const activeChips: Array<{ id: string; label: string; onClear: () => void }> =
+    [];
+  if (format !== "all") {
+    activeChips.push({
+      id: "format",
+      label: format === "online" ? "Format: Online" : "Format: Tatap Muka",
+      onClear: () => {
+        setFormat("all");
+        setCurrentPage(1);
+      },
+    });
+  }
+  if (pricing !== "all") {
+    activeChips.push({
+      id: "pricing",
+      label: pricing === "free" ? "Biaya: Gratis" : "Biaya: Berbayar",
+      onClear: () => {
+        setPricing("all");
+        setCurrentPage(1);
+      },
+    });
+  }
+  if (category !== "all") {
+    activeChips.push({
+      id: "category",
+      label: `Kategori: ${CATEGORY_LABELS[category]}`,
+      onClear: () => {
+        setCategory("all");
+        setCurrentPage(1);
+      },
+    });
+  }
+
   return (
     <div>
-      {/* Filter Toolbar with Custom RuangAI Controls */}
-      <div className="rounded-lg border border-[#e6e3db] bg-pure-white p-4 sm:p-5">
-        <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-5">
+      {/* Compact Unified Toolbar: Search + Multi-Criteria Filter Button + Sort */}
+      <div className="rounded-2xl border border-[#e6e3db] bg-pure-white p-4 sm:p-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+          {/* Search */}
+          <div className="flex-1">
             <label
               htmlFor="catalog-search"
               className="block text-sm font-medium text-charcoal-ink"
@@ -136,79 +249,223 @@ export function EventCatalogClient({
                   setQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Topik, kota, atau mentor"
+                placeholder="Topik, kota, atau nama mentor"
                 className="h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white pl-10 pr-4 text-sm text-charcoal-ink placeholder:text-cool-stone transition-[border-color,box-shadow] duration-150 hover:border-cerulean-sky focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
               />
             </div>
           </div>
 
-          <div className="lg:col-span-3">
-            <span
-              id="format-filter-label"
-              className="block text-sm font-medium text-charcoal-ink"
-            >
-              Format
-            </span>
-            <div
-              role="radiogroup"
-              aria-labelledby="format-filter-label"
-              className="mt-1.5 grid min-h-[48px] grid-cols-3 rounded-[10px] border border-[#dcdfe4] bg-warm-alabaster p-0.5"
-            >
-              {(
-                [
-                  { value: "all", label: "Semua" },
-                  { value: "online", label: "Online" },
-                  { value: "offline", label: "Offline" },
-                ] as const
-              ).map((opt) => {
-                const selected = format === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => {
-                      setFormat(opt.value);
-                      setCurrentPage(1);
-                    }}
-                    className={`min-h-11 cursor-pointer rounded-[8px] text-sm font-medium transition-colors duration-150 ${
-                      selected
-                        ? "bg-pure-white font-semibold text-cerulean-deep shadow-xs"
-                        : "text-slate-body hover:text-charcoal-ink"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            {/* Unified Multi-Criteria Filter Popover */}
+            <div ref={filterPopoverRef} className="relative">
+              <span className="block text-sm font-medium text-charcoal-ink">
+                Saring jadwal
+              </span>
+              <button
+                type="button"
+                aria-expanded={filterOpen}
+                aria-haspopup="dialog"
+                onClick={() => setFilterOpen((prev) => !prev)}
+                className={`mt-1.5 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border px-4 text-sm font-semibold transition-colors sm:w-auto sm:min-w-[148px] ${
+                  filterOpen || activeFilterCount > 0
+                    ? "border-cerulean-deep bg-soft-mist/45 text-cerulean-deep"
+                    : "border-[#dcdfe4] bg-pure-white text-charcoal-ink hover:border-cerulean-sky hover:text-cerulean-deep"
+                }`}
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                <span>Filter</span>
+                {activeFilterCount > 0 ? (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cerulean-deep px-1.5 text-[11px] font-bold tabular-nums text-pure-white">
+                    {activeFilterCount}
+                  </span>
+                ) : null}
+              </button>
+
+              {filterOpen ? (
+                <div
+                  role="dialog"
+                  aria-label="Filter jadwal event"
+                  className="absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl border border-[#e3e0d8] bg-pure-white p-5 shadow-[0_20px_50px_rgba(34,44,52,0.16)] sm:left-auto sm:right-0 sm:w-[400px]"
+                >
+                  <div className="flex items-center justify-between border-b border-[#efede7] pb-3">
+                    <div>
+                      <p className="text-sm font-bold text-charcoal-ink">
+                        Filter Event
+                      </p>
+                      <p className="text-xs text-slate-body">
+                        Kombinasikan format, biaya, dan kategori sekaligus.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFilterOpen(false)}
+                      aria-label="Tutup panel filter"
+                      className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-[#e3e7ec] text-slate-body hover:bg-warm-alabaster hover:text-charcoal-ink"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="mt-4 space-y-5">
+                    {/* Format */}
+                    <div>
+                      <p className="text-xs font-semibold tracking-wide text-slate-body">
+                        Format pelaksanaan
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {FORMAT_OPTIONS.map((opt) => {
+                          const selected = format === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => {
+                                setFormat(opt.value);
+                                setCurrentPage(1);
+                              }}
+                              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                selected
+                                  ? "border-cerulean-deep bg-cerulean-deep text-pure-white"
+                                  : "border-[#dcdfe4] bg-warm-alabaster/70 text-charcoal-ink hover:border-cerulean-sky hover:bg-pure-white"
+                              }`}
+                            >
+                              {selected ? (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              ) : null}
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Biaya */}
+                    <div>
+                      <p className="text-xs font-semibold tracking-wide text-slate-body">
+                        Biaya pendaftaran
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {PRICING_OPTIONS.map((opt) => {
+                          const selected = pricing === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => {
+                                setPricing(opt.value);
+                                setCurrentPage(1);
+                              }}
+                              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                selected
+                                  ? "border-cerulean-deep bg-cerulean-deep text-pure-white"
+                                  : "border-[#dcdfe4] bg-warm-alabaster/70 text-charcoal-ink hover:border-cerulean-sky hover:bg-pure-white"
+                              }`}
+                            >
+                              {selected ? (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              ) : null}
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Kategori */}
+                    <div>
+                      <p className="text-xs font-semibold tracking-wide text-slate-body">
+                        Kategori program
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {CATEGORY_OPTIONS.map((opt) => {
+                          const selected = category === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => {
+                                setCategory(opt.value);
+                                setCurrentPage(1);
+                              }}
+                              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                selected
+                                  ? "border-cerulean-deep bg-cerulean-deep text-pure-white"
+                                  : "border-[#dcdfe4] bg-warm-alabaster/70 text-charcoal-ink hover:border-cerulean-sky hover:bg-pure-white"
+                              }`}
+                            >
+                              {selected ? (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              ) : null}
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Popover Footer */}
+                  <div className="mt-5 flex items-center justify-between border-t border-[#efede7] pt-4">
+                    <button
+                      type="button"
+                      disabled={activeFilterCount === 0}
+                      onClick={handleResetFiltersOnly}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-body transition-colors hover:text-charcoal-ink disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Reset pilihan</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setFilterOpen(false)}
+                      className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full bg-vibrant-tangerine px-4 py-1.5 text-xs font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
+                    >
+                      Lihat {filteredEvents.length} event
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Sort */}
+            <div className="sm:w-[215px]">
+              <CustomSelect
+                id="catalog-sort"
+                label="Urutkan"
+                value={sortBy}
+                options={SORT_OPTIONS}
+                onChange={(val) => {
+                  setSortBy(val);
+                  setCurrentPage(1);
+                }}
+              />
             </div>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-4">
-            <CustomSelect
-              id="catalog-category"
-              label="Kategori"
-              value={category}
-              options={CATEGORY_OPTIONS}
-              onChange={(val) => {
-                setCategory(val);
-                setCurrentPage(1);
-              }}
-            />
-
-            <CustomSelect
-              id="catalog-sort"
-              label="Urutkan"
-              value={sortBy}
-              options={SORT_OPTIONS}
-              onChange={(val) => {
-                setSortBy(val);
-                setCurrentPage(1);
-              }}
-            />
-          </div>
         </div>
+
+        {/* Active Filter Chips */}
+        {activeChips.length > 0 ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#efede7] pt-3.5">
+            <span className="text-xs font-medium text-slate-body">
+              Filter aktif:
+            </span>
+            {activeChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={chip.onClear}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-soft-mist/70 px-3 py-1 text-xs font-semibold text-cerulean-deep transition-colors hover:bg-soft-mist"
+              >
+                <span>{chip.label}</span>
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Status bar */}
@@ -224,7 +481,7 @@ export function EventCatalogClient({
             className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-cerulean-deep transition-colors hover:text-charcoal-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Reset filter</span>
+            <span>Reset semua filter</span>
           </button>
         ) : null}
       </div>
@@ -296,7 +553,7 @@ export function EventCatalogClient({
             Tidak ada event yang cocok dengan filter ini
           </h2>
           <p className="mx-auto mt-2 max-w-[46ch] text-sm text-slate-body">
-            Coba ubah kata kunci pencarian atau pilih format dan kategori lain untuk melihat seluruh jadwal RuangAI.
+            Coba ubah kata kunci pencarian atau pilih kombinasi format, biaya, dan kategori lain untuk melihat seluruh jadwal RuangAI.
           </p>
           <button
             type="button"

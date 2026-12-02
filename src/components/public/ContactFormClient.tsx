@@ -2,32 +2,22 @@
 
 import { useState } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
-import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
-
-const TOPIC_OPTIONS: Array<SelectOption<string>> = [
-  { value: "Pendaftaran & Tiket Event", label: "Pendaftaran & Tiket Event" },
-  { value: "In-House Training / Korporat", label: "In-House Training / Korporat" },
-  { value: "Kolaborasi Kampus & Komunitas", label: "Kolaborasi Kampus & Komunitas" },
-  { value: "Kendala Sertifikat & Akses Materi", label: "Kendala Sertifikat & Akses Materi" },
-  { value: "Pertanyaan Lainnya", label: "Pertanyaan Lainnya" },
-];
 
 export function ContactFormClient() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [topic, setTopic] = useState("Pendaftaran & Tiket Event");
-  const [message, setMessage] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [need, setNeed] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    if (!name.trim() || !email.trim() || !need.trim()) return;
     setSubmitted(true);
   }
 
   const waHref = `https://wa.me/62895324105731?text=${encodeURIComponent(
-    `Halo tim RuangAI, saya ${name || "(Nama)"} ingin bertanya mengenai ${topic}.\n\n${message}`,
+    `Halo tim RuangAI, saya ${name || "(Nama)"}${organization ? ` dari ${organization}` : ""}.\n\nYang saya butuhkan:\n${need}`,
   )}`;
 
   if (submitted) {
@@ -40,7 +30,7 @@ export function ContactFormClient() {
           Pesan kamu sudah kami terima!
         </h2>
         <p className="mx-auto mt-2 max-w-[46ch] text-sm leading-relaxed text-slate-body">
-          Terima kasih sudah menghubungi RuangAI, {name}. Tim kami biasanya membalas dalam 1 hari kerja lewat WhatsApp atau email kamu.
+          Terima kasih sudah menyapa RuangAI, {name}. Tim kami akan segera membalas ke email kamu atau kamu juga bisa lanjut ngobrol langsung lewat WhatsApp di bawah.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -51,13 +41,13 @@ export function ContactFormClient() {
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vibrant-tangerine px-6 py-2.5 text-sm font-semibold text-pure-white transition-colors hover:bg-tangerine-deep"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Lanjut chat via WhatsApp</span>
+            <span>Lanjut ngobrol via WhatsApp</span>
           </a>
           <button
             type="button"
             onClick={() => {
               setSubmitted(false);
-              setMessage("");
+              setNeed("");
             }}
             className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-[#dcdfe4] bg-pure-white px-5 py-2.5 text-sm font-semibold text-charcoal-ink hover:bg-warm-alabaster"
           >
@@ -75,10 +65,10 @@ export function ContactFormClient() {
     >
       <div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-charcoal-ink">
-          Kirim pesan langsung
+          Yuk, cerita kebutuhan kamu
         </h2>
         <p className="mt-1 text-sm text-slate-body">
-          Ceritakan kebutuhanmu, entah tanya jadwal kelas, pendaftaran tim kantor, atau kolaborasi acara.
+          Tidak perlu sungkan. Mau tanya kelas yang cocok, daftar bareng tim kantor, atau diskusi kerja sama, tulis saja di sini.
         </p>
       </div>
 
@@ -88,7 +78,7 @@ export function ContactFormClient() {
             htmlFor="contact-name"
             className="block text-sm font-medium text-charcoal-ink"
           >
-            Nama lengkap *
+            Nama kamu *
           </label>
           <input
             id="contact-name"
@@ -96,7 +86,7 @@ export function ContactFormClient() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Nama kamu"
+            placeholder="Boleh nama panggilan atau nama lengkap"
             className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
           />
         </div>
@@ -120,56 +110,44 @@ export function ContactFormClient() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="contact-wa"
-            className="block text-sm font-medium text-charcoal-ink"
-          >
-            Nomor WhatsApp (opsional)
-          </label>
-          <input
-            id="contact-wa"
-            type="tel"
-            value={whatsapp}
-            onChange={(e) => setWhatsapp(e.target.value)}
-            placeholder="0812xxxxxxxx"
-            className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm tabular-nums text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
-          />
-        </div>
-
-        <div>
-          <CustomSelect
-            id="contact-topic"
-            label="Topik pertanyaan"
-            value={topic}
-            options={TOPIC_OPTIONS}
-            onChange={setTopic}
-          />
-        </div>
+      <div>
+        <label
+          htmlFor="contact-org"
+          className="block text-sm font-medium text-charcoal-ink"
+        >
+          Instansi / Perusahaan / Komunitas
+        </label>
+        <input
+          id="contact-org"
+          type="text"
+          value={organization}
+          onChange={(e) => setOrganization(e.target.value)}
+          placeholder="Contoh: PT Maju Bersama, Universitas, Sekolah, atau Pribadi"
+          className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
+        />
       </div>
 
       <div>
         <label
-          htmlFor="contact-message"
+          htmlFor="contact-need"
           className="block text-sm font-medium text-charcoal-ink"
         >
-          Pesan kamu *
+          Apa yang sedang kamu butuhkan? *
         </label>
         <textarea
-          id="contact-message"
+          id="contact-need"
           rows={4}
           required
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tulis pertanyaan atau kebutuhan belajar AI kamu di sini..."
+          value={need}
+          onChange={(e) => setNeed(e.target.value)}
+          placeholder="Ceritakan singkat apa yang bisa kami bantu, misal tanya jadwal event, corporate training untuk 30 orang, atau kendala sertifikat..."
           className="mt-1.5 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white p-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <p className="text-xs text-slate-body">
-          Tim kami aktif Senin sampai Jumat pukul 09.00 - 17.00 WIB.
+          Balasan normal dalam 1 hari kerja (Senin - Jumat, 09.00 - 17.00 WIB).
         </p>
         <button
           type="submit"

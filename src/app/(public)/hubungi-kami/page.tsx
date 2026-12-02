@@ -4,6 +4,8 @@ import {
   ArrowRight,
   Building2,
   Clock,
+  ExternalLink,
+  HelpCircle,
   Mail,
   MapPin,
   MessageCircle,
@@ -17,8 +19,27 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 export const metadata: Metadata = {
   title: "Hubungi Kami",
   description:
-    "Hubungi tim RuangAI by CODEPOLITAN untuk pertanyaan jadwal event, pendaftaran tim, kolaborasi kampus, maupun bantuan peserta.",
+    "Hubungi tim RuangAI by CODEPOLITAN lewat WhatsApp, email temanrai@codepolitan.com, atau form pesan untuk jadwal event, layanan korporat, dan bantuan peserta.",
 };
+
+const QUICK_FAQS = [
+  {
+    q: "Berapa lama tim RuangAI membalas pesan saya?",
+    a: "Pesan lewat WhatsApp biasanya dibalas dalam beberapa menit hingga maksimal 2 jam di jam kerja. Untuk email atau form, tim kami membalas maksimal 1 hari kerja.",
+  },
+  {
+    q: "Bagaimana jika kantor atau kampus ingin mendaftarkan banyak peserta sekaligus?",
+    a: "Kamu cukup sebutkan jumlah peserta dan event yang diminati lewat form atau email ke temanrai@codepolitan.com. Kami bantu buatkan invoice kolektif dan akses pendaftaran sekaligus.",
+  },
+  {
+    q: "Saya kesulitan mengunduh materi PDF atau klaim sertifikat, harus ke mana?",
+    a: "Langsung hubungi WhatsApp Admin dengan menyertakan email akun kamu dan nama eventnya. Tim kami akan bantu cek akses kelas kamu sampai beres.",
+  },
+  {
+    q: "Apakah RuangAI menerima permintaan Corporate Training atau Konsultan AI?",
+    a: "Ya! Kamu bisa lihat detail layanan Konsultan Implementasi AI dan Corporate Training di halaman Layanan lalu jadwalkan obrolan singkat bersama tim kami.",
+  },
+];
 
 export default async function HubungiKamiPage() {
   const auth = await getAuthStatus();
@@ -41,7 +62,7 @@ export default async function HubungiKamiPage() {
               Ada yang ingin ditanyakan? Tim kami siap bantu.
             </h1>
             <p className="mt-3 max-w-[66ch] text-[15.5px] leading-[1.7] text-slate-body">
-              Mau tanya jadwal kelas yang paling cocok, daftar kolektif bareng kantor, atau butuh bantuan soal tiket dan sertifikat, silakan pilih kanal yang paling nyaman buat kamu.
+              Mau tanya jadwal kelas yang paling cocok, daftar bareng kantor, kolaborasi kampus, atau butuh bantuan soal tiket dan sertifikat, pilih saja cara kontak yang paling nyaman buat kamu.
             </p>
           </div>
         </section>
@@ -49,10 +70,10 @@ export default async function HubungiKamiPage() {
         {/* Main Content Grid */}
         <section className="mx-auto max-w-[1220px] px-6 py-12 lg:px-8 lg:py-16">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left 5 Columns: Direct Channels */}
+            {/* Left 5 Columns: Direct Channels + Studio Info */}
             <div className="space-y-4 lg:col-span-5">
               <a
-                href="https://wa.me/62895324105731?text=Halo%20tim%20RuangAI%2C%20saya%20ingin%20bertanya%20tentang%20event%20RuangAI."
+                href="https://wa.me/62895324105731?text=Halo%20tim%20RuangAI%2C%20saya%20ingin%20bertanya%20tentang%20RuangAI."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-start gap-4 rounded-2xl border border-[#e6e3db] bg-pure-white p-5 transition-colors hover:border-cerulean-sky"
@@ -75,7 +96,7 @@ export default async function HubungiKamiPage() {
               </a>
 
               <a
-                href="mailto:halo@ruangai.id"
+                href="mailto:temanrai@codepolitan.com"
                 className="group flex items-start gap-4 rounded-2xl border border-[#e6e3db] bg-pure-white p-5 transition-colors hover:border-cerulean-sky"
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-soft-mist text-cerulean-deep">
@@ -83,18 +104,18 @@ export default async function HubungiKamiPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-bold text-charcoal-ink group-hover:text-cerulean-deep">
-                    Email Resmi
+                    Email Inquiries
                   </p>
-                  <p className="mt-0.5 text-sm font-medium text-cerulean-deep">
-                    halo@ruangai.id
+                  <p className="mt-0.5 text-sm font-semibold text-cerulean-deep">
+                    temanrai@codepolitan.com
                   </p>
                   <p className="mt-1 text-xs text-slate-body">
-                    Cocok untuk pengiriman proposal kerja sama, permintaan invoice kantor, atau media partner.
+                    Untuk proposal kerja sama, Corporate Training, Konsultan AI, atau invoice kolektif kantor.
                   </p>
                 </div>
               </a>
 
-              <div className="rounded-2xl border border-[#e6e3db] bg-pure-white p-5 space-y-4">
+              <div className="space-y-4 rounded-2xl border border-[#e6e3db] bg-pure-white p-5">
                 <div className="flex items-start gap-3.5">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft-mist text-cerulean-deep">
                     <MapPin className="h-5 w-5" aria-hidden="true" />
@@ -106,6 +127,15 @@ export default async function HubungiKamiPage() {
                     <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
                       Jl. Cisitu Indah VI No. 6, Dago, Coblong, Kota Bandung, Jawa Barat 40135
                     </p>
+                    <a
+                      href="https://maps.google.com/?q=CODEPOLITAN+Bandung"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-cerulean-deep hover:underline"
+                    >
+                      <span>Buka di Google Maps</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
                   </div>
                 </div>
 
@@ -129,15 +159,15 @@ export default async function HubungiKamiPage() {
                   </span>
                   <div>
                     <p className="text-sm font-bold text-charcoal-ink">
-                      In-House Training & Kolaborasi
+                      Butuh Konsultan AI atau Corporate Training?
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-slate-body">
-                      Ingin menyelenggarakan workshop AI khusus untuk tim perusahaan, sekolah, atau kampus? Kenali ekosistem kami lebih dekat di{" "}
+                      Pelajari paket lengkap layanan organisasi kami di halaman{" "}
                       <Link
-                        href="/tentang-kami"
+                        href="/layanan"
                         className="font-semibold text-cerulean-deep underline"
                       >
-                        Tentang Kami
+                        Layanan RuangAI
                       </Link>
                       .
                     </p>
@@ -146,9 +176,34 @@ export default async function HubungiKamiPage() {
               </div>
             </div>
 
-            {/* Right 7 Columns: Contact Form */}
+            {/* Right 7 Columns: Friendly Contact Form */}
             <div className="lg:col-span-7">
               <ContactFormClient />
+            </div>
+          </div>
+
+          {/* Quick FAQ Section (standard helpful section on Contact page) */}
+          <div className="mt-14 border-t border-[#e8e5dd] pt-12">
+            <div className="flex items-center gap-2">
+              <HelpCircle className="h-5 w-5 text-cerulean-deep" aria-hidden="true" />
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-charcoal-ink sm:text-2xl">
+                Pertanyaan yang sering ditanyakan
+              </h2>
+            </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {QUICK_FAQS.map((item) => (
+                <article
+                  key={item.q}
+                  className="rounded-2xl border border-[#e6e3db] bg-pure-white p-5"
+                >
+                  <h3 className="text-sm font-bold text-charcoal-ink sm:text-base">
+                    {item.q}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-body">
+                    {item.a}
+                  </p>
+                </article>
+              ))}
             </div>
           </div>
         </section>

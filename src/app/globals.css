@@ -278,6 +278,15 @@ a {
   animation-play-state: paused;
 }
 
+.animate-partner-marquee {
+  animation: testimonialMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-partner-marquee:hover {
+  animation-play-state: paused;
+}
+
 ::-webkit-scrollbar-track {
   background: #fbf8f1;
 }
