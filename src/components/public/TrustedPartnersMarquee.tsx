@@ -1,4 +1,16 @@
-export function TrustedPartnersMarquee() {
+interface TrustedPartnersMarqueeProps {
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  className?: string;
+}
+
+export function TrustedPartnersMarquee({
+  eyebrow,
+  heading,
+  description = "Lebih dari 10 tahun dipercaya berbagai perusahaan global dan nasional serta institusi pemerintah dalam menghadirkan program-program yang berdampak bagi talenta digital Indonesia.",
+  className = "border-t border-[#ece9e1] bg-pure-white py-12 lg:py-16",
+}: TrustedPartnersMarqueeProps) {
   const logos = [
     {
       name: "Alibaba Cloud",
@@ -139,12 +151,26 @@ export function TrustedPartnersMarquee() {
   return (
     <section
       aria-label="Mitra dan organisasi yang mempercayai program kami"
-      className="border-t border-[#ece9e1] bg-pure-white py-12 lg:py-16"
+      className={className}
     >
       <div className="mx-auto max-w-[1380px] px-6 lg:px-8">
-        <p className="mx-auto max-w-[66ch] text-center text-sm leading-[1.7] text-slate-body sm:text-[15px]">
-          Lebih dari 10 tahun dipercaya berbagai perusahaan global dan nasional serta institusi pemerintah dalam menghadirkan program-program yang berdampak bagi talenta digital Indonesia.
-        </p>
+        <div className="mx-auto max-w-[66ch] text-center">
+          {eyebrow ? (
+            <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
+              {eyebrow}
+            </p>
+          ) : null}
+          {heading ? (
+            <h2 className="mt-2 text-2xl font-bold leading-snug tracking-[-0.02em] text-charcoal-ink sm:text-[30px]">
+              {heading}
+            </h2>
+          ) : null}
+          <p
+            className={`${heading ? "mt-3" : ""} text-sm leading-[1.7] text-slate-body sm:text-[15px]`}
+          >
+            {description}
+          </p>
+        </div>
 
         <div
           className="relative mt-8 overflow-hidden py-3"

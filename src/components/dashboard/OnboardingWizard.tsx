@@ -125,10 +125,6 @@ export function OnboardingWizard({
       setError("Pilih atau ketik profesi atau pekerjaanmu.");
       return;
     }
-    if (!organization.trim()) {
-      setError("Tuliskan nama instansi, usaha, kampus, atau komunitasmu.");
-      return;
-    }
     if (!resolvedRef) {
       setError("Pilih atau ketik dari mana kamu mengetahui RuangAI.");
       return;
@@ -321,14 +317,14 @@ export function OnboardingWizard({
                   htmlFor="onb-organization"
                   className="block text-sm font-medium text-charcoal-ink"
                 >
-                  Instansi / Perusahaan / Kampus *
+                  Instansi / Perusahaan / Kampus{" "}
+                  <span className="font-normal text-slate-body">(opsional)</span>
                 </label>
                 <input
                   id="onb-organization"
                   type="text"
-                  required
                   maxLength={100}
-                  placeholder="Contoh: PT Maju Jaya, ITB, UMKM, atau Umum"
+                  placeholder="Boleh dikosongkan, atau tulis PT, kampus, UMKM, maupun komunitas"
                   value={organization}
                   onChange={(e) => {
                     setOrganization(e.target.value);

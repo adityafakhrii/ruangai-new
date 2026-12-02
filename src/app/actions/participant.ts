@@ -77,8 +77,9 @@ const OnboardingSchema = z.object({
   organization: z
     .string()
     .trim()
-    .min(2, "Tuliskan instansi, usaha, kampus, atau komunitasmu.")
-    .max(100),
+    .max(100)
+    .optional()
+    .default(""),
   referral_source: z
     .string()
     .trim()

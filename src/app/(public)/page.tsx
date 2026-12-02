@@ -442,14 +442,14 @@ export default async function HomePage() {
             >
               <div className="max-w-[580px]">
                 <p className="text-xs font-semibold tracking-wide text-cerulean-deep">
-                  Event Online & Tatap Muka
+                  Webinar &amp; Workshop
                 </p>
                 <h2 className="mt-2.5 text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-charcoal-ink sm:text-[36px] lg:text-[40px]">
-                  Event online dan workshop tatap muka yang akan datang.
+                  Webinar dan workshop AI yang akan datang.
                 </h2>
               </div>
               <p className="max-w-[440px] text-[15px] leading-[1.7] text-slate-body">
-                Pilih sesi online interaktif atau praktik langsung di kotamu. Setiap kelas dilengkapi panduan praktis, pendampingan mentor, dan sertifikat.
+                Pilih sesi webinar interaktif atau workshop praktik langsung bersama mentor. Setiap kelas dilengkapi panduan praktis, pendampingan, dan sertifikat.
               </p>
             </div>
 

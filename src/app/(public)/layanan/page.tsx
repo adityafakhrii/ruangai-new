@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
+import { TrustedPartnersMarquee } from "@/components/public/TrustedPartnersMarquee";
 import { getAuthStatus } from "@/lib/auth-status";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -152,11 +153,21 @@ export default async function LayananPage() {
               );
             })}
           </div>
+        </section>
 
-          {/* Highlighted Ask for Inquiries Banner */}
-          <section
+        {/* Partner & Client Collaboration Marquee */}
+        <TrustedPartnersMarquee
+          eyebrow="Telah Bekerja Sama Dengan"
+          heading="Dipercaya perusahaan global, nasional, hingga institusi di Indonesia."
+          description="Lebih dari 10 tahun kami berkolaborasi dengan berbagai perusahaan teknologi, organisasi, dan institusi pemerintah dalam menghadirkan pelatihan serta implementasi yang berdampak bagi talenta digital Indonesia."
+          className="border-y border-[#ece9e1] bg-pure-white py-14 lg:py-16"
+        />
+
+        {/* Highlighted Ask for Inquiries Banner */}
+        <section className="mx-auto max-w-[1220px] px-6 py-14 lg:px-8 lg:py-18">
+          <div
             aria-labelledby="inquiries-heading"
-            className="mt-12 overflow-hidden rounded-[26px] border border-cerulean-deep/20 bg-cerulean-deep p-7 text-pure-white shadow-[0_18px_46px_rgba(45,110,142,0.2)] sm:p-10"
+            className="overflow-hidden rounded-[26px] border border-cerulean-deep/20 bg-cerulean-deep p-7 text-pure-white shadow-[0_18px_46px_rgba(45,110,142,0.2)] sm:p-10"
           >
             <div className="grid items-center gap-8 lg:grid-cols-12">
               <div className="lg:col-span-7">
@@ -229,7 +240,7 @@ export default async function LayananPage() {
                 </div>
               </div>
             </div>
-          </section>
+          </div>
         </section>
       </main>
 

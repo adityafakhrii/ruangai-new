@@ -115,14 +115,15 @@ export function ContactFormClient() {
           htmlFor="contact-org"
           className="block text-sm font-medium text-charcoal-ink"
         >
-          Instansi / Perusahaan / Komunitas
+          Instansi / Perusahaan / Komunitas{" "}
+          <span className="font-normal text-slate-body">(opsional)</span>
         </label>
         <input
           id="contact-org"
           type="text"
           value={organization}
           onChange={(e) => setOrganization(e.target.value)}
-          placeholder="Contoh: PT Maju Bersama, Universitas, Sekolah, atau Pribadi"
+          placeholder="Boleh dikosongkan, atau tulis nama perusahaan, kampus, atau komunitas"
           className="mt-1.5 h-11 w-full rounded-[10px] border border-[#dcdfe4] bg-pure-white px-3.5 text-sm text-charcoal-ink focus:border-cerulean-deep focus:outline-none focus:ring-3 focus:ring-cerulean-sky/30"
         />
       </div>
