@@ -270,20 +270,23 @@ a {
 
 .animate-testimonial-marquee {
   animation: testimonialMarquee 58s linear infinite;
+  animation-play-state: running;
+  backface-visibility: hidden;
   will-change: transform;
-}
-
-.animate-testimonial-marquee:hover {
-  animation-play-state: paused;
 }
 
 .animate-partner-marquee {
   animation: testimonialMarquee 32s linear infinite;
+  animation-play-state: running;
+  backface-visibility: hidden;
   will-change: transform;
 }
 
-.animate-partner-marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .animate-testimonial-marquee:hover,
+  .animate-partner-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 ::-webkit-scrollbar-track {
@@ -305,12 +308,20 @@ a {
     scroll-behavior: auto;
   }
 
-  *,
+  *:not(.animate-partner-marquee):not(.animate-testimonial-marquee),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-partner-marquee {
+    animation: testimonialMarquee 32s linear infinite !important;
+  }
+
+  .animate-testimonial-marquee {
+    animation: testimonialMarquee 58s linear infinite !important;
   }
 }

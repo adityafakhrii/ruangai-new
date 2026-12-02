@@ -816,7 +816,7 @@ export default async function HomePage({
                     "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",
                 }}
               >
-                <div className="animate-testimonial-marquee flex w-max gap-5">
+                <div className="animate-testimonial-marquee flex w-max gap-5 pr-5">
                   {(() => {
                     const testimonials = [
                       {

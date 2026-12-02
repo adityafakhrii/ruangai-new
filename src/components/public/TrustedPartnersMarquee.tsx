@@ -195,12 +195,12 @@ export function TrustedPartnersMarquee({
               "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
           }}
         >
-          <div className="animate-partner-marquee flex w-max items-center gap-12 sm:gap-16">
+          <div className="animate-partner-marquee flex w-max items-center">
             {[0, 1].map((dupIdx) => (
               <div
                 key={dupIdx}
                 aria-hidden={dupIdx === 1}
-                className="flex shrink-0 items-center gap-12 sm:gap-16"
+                className="flex shrink-0 items-center gap-12 pr-12 sm:gap-16 sm:pr-16"
               >
                 {logos.map((logo) => (
                   <div
