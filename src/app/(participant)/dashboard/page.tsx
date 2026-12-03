@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, CalendarCheck, FileText, PlayCircle } from "lucide-react";
 import { getParticipantRegistrations } from "@/lib/checkout";
 import { getParticipantAiUpdateHistory } from "@/lib/ai-updates";
 import { readDemoCertificates } from "@/lib/demo-store";
@@ -53,17 +52,6 @@ export default async function ParticipantDashboardPage() {
       certRegIds.has(r.registration.id) || r.event.status === "completed",
   }));
 
-  const confirmedRegs = enrichedRegs.filter(
-    (r) => r.registration.status !== "pending_access",
-  );
-  const materialsCount = confirmedRegs.filter(
-    (r) => r.tier.includes_materials,
-  ).length;
-  const recordingsCount = confirmedRegs.filter(
-    (r) => r.tier.includes_recording,
-  ).length;
-  const certificatesCount = confirmedRegs.filter((r) => r.hasCertificate).length;
-
   return (
     <div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -81,54 +69,6 @@ export default async function ParticipantDashboardPage() {
         >
           Cari event lainnya
         </Link>
-      </div>
-
-      {/* Compact Stat Strip */}
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "Event terdaftar",
-            value: String(enrichedRegs.length + aiUpdateHistory.length),
-            icon: CalendarCheck,
-          },
-          {
-            label: "Akses materi PDF",
-            value: String(materialsCount),
-            icon: FileText,
-          },
-          {
-            label: "Akses rekaman",
-            value: String(recordingsCount),
-            icon: PlayCircle,
-          },
-          {
-            label: "Sertifikat siap",
-            value: String(certificatesCount),
-            icon: Award,
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.label}
-              className="flex flex-col justify-between gap-2 rounded-xl border border-[#e6e3db] bg-pure-white px-3.5 py-3 sm:flex-row sm:items-center sm:gap-2.5 sm:px-4 sm:py-2.5"
-            >
-              <div className="flex min-w-0 items-center gap-2 text-slate-body">
-                <Icon
-                  className="h-4 w-4 shrink-0 text-cerulean-deep"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-                <span className="text-[13px] font-medium leading-snug text-charcoal-ink sm:truncate sm:text-sm">
-                  {item.label}
-                </span>
-              </div>
-              <p className="shrink-0 text-xl font-bold leading-none tabular-nums text-charcoal-ink">
-                {item.value}
-              </p>
-            </div>
-          );
-        })}
       </div>
 
       <div className="mt-5">
